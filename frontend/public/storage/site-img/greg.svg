@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-label="Portrait placeholder of Tony Gregory">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1b1b"/>
+      <stop offset="1" stop-color="#3b1608"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff6a2a"/>
+      <stop offset="1" stop-color="#b32d00"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <circle cx="300" cy="250" r="190" fill="url(#glow)" opacity="0.18"/>
+  <g fill="#0d0d0d">
+    <circle cx="300" cy="230" r="92"/>
+    <path d="M300 330c-98 0-168 58-182 150h364c-14-92-84-150-182-150z"/>
+  </g>
+  <path d="M196 214c0-70 46-116 104-116s104 46 104 116c0 18-4 34-10 48-10-52-46-78-94-78s-84 26-94 78c-6-14-10-30-10-48z" fill="#161616"/>
+</svg>

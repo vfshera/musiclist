@@ -6,6 +6,13 @@ No Inertia is installed; the only mention is the roadmap line in `README.md`
 
 Generated from the source on branch `next` (base commit `d53c811`).
 
+> **Migration docs:** the Nuxt 4 replacement is planned in
+> [`NUXT-MIGRATION.md`](./NUXT-MIGRATION.md), with the type layer in
+> [`TYPES.md`](./TYPES.md), fixtures in [`FIXTURES.md`](./FIXTURES.md), routes
+> in [`NUXT-ROUTES.md`](./NUXT-ROUTES.md), and component mapping in
+> [`COMPONENTS.md`](./COMPONENTS.md). This file remains the as-is map of the
+> Laravel + Vue 2 app.
+
 ## 1. Request lifecycle
 
 ```
