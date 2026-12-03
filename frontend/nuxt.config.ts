@@ -13,7 +13,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
-      title: 'Tony Gregory | Tony On The Track',
+      title: 'Musiclist',
       meta: [
         {
           name: 'description',

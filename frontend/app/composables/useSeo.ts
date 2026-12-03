@@ -1,12 +1,12 @@
 /**
  * SPA replacement for `$seohelpers.setSEO()`.
- * Page titles keep the old `PAGE | Tony On The Track` shape.
+ * Page titles use the `PAGE - Musiclist` shape.
  */
 export function useSeo(page: string, description?: string) {
   useSeoMeta({
-    title: `${page} - Tony Gregory | Tony On The Track`,
+    title: `${page} - Musiclist`,
     description,
-    ogTitle: `${page} - Tony Gregory | Tony On The Track`,
+    ogTitle: `${page} - Musiclist`,
     ogDescription: description,
   })
 }

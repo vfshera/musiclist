@@ -23,7 +23,7 @@ const { data: beat, pending, error, refresh } = await useAsyncData(
 )
 
 useSeoMeta({
-  title: () => `${beat.value?.title ?? 'Beat'} - Admin`,
+  title: () => `${beat.value?.title ?? 'Beat'} - Admin - Musiclist`,
 })
 
 const editOpen = ref(false)

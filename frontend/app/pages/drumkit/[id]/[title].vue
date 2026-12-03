@@ -22,7 +22,7 @@ const { data: drumkit, pending, error, refresh } = await useAsyncData(
 )
 
 useSeoMeta({
-  title: () => `${drumkit.value?.title ?? 'Drumkit'} - Admin`,
+  title: () => `${drumkit.value?.title ?? 'Drumkit'} - Admin - Musiclist`,
 })
 
 const editOpen = ref(false)

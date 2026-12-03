@@ -27,7 +27,7 @@ const excerpt = computed(() =>
 )
 
 useSeoMeta({
-  title: () => `${post.value?.title ?? 'Blog'} - Tony Gregory | Tony On The Track`,
+  title: () => `${post.value?.title ?? 'Blog'} - Musiclist`,
   description: () => excerpt.value,
   ogImage: () => post.value?.image,
 })

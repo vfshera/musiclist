@@ -31,7 +31,7 @@ const dprice = computed(() => drumkit.value?.dprice ?? '')
 const isFree = computed(() => drumkit.value?.isFree ?? false)
 
 useSeoMeta({
-  title: () => `${title.value} ${type.value} - Tony Gregory | Tony On The Track`,
+  title: () => `${title.value} ${type.value} - Musiclist`,
   description: () => drumkit.value?.about?.replace(/<[^>]*>/g, ' ').slice(0, 160),
   ogImage: () => drumkit.value?.image,
 })

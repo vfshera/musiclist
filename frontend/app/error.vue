@@ -6,7 +6,7 @@ const props = defineProps<{ error: NuxtError }>()
 const isNotFound = computed(() => props.error.statusCode === 404)
 
 useHead({
-  title: `${props.error.statusCode} - Tony Gregory | Tony On The Track`,
+  title: `${props.error.statusCode} - Musiclist`,
 })
 
 function goHome() {

@@ -27,7 +27,7 @@ const { data: categories } = await useAsyncData(
 )
 
 useSeoMeta({
-  title: () => `${blog.value?.title ?? 'Blog'} - Admin`,
+  title: () => `${blog.value?.title ?? 'Blog'} - Admin - Musiclist`,
 })
 
 const editOpen = ref(false)
