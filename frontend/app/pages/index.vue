@@ -86,7 +86,7 @@ function viewBlog(blog: Blog) {
 
 function viewDrumkit(kit: Drumkit) {
   const title = kit.title.toLowerCase().replace(/ /g, '-')
-  navigateTo(`/drumkit/${kit.id}/${title}`)
+  navigateTo(`/drumkit/show/${kit.id}/${title}`)
 }
 
 async function subscribe() {
