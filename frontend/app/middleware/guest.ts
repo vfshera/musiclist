@@ -4,6 +4,6 @@ export default defineNuxtRouteMiddleware(() => {
   if (!auth.isLoggedIn) auth.hydrate()
 
   if (auth.isAdmin) {
-    return navigateTo('/home')
+    return navigateTo('/admin')
   }
 })

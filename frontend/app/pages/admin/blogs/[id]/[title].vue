@@ -65,7 +65,7 @@ async function remove() {
   try {
     const message = await deleteBlog(blog.value.id)
     toast.success(message)
-    await navigateTo('/blogs')
+    await navigateTo('/admin/blogs')
   }
   catch {
     toast.error('Delete Failed!')
@@ -84,7 +84,7 @@ async function remove() {
       title="Blog not found"
       message="It may have been deleted."
     >
-      <NuxtLink to="/blogs" class="btn btn-primary">Back to blogs</NuxtLink>
+      <NuxtLink to="/admin/blogs" class="btn btn-primary">Back to blogs</NuxtLink>
     </EmptyState>
 
     <template v-else>

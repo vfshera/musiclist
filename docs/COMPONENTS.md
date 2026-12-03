@@ -27,14 +27,14 @@ changes required. Effort is relative: **S** under an hour, **M** half a day,
 | 17 | `TermsConditions.vue` | `app/pages/terms-and-conditions.vue` | M |
 | 18 | `CancelNews.vue` | `app/pages/newsletter/[id]/cancel/[mail].vue` | S |
 | 19 | `NotFound.vue` | `app/error.vue` | S |
-| 20 | `Dashboard.vue` | `app/pages/home.vue` | S |
-| 21 | `Beats.vue` | `app/pages/beats.vue` | L |
-| 22 | `Beat.vue` | `app/pages/beat/[id]/[title].vue` | L |
-| 23 | `Drumkits.vue` | `app/pages/drumkits.vue` | M |
-| 24 | `Drumkit.vue` | `app/pages/drumkit/[id]/[title].vue` | L |
-| 25 | `Blogs.vue` | `app/pages/blogs.vue` | L |
-| 26 | `Blog.vue` | `app/pages/blog/[id]/[title].vue` | M |
-| 27 | `Gallery.vue` | `app/pages/gallery.vue` | M |
+| 20 | `Dashboard.vue` | `app/pages/admin/index.vue` | S |
+| 21 | `Beats.vue` | `app/pages/admin/beats/index.vue` | L |
+| 22 | `Beat.vue` | `app/pages/admin/beats/[id]/[title].vue` | L |
+| 23 | `Drumkits.vue` | `app/pages/admin/drumkits/index.vue` | M |
+| 24 | `Drumkit.vue` | `app/pages/admin/drumkits/[id]/[title].vue` | L |
+| 25 | `Blogs.vue` | `app/pages/admin/blogs/index.vue` | L |
+| 26 | `Blog.vue` | `app/pages/admin/blogs/[id]/[title].vue` | M |
+| 27 | `Gallery.vue` | `app/pages/admin/gallery.vue` | M |
 | 28 | `SimplePlayer.vue` | `app/components/SimplePlayer.vue` | M |
 | 29 | `MusicPlayer.vue` | `app/components/MusicPlayer.vue` | L |
 | 30 | `Share.vue` | `app/components/ShareModal.vue` | S |
@@ -171,6 +171,8 @@ logout posts to `/logout` with axios and then hard-navigates to `/`.
 New:
 
 - `NuxtLink` with `active-class="selected-menu"` or a computed `isActive`.
+- Admin links use the `/admin` prefix: `/admin`, `/admin/blogs`,
+  `/admin/gallery`, `/admin/drumkits`, and `/admin/beats`.
 - `useAuthStore().logout()` clears the session and navigates to `/`.
 - No hidden form, no axios.
 - The `/info` link opens the public info page, which uses the `default` layout.
@@ -401,7 +403,7 @@ New:
 
 ## Admin pages
 
-### `Dashboard.vue` → `app/pages/home.vue`
+### `Dashboard.vue` → `app/pages/admin/index.vue`
 
 Old: stat cards from `/adminstats`; `getOrders()` is empty.
 
@@ -413,7 +415,7 @@ New:
 - Remove the empty orders method; add a placeholder card only if the design
   needs it.
 
-### `Beats.vue` → `app/pages/beats.vue`
+### `Beats.vue` → `app/pages/admin/beats/index.vue`
 
 Old: table of beats, add beat modal, add license modal, inline price editing,
 search, pagination, delete via detail page, `Fire.$emit('BeatChanged')`.
@@ -436,7 +438,7 @@ Bugs to fix:
 - The license modal updates prices one by one; await all updates before
   refreshing.
 
-### `Beat.vue` → `app/pages/beat/[id]/[title].vue`
+### `Beat.vue` → `app/pages/admin/beats/[id]/[title].vue`
 
 Old: detail with `SimplePlayer`, edit modal, delete, license links.
 
@@ -459,7 +461,7 @@ Bugs to fix:
 - `basic`/`premium`/`unlimited` are not in `BeatsResource`; only available in
   mock mode until the resource is extended.
 
-### `Drumkits.vue` → `app/pages/drumkits.vue`
+### `Drumkits.vue` → `app/pages/admin/drumkits/index.vue`
 
 Old: table of kits, add modal, search, pagination, `Fire`.
 
@@ -476,7 +478,7 @@ Bugs to fix:
 - `drumlink` is required by the controller but absent from the resource; the
   edit form needs `DrumkitAdmin.drumlink`.
 
-### `Drumkit.vue` → `app/pages/drumkit/[id]/[title].vue`
+### `Drumkit.vue` → `app/pages/admin/drumkits/[id]/[title].vue`
 
 Old: detail with `SimplePlayer`, edit modal, delete.
 
@@ -498,7 +500,7 @@ Bugs to fix:
 - `deleteDrumkit` reads `this.drumkit.id` after the record may be cleared.
   Capture the id first.
 
-### `Blogs.vue` → `app/pages/blogs.vue`
+### `Blogs.vue` → `app/pages/admin/blogs/index.vue`
 
 Old: blog table, category modal (add/delete), add blog modal with
 `vue2-editor`, search, pagination, `Fire`.
@@ -518,7 +520,7 @@ Bugs to fix:
 - The category list is hardcoded in `catlist` but also fetched from `/categories`.
   Use the fetched list; keep the hardcoded list only as a fallback.
 
-### `Blog.vue` → `app/pages/blog/[id]/[title].vue`
+### `Blog.vue` → `app/pages/admin/blogs/[id]/[title].vue`
 
 Old: post detail, edit modal with `vue2-editor`, delete.
 
@@ -538,7 +540,7 @@ Bugs to fix:
 - The image is a URL, but the form expects a File. `FileInput` shows the current
   image and only replaces it on selection.
 
-### `Gallery.vue` → `app/pages/gallery.vue`
+### `Gallery.vue` → `app/pages/admin/gallery.vue`
 
 Old: grid, upload modal, preview modal, delete, pagination, `Fire`.
 

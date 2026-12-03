@@ -52,7 +52,7 @@ function changePage(next: number) {
 
 function viewBeat(beat: BeatAdmin) {
   const title = slugify(beat.title)
-  router.push(`/beat/${beat.id}/${title}`)
+  router.push(`/admin/beats/${beat.id}/${title}`)
 }
 
 async function createNew(payload: BeatFormPayload) {

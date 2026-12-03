@@ -75,6 +75,7 @@ Legend: `[x]` done, `[ ]` pending.
 - [x] Drumkits list and drumkit detail/edit page.
 - [x] Blogs list and blog detail/edit page.
 - [x] Gallery page with upload modal, preview, and delete confirm.
+- [x] Prefix admin pages with `/admin` while preserving legacy route names.
 - [x] Beat, drumkit, and blog form components.
 - [x] License and category modals.
 - [x] Search, pagination, and delete confirmations.

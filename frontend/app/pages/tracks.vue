@@ -66,7 +66,7 @@ function addBeat(track: Beat) {
 
 function viewBeat(track: Beat) {
   const title = track.title.toLowerCase().replace(/ /g, '-')
-  navigateTo(`/beat/${track.id}/${title}`)
+  navigateTo(`/admin/beats/${track.id}/${title}`)
 }
 </script>
 

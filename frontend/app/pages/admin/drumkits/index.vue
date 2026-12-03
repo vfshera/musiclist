@@ -42,7 +42,7 @@ function changePage(next: number) {
 }
 
 function viewDrumkit(kit: DrumkitAdmin) {
-  router.push(`/drumkit/${kit.id}/${slugify(kit.title)}`)
+  router.push(`/admin/drumkits/${kit.id}/${slugify(kit.title)}`)
 }
 
 async function createNew(payload: DrumkitFormPayload) {

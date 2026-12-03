@@ -46,7 +46,7 @@ frontend/
       admin.vue            # admin shell: AdminSidebar, AdminNav
     middleware/
       auth.ts
-    pages/                 # exact SPA URLs, plus /login
+    pages/                 # public routes, /admin routes, and /login
     components/            # shell + shared UI
     composables/           # useAudioPlayer, useClipboard, useToast, useSeo
     stores/                # auth, cart, player, catalog, content
@@ -237,7 +237,8 @@ Rules:
 
 - `auth` layout, `/login`, `auth` middleware.
 - `admin` layout: AdminSidebar, AdminNav.
-- Admin pages: Dashboard, Beats, Beat, Drumkits, Drumkit, Blogs, Blog, Gallery.
+- Admin pages under `/admin`: Dashboard, Beats, Beat, Drumkits, Drumkit, Blogs,
+  Blog, Gallery.
 - Acceptance: login as admin, visit every admin URL, create/update/delete against
   mocks, logout.
 

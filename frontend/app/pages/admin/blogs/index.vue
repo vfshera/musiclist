@@ -49,7 +49,7 @@ function changePage(next: number) {
 }
 
 function viewBlog(blog: BlogAdmin) {
-  router.push(`/blog/${blog.id}/${slugify(blog.title)}`)
+  router.push(`/admin/blogs/${blog.id}/${slugify(blog.title)}`)
 }
 
 async function createNew(payload: BlogFormPayload) {

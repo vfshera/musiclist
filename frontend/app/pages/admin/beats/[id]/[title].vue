@@ -71,7 +71,7 @@ async function remove() {
   try {
     const message = await deleteBeat(beat.value.id)
     toast.success(message)
-    await navigateTo('/beats')
+    await navigateTo('/admin/beats')
   }
   catch {
     toast.error('Delete Failed!')
@@ -90,7 +90,7 @@ async function remove() {
       title="Beat not found"
       message="It may have been deleted."
     >
-      <NuxtLink to="/beats" class="btn btn-primary">Back to beats</NuxtLink>
+      <NuxtLink to="/admin/beats" class="btn btn-primary">Back to beats</NuxtLink>
     </EmptyState>
 
     <div v-else class="beat">

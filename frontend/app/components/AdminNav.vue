@@ -6,7 +6,7 @@ defineProps<{ username: string }>()
   <header id="header" class="header">
     <div class="top-left">
       <div class="navbar-header">
-        <NuxtLink class="navbar-brand" to="/home">
+        <NuxtLink class="navbar-brand" to="/admin">
           <img
             src="/storage/site-img/adminlogo.svg"
             height="30px"

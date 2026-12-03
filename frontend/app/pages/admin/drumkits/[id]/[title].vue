@@ -60,7 +60,7 @@ async function remove() {
   try {
     const message = await deleteDrumkit(drumkit.value.id)
     toast.success(message)
-    await navigateTo('/drumkits')
+    await navigateTo('/admin/drumkits')
   }
   catch {
     toast.error('Delete Failed!')
@@ -79,7 +79,7 @@ async function remove() {
       title="Drumkit not found"
       message="It may have been deleted."
     >
-      <NuxtLink to="/drumkits" class="btn btn-primary">Back to drumkits</NuxtLink>
+      <NuxtLink to="/admin/drumkits" class="btn btn-primary">Back to drumkits</NuxtLink>
     </EmptyState>
 
     <div v-else class="drumkit-outer">

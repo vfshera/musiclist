@@ -3,15 +3,16 @@ const auth = useAuthStore()
 const route = useRoute()
 
 const links = [
-  { label: 'Dashboard', to: '/home', icon: 'fa fa-laptop' },
-  { label: 'Blog', to: '/blogs', icon: 'ti-comments' },
-  { label: 'Gallery', to: '/gallery', icon: 'ti-image' },
-  { label: 'Drumkits', to: '/drumkits', icon: 'fas fa-drum' },
-  { label: 'Beats', to: '/beats', icon: 'ti-headphone' },
+  { label: 'Dashboard', to: '/admin', icon: 'fa fa-laptop' },
+  { label: 'Blog', to: '/admin/blogs', icon: 'ti-comments' },
+  { label: 'Gallery', to: '/admin/gallery', icon: 'ti-image' },
+  { label: 'Drumkits', to: '/admin/drumkits', icon: 'fas fa-drum' },
+  { label: 'Beats', to: '/admin/beats', icon: 'ti-headphone' },
   { label: 'Info', to: '/info', icon: 'ti-info-alt' },
 ]
 
 function isActive(to: string) {
+  if (to === '/admin') return route.path === '/admin'
   return route.path === to || route.path.startsWith(`${to}/`)
 }
 

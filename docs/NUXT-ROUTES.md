@@ -9,24 +9,24 @@ router keeps working.
 | URL | Nuxt file | Route name | Layout | Middleware |
 |---|---|---|---|---|
 | `/` | `pages/index.vue` | `index` | `default` | — |
-| `/home` | `pages/home.vue` | `dashboard` | `admin` | `auth` |
+| `/admin` | `pages/admin/index.vue` | `dashboard` | `admin` | `auth` |
 | `/donate` | `pages/donate.vue` | `donate` | `default` | — |
 | `/newsletter/:id/cancel/:mail` | `pages/newsletter/[id]/cancel/[mail].vue` | `newsletter-cancel` | `default` | — |
 | `/info` | `pages/info.vue` | `info` | `default` | — |
 | `/checkout` | `pages/checkout.vue` | `checkout` | `default` | — |
 | `/terms-and-conditions` | `pages/terms-and-conditions.vue` | `terms` | `default` | — |
-| `/beats` | `pages/beats.vue` | `adminBeats` | `admin` | `auth` |
+| `/admin/beats` | `pages/admin/beats/index.vue` | `adminBeats` | `admin` | `auth` |
 | `/tracks` | `pages/tracks.vue` | `allTracks` | `default` | — |
-| `/beat/:id/:title` | `pages/beat/[id]/[title].vue` | `viewBeat` | `admin` | `auth` |
-| `/drumkits` | `pages/drumkits.vue` | `adminDrumkits` | `admin` | `auth` |
+| `/admin/beats/:id/:title` | `pages/admin/beats/[id]/[title].vue` | `viewBeat` | `admin` | `auth` |
+| `/admin/drumkits` | `pages/admin/drumkits/index.vue` | `adminDrumkits` | `admin` | `auth` |
 | `/soundkits` | `pages/soundkits.vue` | `allDrumkits` | `default` | — |
-| `/drumkit/:id/:title` | `pages/drumkit/[id]/[title].vue` | `viewDrumkit` | `admin` | `auth` |
+| `/admin/drumkits/:id/:title` | `pages/admin/drumkits/[id]/[title].vue` | `viewDrumkit` | `admin` | `auth` |
 | `/drumkit/show/:id/:title` | `pages/drumkit/show/[id]/[title].vue` | `drumkitView` | `default` | — |
-| `/blogs` | `pages/blogs.vue` | `adminBlogs` | `admin` | `auth` |
+| `/admin/blogs` | `pages/admin/blogs/index.vue` | `adminBlogs` | `admin` | `auth` |
 | `/blog-posts` | `pages/blog-posts.vue` | `frontBlogs` | `default` | — |
-| `/blog/:id/:title` | `pages/blog/[id]/[title].vue` | `blog` | `admin` | `auth` |
+| `/admin/blogs/:id/:title` | `pages/admin/blogs/[id]/[title].vue` | `blog` | `admin` | `auth` |
 | `/blogpost/:id/:title` | `pages/blogpost/[id]/[title].vue` | `blogPost` | `default` | — |
-| `/gallery` | `pages/gallery.vue` | `adminGallery` | `admin` | `auth` |
+| `/admin/gallery` | `pages/admin/gallery.vue` | `adminGallery` | `admin` | `auth` |
 | `/login` | `pages/login.vue` | `login` | `auth` | `guest` |
 | anything else | `app/error.vue` | — | — | — |
 
@@ -48,7 +48,7 @@ definePageMeta({
 ```
 
 ```ts
-// app/pages/home.vue
+// app/pages/admin/index.vue
 definePageMeta({
   name: 'dashboard',
   layout: 'admin',
@@ -73,8 +73,8 @@ the newsletter cancel page.
 
 Admin shell: `AdminSidebar`, `AdminNav`, `NuxtPage`, admin footer.
 
-Used by `/home`, `/beats`, `/beat/...`, `/drumkits`, `/drumkit/...`, `/blogs`,
-`/blog/...`, `/gallery`.
+Used by `/admin`, `/admin/beats`, `/admin/beats/...`, `/admin/drumkits`,
+`/admin/drumkits/...`, `/admin/blogs`, `/admin/blogs/...`, and `/admin/gallery`.
 
 The ElaAdmin CSS is loaded here, not globally:
 
@@ -134,23 +134,15 @@ export function slugifyTitle(title: string): string {
 `title` may contain characters that are not URL-safe. `NuxtLink` encodes params
 automatically. Do not pre-encode.
 
-### `/drumkit/:id/:title` vs `/drumkit/show/:id/:title`
+### Admin vs public drumkit routes
 
-Both routes can coexist. Vue Router ranks the static `show` segment above the
-dynamic `:id` segment, so `/drumkit/show/3/kit-name` resolves to the public
-`drumkitView` page. Add a guard anyway:
+The admin editor and the public detail page use separate paths:
 
-```ts
-// app/pages/drumkit/[id]/[title].vue
-definePageMeta({
-  name: 'viewDrumkit',
-  layout: 'admin',
-  middleware: 'auth',
-  validate: route => /^\d+$/.test(String(route.params.id)),
-})
-```
+- `/admin/drumkits/:id/:title` → `viewDrumkit` (admin shell, auth)
+- `/drumkit/show/:id/:title` → `drumkitView` (public shell)
 
-If `id` is not numeric, the route does not match and Nuxt renders the 404 page.
+Because the paths no longer overlap, there is no static/dynamic segment ranking
+issue. Detail pages still reject non-numeric ids with a 404.
 
 ## Auth
 
@@ -182,7 +174,7 @@ export default defineNuxtRouteMiddleware((to) => {
 - The old app redirected to `/`; the new app redirects to `/login` so the user
   can sign in.
 - `app/middleware/guest.ts` redirects an authenticated admin away from `/login`
-  to `/home`.
+  to `/admin`.
 
 Login:
 
@@ -196,7 +188,7 @@ const redirect = route.query.redirect
 const target =
   typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
     ? redirect
-    : '/home'
+    : '/admin'
 
 await navigateTo(target)
 ```
@@ -329,12 +321,12 @@ function goHome() {
 
 - `/blog-posts` fetches `getAdminBlogs` (10 per page), matching
   `FrontBlogs.vue`, even though the endpoint is named admin.
-- `/blogs` also fetches `getAdminBlogs`.
+- `/admin/blogs` also fetches `getAdminBlogs`.
 - Home fetches only the first 4 blogs via `getBlogs`.
-- `/gallery` is admin-only, but `getGallery` itself is public.
-- `/beat/:id/:title` is admin-only, but `getBeat` itself is public.
+- `/admin/gallery` is admin-only, but `getGallery` itself is public.
+- `/admin/beats/:id/:title` is admin-only, but `getBeat` itself is public.
 - The title segment is ignored when fetching.
-- `/home` is the admin dashboard, not the public home page.
+- `/admin` is the admin dashboard, not the public home page.
 
 ## Not ported
 

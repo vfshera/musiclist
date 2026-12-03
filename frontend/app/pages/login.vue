@@ -32,7 +32,7 @@ async function submit() {
         && redirect.startsWith('/')
         && !redirect.startsWith('//')
         ? redirect
-        : '/home'
+        : '/admin'
 
     await navigateTo(target)
   }
