@@ -1,7 +1,7 @@
-export default defineNuxtPlugin(() => {
-  const auth = useAuthStore()
-  const cart = useCartStore()
+export default defineNuxtPlugin((nuxtApp) => {
+  const cart = useCartStore();
 
-  auth.hydrate()
-  cart.hydrate()
-})
+  nuxtApp.hook("app:mounted", () => {
+    cart.hydrate();
+  });
+});

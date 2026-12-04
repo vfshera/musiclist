@@ -1,66 +1,66 @@
 <script setup lang="ts">
-import type { DrumkitAdmin, DrumkitFormPayload } from '#shared/types'
+import type { DrumkitAdmin, DrumkitFormPayload } from "#shared/types";
 
 const props = withDefaults(
   defineProps<{
-    drumkit?: DrumkitAdmin | null
-    submitting?: boolean
+    drumkit?: DrumkitAdmin | null;
+    submitting?: boolean;
   }>(),
   {
     drumkit: null,
     submitting: false,
   },
-)
+);
 
-const emit = defineEmits<{ submit: [payload: DrumkitFormPayload] }>()
+const emit = defineEmits<{ submit: [payload: DrumkitFormPayload] }>();
 
-const toast = useToast()
+const toast = useToast();
 
-const title = ref('')
-const type = ref('')
-const about = ref('')
-const price = ref(0)
-const drumlink = ref('')
-const image = ref<File | null>(null)
-const sample = ref<File | null>(null)
+const title = ref("");
+const type = ref("");
+const about = ref("");
+const price = ref(0);
+const drumlink = ref("");
+const image = ref<File | null>(null);
+const sample = ref<File | null>(null);
 
-const existingImage = computed(() => props.drumkit?.image ?? '')
-const existingSample = computed(() => props.drumkit?.sample ?? '')
+const existingImage = computed(() => props.drumkit?.image ?? "");
+const existingSample = computed(() => props.drumkit?.sample ?? "");
 
 watch(
   () => props.drumkit,
   (drumkit) => {
-    if (!drumkit) return
-    title.value = drumkit.title
-    type.value = drumkit.type
-    about.value = drumkit.about
-    price.value = drumkit.price
-    drumlink.value = drumkit.drumlink
-    image.value = null
-    sample.value = null
+    if (!drumkit) return;
+    title.value = drumkit.title;
+    type.value = drumkit.type;
+    about.value = drumkit.about;
+    price.value = drumkit.price;
+    drumlink.value = drumkit.drumlink;
+    image.value = null;
+    sample.value = null;
   },
   { immediate: true },
-)
+);
 
-const characterCount = computed(() => about.value.length)
+const characterCount = computed(() => about.value.length);
 
 function submit() {
   if (!title.value || !type.value || !about.value || !drumlink.value) {
-    toast.error('Ensure All Fields Are Filled!')
-    return
+    toast.error("Ensure All Fields Are Filled!");
+    return;
   }
 
   if (!image.value && !existingImage.value) {
-    toast.error('Choose A Drumkit Cover!')
-    return
+    toast.error("Choose A Drumkit Cover!");
+    return;
   }
 
   if (!sample.value && !existingSample.value) {
-    toast.error('Choose A Sample Audio!')
-    return
+    toast.error("Choose A Sample Audio!");
+    return;
   }
 
-  emit('submit', {
+  emit("submit", {
     title: title.value,
     type: type.value,
     about: about.value,
@@ -68,7 +68,7 @@ function submit() {
     drumlink: drumlink.value,
     image: image.value,
     sample: sample.value,
-  })
+  });
 }
 </script>
 

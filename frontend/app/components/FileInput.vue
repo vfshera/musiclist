@@ -1,49 +1,49 @@
 <script setup lang="ts">
-const model = defineModel<File | null>({ default: null })
+const model = defineModel<File | null>({ default: null });
 
 const props = withDefaults(
   defineProps<{
-    label: string
-    accept?: string
-    currentUrl?: string
-    hint?: string
+    label: string;
+    accept?: string;
+    currentUrl?: string;
+    hint?: string;
   }>(),
   {
-    accept: 'image/*',
-    currentUrl: '',
-    hint: '',
+    accept: "image/*",
+    currentUrl: "",
+    hint: "",
   },
-)
+);
 
-const input = ref<HTMLInputElement | null>(null)
-const previewUrl = ref('')
-const fileName = computed(() => model.value?.name ?? '')
+const input = ref<HTMLInputElement | null>(null);
+const previewUrl = ref("");
+const fileName = computed(() => model.value?.name ?? "");
 
 watch(model, (file) => {
-  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
-  previewUrl.value = file ? URL.createObjectURL(file) : ''
-})
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value);
+  previewUrl.value = file ? URL.createObjectURL(file) : "";
+});
 
-const shownUrl = computed(() => previewUrl.value || props.currentUrl)
-const isImage = computed(() => props.accept.startsWith('image/'))
+const shownUrl = computed(() => previewUrl.value || props.currentUrl);
+const isImage = computed(() => props.accept.startsWith("image/"));
 
 function pick() {
-  input.value?.click()
+  input.value?.click();
 }
 
 function onChange(event: Event) {
-  const target = event.target as HTMLInputElement
-  model.value = target.files?.[0] ?? null
+  const target = event.target as HTMLInputElement;
+  model.value = target.files?.[0] ?? null;
 }
 
 function reset() {
-  model.value = null
-  if (input.value) input.value.value = ''
+  model.value = null;
+  if (input.value) input.value.value = "";
 }
 
 onBeforeUnmount(() => {
-  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
-})
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value);
+});
 </script>
 
 <template>

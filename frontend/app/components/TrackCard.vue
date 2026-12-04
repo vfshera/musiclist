@@ -1,26 +1,26 @@
 <script setup lang="ts">
-import type { Beat } from '#shared/types'
+import type { Beat } from "#shared/types";
 
 const props = defineProps<{
-  beat: Beat
-  price?: string | null
-  showView?: boolean
-}>()
+  beat: Beat;
+  price?: string | null;
+  showView?: boolean;
+}>();
 
 const emit = defineEmits<{
-  play: [beat: Beat]
-  add: [beat: Beat]
-  view: [beat: Beat]
-}>()
+  play: [beat: Beat];
+  add: [beat: Beat];
+  view: [beat: Beat];
+}>();
 
 const tags = computed(() =>
   props.beat.tags
-    .split(',')
+    .split(",")
     .map(tag => tag.trim())
     .filter(Boolean),
-)
+);
 
-const priceLabel = computed(() => props.price ?? null)
+const priceLabel = computed(() => props.price ?? null);
 </script>
 
 <template>

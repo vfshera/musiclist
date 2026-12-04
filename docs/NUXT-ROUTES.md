@@ -71,7 +71,8 @@ the newsletter cancel page.
 
 ### `admin`
 
-Admin shell: `AdminSidebar`, `AdminNav`, `NuxtPage`, admin footer.
+Admin shell: `AdminSidebar`, `AdminNav`, `NuxtPage`, admin footer. The layout
+sets `robots: noindex, nofollow` and shows the session user's name.
 
 Used by `/admin`, `/admin/beats`, `/admin/beats/...`, `/admin/drumkits`,
 `/admin/drumkits/...`, `/admin/blogs`, `/admin/blogs/...`, and `/admin/gallery`.
@@ -92,7 +93,8 @@ useHead({
 
 ### `auth`
 
-Minimal centered shell for `/login`. No navbar, footer, or player.
+Minimal centered shell for `/login`. No navbar, footer, or player. It sets
+`robots: noindex, nofollow` and links the brand back to `/`.
 
 ### Errors
 
@@ -108,17 +110,27 @@ URL parity.
 const route = useRoute()
 const id = computed(() => Number(route.params.id))
 
-if (!Number.isInteger(id.value) || id.value <= 0) {
-  throw createError({ statusCode: 404, statusMessage: 'Beat not found' })
+const { data: beat, error } = await useFetch<BeatAdmin>(
+  () => `/api/admin/beats/${id.value}`,
+  { key: 'admin-beat', watch: [id] },
+)
+
+if (error.value) {
+  throw createError({
+    statusCode: error.value.statusCode ?? 500,
+    statusMessage: error.value.statusMessage ?? 'Beat not found',
+  })
 }
 ```
 
-Generate links with the same slug rule as the old app:
+`server/utils/mock.ts` rejects non-numeric ids with a 404 before reading the
+database, and a missing record produces a 404 response.
+
+Generate links with the existing `slugify()` helper in `app/utils/format.ts`:
 
 ```ts
-// shared/utils/slug.ts
-export function slugifyTitle(title: string): string {
-  return title.toLowerCase().replace(/ /g, '-')
+export function slugify(value: string): string {
+  return value.toLowerCase().replace(/ /g, '-')
 }
 ```
 
@@ -126,7 +138,7 @@ export function slugifyTitle(title: string): string {
 <NuxtLink
   :to="{
     name: 'viewBeat',
-    params: { id: beat.id, title: slugifyTitle(beat.title) },
+    params: { id: beat.id, title: slugify(beat.title) },
   }"
 >
 ```
@@ -146,21 +158,15 @@ issue. Detail pages still reject non-numeric ids with a 404.
 
 ## Auth
 
-The old guard:
-
-```js
-localStorage.getItem('isLoggedIn') &&
-JSON.parse(localStorage.getItem('LoggedInAs')).access == 0
-```
-
-The new guard uses `useAuthStore()`:
+The old guard read `localStorage` in the browser. The new guard reads the
+sealed `nuxt-auth-utils` cookie session through `useUserSession()`:
 
 ```ts
 // app/middleware/auth.ts
 export default defineNuxtRouteMiddleware((to) => {
-  const auth = useAuthStore()
+  const { loggedIn, user } = useUserSession()
 
-  if (!auth.isAdmin) {
+  if (!loggedIn.value || user.value?.access !== '0') {
     return navigateTo({
       path: '/login',
       query: { redirect: to.fullPath },
@@ -169,20 +175,28 @@ export default defineNuxtRouteMiddleware((to) => {
 })
 ```
 
-- `isAdmin` means `user?.access === '0'`.
-- A logged-in regular user (`access: '1'`) is still redirected.
+- `access === '0'` means admin.
+- A signed-in regular user is still redirected.
 - The old app redirected to `/`; the new app redirects to `/login` so the user
   can sign in.
-- `app/middleware/guest.ts` redirects an authenticated admin away from `/login`
-  to `/admin`.
+- `app/middleware/guest.ts` redirects a signed-in admin away from `/login` to
+  `/admin`.
+- The server plugin owned by `nuxt-auth-utils` loads the session before
+  middleware runs, so the guard works during SSR.
 
-Login:
+Login uses a real server endpoint. `$fetch` is correct here because login is a
+mutation:
 
 ```ts
-const auth = useAuthStore()
 const route = useRoute()
+const { fetch: refreshSession } = useUserSession()
 
-await auth.login({ email, password })
+await $fetch('/api/auth/login', {
+  method: 'POST',
+  body: { email, password },
+})
+
+await refreshSession()
 
 const redirect = route.query.redirect
 const target =
@@ -194,8 +208,11 @@ await navigateTo(target)
 ```
 
 Only same-origin absolute paths are accepted, which prevents an open redirect.
+`server/api/auth/login.post.ts` accepts only `admin@musiclist.test` /
+`password123` and returns `401 Invalid credentials.` for anything else.
 
-Logout clears the store and `localStorage`, then navigates to `/`.
+Logout calls `useUserSession().clear()`, which deletes the session cookie
+through `nuxt-auth-utils`, then navigates to `/login`.
 
 ## Pagination
 
@@ -211,11 +228,11 @@ const page = computed(() => {
   return Number.isInteger(value) && value > 0 ? value : 1
 })
 
-const { data, pending, error } = await useAsyncData(
-  () => `tracks-${page.value}`,
-  () => getFrontBeats(page.value),
-  { watch: [page] },
-)
+const { data, pending, error } = await useFetch<Paginated<Beat>>('/api/beats', {
+  key: 'front-beats',
+  query: { page },
+  watch: [page],
+})
 
 function goToPage(next: number) {
   router.push({ query: { ...route.query, page: next } })
@@ -227,38 +244,54 @@ Rules:
 
 - Page 1 omits `?page=1` when possible.
 - Invalid values (`0`, `abc`, negative) fall back to 1.
-- Out-of-range values are clamped by the repository's `paginate()` helper.
+- Out-of-range values are clamped by the server's `paginate()` helper.
 - Search stays client-side over the current page, matching the old behavior.
-  Searching across all pages would require a server-side query; not in phase 1.
+  Searching across all pages would require a server-side query.
+- The public blog list keeps the legacy 10-per-page size; the home page gets its
+  first four posts from `/api/home`.
 
 ## Data fetching
 
-Every page fetches through `app/api/*`, never from fixtures.
+Reads go through the Nitro BFF with `useFetch`; pages never import fixtures.
 
 ```ts
-const { data: beat, pending, error } = await useAsyncData(
-  () => `beat-${id.value}`,
-  () => getBeat(id.value),
-  { watch: [id] },
+const { data: beat, pending, error } = await useFetch<BeatAdmin>(
+  () => `/api/admin/beats/${id.value}`,
+  { key: 'admin-beat', watch: [id] },
 )
 ```
 
+- Relative `/api/...` URLs work on both server and client. During SSR the
+  incoming session cookie is forwarded, so guarded admin reads succeed.
 - `pending` replaces the old `isProcessing` boolean.
-- `error` replaces `.catch(err => console.log(err))`. Render an inline error
-  state, not a blank page.
-- A missing record throws `createError({ statusCode: 404 })`.
+- `error` replaces `.catch(err => console.log(err))`. Detail pages throw a real
+  `createError` so missing records return a 404 page.
+- A missing record produces `404` from the handler; the page converts the
+  `useFetch` error into `createError({ statusCode: 404 })`.
 - Detail pages refetch when the `id` param changes, which the old app did not do.
+
+Mutations use `$fetch` through the thin wrappers in `app/api/*`. Downloads use
+`$fetch` with `responseType: 'blob'`; login and logout are also `$fetch` calls.
+
+The shared catalog is fetched once with `useFetch('/api/catalog', { key:
+'catalog' })` inside `useCatalog()`; the composable exposes `prices`,
+`basicPrice`, `priceFor()`, and `savePrice()`.
 
 ## SEO
 
-The old helper set `document.title` to
-`"<subject> - Tony Gregory | Tony On The Track"`. Replace it with
-`useSeoMeta`:
+The old helper set `document.title` to a singer-branded string. The new
+`useSeo()` helper appends the site name from `shared/site.ts`:
+
+```ts
+useSeo('Beats') // -> "Beats - Musiclist"
+```
+
+Pages that need full control use `useSeoMeta` directly:
 
 ```ts
 useSeoMeta({
-  title: 'Beats - Tony Gregory | Tony On The Track',
-  ogTitle: 'Beats - Tony Gregory | Tony On The Track',
+  title: 'Beats - Musiclist',
+  ogTitle: 'Beats - Musiclist',
   description: '...',
 })
 ```
@@ -276,6 +309,9 @@ useSeoMeta({
 | `/drumkit/show/:id/:title` | `"<title> <type>"` |
 | `/login` | `Login` |
 | admin pages | `ADMIN \| <page>` |
+
+Admin and auth layouts also set `robots: noindex, nofollow`. The admin layout
+sets its title in `useHead`; individual admin pages use `useSeo`.
 
 Detail pages should also set `ogImage` to the record image and
 `ogDescription` to a short excerpt.
@@ -319,12 +355,13 @@ function goHome() {
 
 ## Legacy behavior kept
 
-- `/blog-posts` fetches `getAdminBlogs` (10 per page), matching
-  `FrontBlogs.vue`, even though the endpoint is named admin.
-- `/admin/blogs` also fetches `getAdminBlogs`.
-- Home fetches only the first 4 blogs via `getBlogs`.
-- `/admin/gallery` is admin-only, but `getGallery` itself is public.
-- `/admin/beats/:id/:title` is admin-only, but `getBeat` itself is public.
+- `/blog-posts` fetches `/api/blogs` (10 per page), matching `FrontBlogs.vue`.
+- `/admin/blogs` fetches `/api/admin/blogs` (10 per page) with full records.
+- Home fetches only the first 4 blogs from `/api/home`.
+- `/admin/gallery` is admin-only and uses `/api/admin/gallery`; the public
+  `/api/gallery` endpoint also exists but is not used by a public page.
+- `/admin/beats/:id/:title` uses `/api/admin/beats/:id`; there is no public beat
+  detail page.
 - The title segment is ignored when fetching.
 - `/admin` is the admin dashboard, not the public home page.
 
@@ -336,4 +373,4 @@ function goHome() {
 | `/mailtest` | Laravel mail preview, not part of the SPA |
 | `/login`, `/register`, `/password/*` | Laravel auth views; replaced by the mock `/login` page |
 | `/c2b`, `/b2c`, `/stkpush`, etc. | Payment provider callbacks, backend only |
-| `/user` | Replaced by the auth store in mock mode |
+| `/user` | Replaced by the `nuxt-auth-utils` session user |

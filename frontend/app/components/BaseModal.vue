@@ -1,62 +1,62 @@
 <script setup lang="ts">
-const open = defineModel<boolean>('open', { required: true })
+const open = defineModel<boolean>("open", { required: true });
 
 const props = withDefaults(
   defineProps<{
-    title?: string
-    size?: 'sm' | 'md' | 'lg'
-    closeOnBackdrop?: boolean
+    title?: string;
+    size?: "sm" | "md" | "lg";
+    closeOnBackdrop?: boolean;
   }>(),
   {
     title: undefined,
-    size: 'md',
+    size: "md",
     closeOnBackdrop: true,
   },
-)
+);
 
 const dialogClass = computed(() => ({
-  'modal-dialog-centered': true,
-  'modal-sm': props.size === 'sm',
-  'modal-lg': props.size === 'lg',
-}))
+  "modal-dialog-centered": true,
+  "modal-sm": props.size === "sm",
+  "modal-lg": props.size === "lg",
+}));
 
-let previousActive: HTMLElement | null = null
+let previousActive: HTMLElement | null = null;
 
 function close() {
-  open.value = false
+  open.value = false;
 }
 
 function onBackdrop(event: MouseEvent) {
-  if (!props.closeOnBackdrop) return
-  if (event.target === event.currentTarget) close()
+  if (!props.closeOnBackdrop) return;
+  if (event.target === event.currentTarget) close();
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && open.value) {
-    event.stopPropagation()
-    close()
+  if (event.key === "Escape" && open.value) {
+    event.stopPropagation();
+    close();
   }
 }
 
 watch(open, (isOpen) => {
-  if (!import.meta.client) return
+  if (!import.meta.client) return;
 
-  document.body.classList.toggle('modal-open', isOpen)
+  document.body.classList.toggle("modal-open", isOpen);
 
   if (isOpen) {
-    previousActive = document.activeElement as HTMLElement | null
+    previousActive = document.activeElement as HTMLElement | null;
   }
   else {
-    previousActive?.focus?.()
-    previousActive = null
+    previousActive?.focus?.();
+    previousActive = null;
   }
-})
+});
 
-onMounted(() => window.addEventListener('keydown', onKeydown))
+onMounted(() => window.addEventListener("keydown", onKeydown));
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeydown)
-  document.body.classList.remove('modal-open')
-})
+  window.removeEventListener("keydown", onKeydown);
+  document.body.classList.remove("modal-open");
+});
 </script>
 
 <template>

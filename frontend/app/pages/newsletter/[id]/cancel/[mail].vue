@@ -1,39 +1,39 @@
 <script setup lang="ts">
 definePageMeta({
-  name: 'newsletter-cancel',
-  layout: 'default',
-})
+  name: "newsletter-cancel",
+  layout: "default",
+});
 
-useSeo('Cancel Newsletter')
+useSeo("Cancel Newsletter");
 
-const route = useRoute()
-const toast = useToast()
+const route = useRoute();
+const toast = useToast();
 
-const email = ref(String(route.params.mail ?? ''))
-const submitting = ref(false)
+const email = ref(String(route.params.mail ?? ""));
+const submitting = ref(false);
 
 async function optOut() {
   if (!email.value) {
-    toast.error('Email Incorrect!')
-    return
+    toast.error("Email Incorrect!");
+    return;
   }
 
-  submitting.value = true
+  submitting.value = true;
 
   try {
-    const message = await unsubscribe(email.value)
-    toast.success(message)
+    const message = await unsubscribe(email.value);
+    toast.success(message);
   }
   catch {
-    toast.error('Could Not Remove This Email. Try Again!')
+    toast.error("Could Not Remove This Email. Try Again!");
   }
   finally {
-    submitting.value = false
+    submitting.value = false;
   }
 }
 
 function resend() {
-  toast.info('A confirmation link would be emailed to this address.')
+  toast.info("A confirmation link would be emailed to this address.");
 }
 </script>
 

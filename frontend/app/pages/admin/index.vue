@@ -1,30 +1,34 @@
 <script setup lang="ts">
+import type { Stats } from "#shared/types";
+
 definePageMeta({
-  name: 'dashboard',
-  layout: 'admin',
-  middleware: 'auth',
-})
+  name: "dashboard",
+  layout: "admin",
+  middleware: "auth",
+});
 
-useSeo('Dashboard')
+useSeo("Dashboard");
 
-const { data: stats } = await useAsyncData('admin-stats', () => getStats())
+const { data: stats } = await useFetch<Stats>("/api/admin/stats", {
+  key: "admin-stats",
+});
 
 interface Order {
-  id: number
-  name: string
-  avatar: string
-  product: string
-  quantity: number
-  status: 'Complete' | 'Pending'
+  id: number;
+  name: string;
+  avatar: string;
+  product: string;
+  quantity: number;
+  status: "Complete" | "Pending";
 }
 
 const orders: Order[] = [
-  { id: 5469, name: 'Louis Stanley', avatar: '/storage/gallery/GALLERY_01.svg', product: 'iMax', quantity: 231, status: 'Complete' },
-  { id: 5468, name: 'Gregory Dixon', avatar: '/storage/gallery/GALLERY_02.svg', product: 'iPad', quantity: 250, status: 'Complete' },
-  { id: 5467, name: 'Catherine Dixon', avatar: '/storage/gallery/GALLERY_03.svg', product: 'SSD', quantity: 250, status: 'Complete' },
-  { id: 5466, name: 'Mary Silva', avatar: '/storage/gallery/GALLERY_04.svg', product: 'Magic Mouse', quantity: 250, status: 'Pending' },
-  { id: 5465, name: 'Johnny Stephens', avatar: '/storage/gallery/GALLERY_05.svg', product: 'Monitor', quantity: 250, status: 'Complete' },
-]
+  { id: 5469, name: "Louis Stanley", avatar: "/storage/gallery/GALLERY_01.svg", product: "iMax", quantity: 231, status: "Complete" },
+  { id: 5468, name: "Grace Dixon", avatar: "/storage/gallery/GALLERY_02.svg", product: "iPad", quantity: 250, status: "Complete" },
+  { id: 5467, name: "Catherine Dixon", avatar: "/storage/gallery/GALLERY_03.svg", product: "SSD", quantity: 250, status: "Complete" },
+  { id: 5466, name: "Mary Silva", avatar: "/storage/gallery/GALLERY_04.svg", product: "Magic Mouse", quantity: 250, status: "Pending" },
+  { id: 5465, name: "Johnny Stephens", avatar: "/storage/gallery/GALLERY_05.svg", product: "Monitor", quantity: 250, status: "Complete" },
+];
 </script>
 
 <template>

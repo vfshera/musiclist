@@ -1,8 +1,9 @@
 # Nuxt migration
 
-Target: rebuild the current Laravel + Vue 2 SPA as a Nuxt 4 + Vue 3 application in
-`frontend/`, with every screen rendered from typed fixtures before any real API
-call is made.
+Target: rebuild the Laravel + Vue 2 SPA as a Nuxt 4 + Vue 3 application in
+`frontend/`. The Nuxt app now renders on the server from a mock Nitro backend,
+so every route is server-rendered and protected admin routes never ship data to
+an unauthenticated client.
 
 ## Decisions
 
@@ -10,13 +11,13 @@ call is made.
 |---|---|
 | Location | `frontend/` inside this repository |
 | Package manager | pnpm 12.14.0 (the Laravel root stays on npm) |
-| Rendering | `ssr: false` (SPA). SSR is documented as a later phase. |
+| Rendering | SSR on for every route, including `/admin`, `/login`, and `/checkout` |
 | Styling | Keep the existing compiled CSS and ElaAdmin theme |
-| Data | Complete mock layer, switched by `NUXT_PUBLIC_USE_MOCKS` |
-| Backend later | Laravel remains the API |
+| Data | Mock Nitro BFF under `server/api`, backed by `shared/mocks` |
+| Backend later | Laravel remains the API; Nitro handlers are the swap point |
 | Vue | Vue 3.5 Composition API, `<script setup lang="ts">` everywhere |
 | Nuxt | 4.7.1 |
-| Auth | Mock localStorage session, `/login` page and `auth` layout |
+| Auth | `nuxt-auth-utils` sealed HttpOnly cookie session; demo admin only |
 | Blog editor | TipTap (`@tiptap/vue-3` + `@tiptap/starter-kit`) |
 | 404 | `app/error.vue` |
 
@@ -28,6 +29,7 @@ call is made.
 | `vue` | 3.5.46 |
 | `pinia` | 4.1.0 |
 | `@pinia/nuxt` | 1.0.3 |
+| `nuxt-auth-utils` | 0.6.2 |
 | `@tiptap/vue-3` | 3.35.1 |
 | `sweetalert2` | 11.x |
 | Node | 24.14.1 |
@@ -39,22 +41,27 @@ frontend/
   app/
     app.vue
     error.vue
-    spa-loading-template.html
     layouts/
       default.vue          # public shell: Navbar, Footer, MusicPlayer
       auth.vue             # login shell
       admin.vue            # admin shell: AdminSidebar, AdminNav
     middleware/
-      auth.ts
+      auth.ts              # admin-only routes
+      guest.ts             # signed-in admins skip /login
     pages/                 # public routes, /admin routes, and /login
     components/            # shell + shared UI
-    composables/           # useAudioPlayer, useClipboard, useToast, useSeo
-    stores/                # auth, cart, player, catalog, content
-    api/                   # repositories and the mock/real switch
+    composables/           # useCatalog, useMounted, useAudioPlayer, useToast...
+    stores/                # cart and player (client-only state)
+    api/                   # thin $fetch mutations and downloads
+  server/
+    api/                   # Nitro BFF: auth, public reads, admin CRUD, uploads
+    utils/
+      auth.ts              # requireAdmin()
+      mock.ts              # pagination, DTOs, multipart parsing, uploads
   shared/
+    site.ts                # brand, metadata, demo credentials
     types/                 # entity and envelope types
-    mocks/                 # one file per entity
-    utils/                 # paginate, delay, format
+    mocks/                 # one file per entity, plus the mutable db
   public/
     css/                   # copied compiled app.css
     fonts/
@@ -62,40 +69,45 @@ frontend/
     storage/               # mock media using the real /storage/... paths
   scripts/
     generate-mock-media.mjs
+  .env.example
   nuxt.config.ts
   package.json
   pnpm-lock.yaml
   tsconfig.json
 ```
 
-`shared/` cannot import Vue or Nitro code. Types and fixtures are pure
-TypeScript. Repositories live in `app/api/` because they use `$fetch` and runtime
-config.
+`shared/` cannot import Vue or Nitro code. Types, fixtures, and `site.ts` are
+pure TypeScript. Server handlers import fixtures through `#shared/mocks`; pages
+never do.
 
 ## Rendering
 
-`ssr: false` is set in `nuxt.config.ts`. The initial shell is rendered by
-`app/spa-loading-template.html` until Nuxt mounts.
+SSR is enabled by default. There is no `ssr: false` override and no SPA loading
+template. Every route is rendered by Nitro before it reaches the browser:
 
-Why SPA first:
+- Pages read through `useFetch`, so mock data is resolved on the server and
+  serialized into the payload. The first paint already contains the content.
+- Relative `useFetch` URLs (`/api/...`) forward the incoming session cookie
+  during SSR. Admin pages therefore see the signed-in session on the server.
+- `nuxt-auth-utils` loads the cookie session before route middleware runs, so
+  the `auth` and `guest` guards work during SSR and on client navigation.
+- `app/error.vue` renders real 404s for missing records and unknown paths.
+- Admin and login layouts add `noindex, nofollow`; public pages remain
+  indexable.
 
-- The current app is a Vue SPA and uses `localStorage`, `window`, and a
-  module-level `Audio` object.
-- It keeps the UI-first phase small: no cookie auth, no hydration guards, static
-  hosting.
-- Types, fixtures, routes, and components are written so SSR can be enabled
-  later with a guardrail pass rather than a rewrite.
+Client-only code is explicitly guarded:
 
-When SSR is enabled later:
+- `window`, `document`, `navigator`, `localStorage`, and `Audio` access lives in
+  `onMounted`, event handlers, `import.meta.client` branches, or the Pinia
+  player store.
+- The cart is read from `localStorage` in an `app:mounted` plugin so the server
+  and client render the same empty cart before hydration.
+- `/checkout` waits for `useMounted()` before reading the cart, avoiding a
+  hydration mismatch on a bookmarked checkout URL.
 
-- Replace `localStorage` auth with an HttpOnly session cookie or a Nuxt server
-  proxy to Laravel.
-- Move `window` / `document` / `Audio` access into `onMounted`, `import.meta.client`,
-  `.client.ts` plugins, or `<ClientOnly>`.
-- Make fixtures deterministic and JSON-serializable.
-- Add `NuxtLoadingIndicator`; `spa-loading-template.html` is no longer used
-  globally.
-- Deploy with a Node/edge server instead of static files.
+Deploy with a Node server (`node .output/server/index.mjs`) or an edge target
+that supports cookies. `nuxt generate` is not supported because session
+handling requires a running server.
 
 ## Styling
 
@@ -116,12 +128,16 @@ design system.
 - Do not install jQuery or Bootstrap JS. Bootstrap 4 CSS is already in
   `app.css`. Modals, dropdowns, and the mobile navbar are controlled by Vue
   state.
+- Brand rules use the `site-*` class names (`#site-app`, `.site-name`,
+  `.site-brand`).
 
 Mock media lives under `frontend/public/storage/...` and uses the same URL shape
 as Laravel's `asset('/storage/...')` output:
 
 ```
 /storage/site-img/logo.svg
+/storage/site-img/adminlogo.svg
+/storage/site-img/artist.svg
 /storage/beats/covers/beat-01.svg
 /storage/beats/samples/beat-01.wav
 /storage/drumkits/covers/kit-01.svg
@@ -132,42 +148,68 @@ as Laravel's `asset('/storage/...')` output:
 
 ## Auth
 
-The mock phase uses a client-side session:
+`nuxt-auth-utils` stores the session in a sealed, HttpOnly cookie. The session
+payload is the public `User` object (`id`, `name`, `email`, `access`).
 
-- `useAuthStore` holds `user`, `isAuthenticated`, and `isAdmin`.
-- Login accepts any password for the seeded users in
-  `shared/mocks/users.ts`.
-- The admin user has `access: '0'`; the non-admin user has `access: '1'`.
-- `app/middleware/auth.ts` redirects unauthenticated users to
-  `/login?redirect=...`.
-- Admin pages declare:
+Demo account:
 
-```ts
-definePageMeta({
-  layout: 'admin',
-  middleware: 'auth',
-})
+```
+admin@musiclist.test
+password123
 ```
 
-- Logout clears the store and localStorage and navigates to `/`.
+Rules:
 
-Later, Laravel session auth can replace the mock store. The likely shape is a
-Nuxt server proxy to keep cookies same-origin, or `$fetch` with
-`credentials: 'include'` plus CORS credentials on the Laravel side.
+- `server/api/auth/login.post.ts` accepts only the demo email and password.
+  Every other combination returns `401 Invalid credentials.`
+- The demo admin is `shared/mocks/users.ts` id 1, name `Admin`, `access: "0"`.
+- `server/utils/auth.ts` exports `requireAdmin(event)`, which calls
+  `requireUserSession` and rejects non-admins with `403`. Every
+  `/api/admin/**` handler calls it before reading or mutating data.
+- `app/middleware/auth.ts` redirects signed-out visitors to
+  `/login?redirect=...`; `app/middleware/guest.ts` redirects a signed-in admin
+  away from `/login` to `/admin`.
+- `AdminSidebar` logs out with `useUserSession().clear()`, which deletes the
+  session cookie through `nuxt-auth-utils`, then navigates to `/login`.
+- The login page posts with `$fetch` (a mutation), refreshes the session with
+  `useUserSession().fetch()`, and only accepts same-origin redirect paths.
+
+`NUXT_APP_SECRET` must be at least 32 characters and must be stable across
+restarts. The dev server generates a temporary secret when it is absent; a
+production build or preview needs the variable set. See `.env.example`.
 
 ## Data layer
 
 ```
-shared/types  ->  shared/mocks  ->  app/api/*  ->  pages/components
+shared/mocks  ->  server/api (Nitro BFF)  ->  useFetch  ->  pages/components
+                            ^
+                app/api (thin $fetch wrappers for mutations/downloads)
 ```
 
-- Pages never import fixtures directly.
-- Every repository returns `Promise<Paginated<T>>` or `Promise<T>`.
-- `app/api/client.ts` owns `USE_MOCKS`.
-- Mock mutations update in-memory arrays so create/update/delete visibly change
-  the UI during a session. A reload resets to the fixture state.
-- The mock delay is `import.meta.server ? 0 : 300` so a future SSR phase does not
-  pay the delay on the server.
+Reads and writes follow separate paths:
+
+- **Reads** use `useFetch` with a relative `/api/...` URL. The server resolves
+  the request against the Nitro BFF, forwards cookies during SSR, and returns
+  plain JSON. No page imports fixtures or a repository.
+- **Mutations** use `$fetch` through the thin wrappers in `app/api/*`:
+  create/update/delete, price updates, contact, newsletter, and donate. Login
+  and logout call `/api/auth/*` directly.
+- **Downloads** use `$fetch` with `responseType: "blob"`.
+
+Public endpoints strip admin-only fields:
+
+- `Beat` omits `basic`, `premium`, and `unlimited`.
+- `Drumkit` omits `drumlink`.
+- `Blog` omits `type`.
+
+Admin endpoints return the full record. The mock database is module-level and
+shared by every request; edits persist until the server restarts. Uploaded
+files are inlined as data URLs so the mock works without disk writes.
+
+`useCatalog()` wraps `useFetch("/api/catalog", { key: "catalog" })` and exposes
+`prices`, `basicPrice`, `priceFor()`, and `savePrice()`. `useFetch`
+de-duplicates the request and transfers the result from SSR. The old catalog
+Pinia store is gone.
 
 See `TYPES.md`, `FIXTURES.md`, and `NUXT-ROUTES.md`.
 
@@ -199,15 +241,16 @@ Rules:
 - Prefer `shallowRef` for audio and other large non-deeply-reactive objects.
 - Do not use reactive props destructure.
 - `v-if` has priority over `v-for` in Vue 3; do not combine them.
+- Use `useFetch` for data the page renders; do not start reads in `onMounted`.
 
 ## Phases
 
 ### Phase 1 — Docs and scaffold
 
 - Five docs, `opencode.json`, `frontend/` package, Nuxt config, TypeScript
-  strict, Pinia, ESLint, SPA loading template.
-- Copied CSS, fonts, ElaAdmin, and a generated logo.
-- Acceptance: `pnpm dev` renders a styled empty shell; `pnpm typecheck` passes.
+  strict, Pinia, ESLint.
+- Copied CSS, fonts, ElaAdmin, and generated logos.
+- Acceptance: `pnpm dev` renders a styled shell; `pnpm typecheck` passes.
 
 ### Phase 2 — Types and fixtures
 
@@ -216,12 +259,14 @@ Rules:
 - Mock media generated under `public/storage`.
 - Acceptance: fixtures typecheck and every list has enough rows to paginate.
 
-### Phase 3 — Repositories
+### Phase 3 — Nitro BFF
 
-- `app/api/*` functions for every endpoint used by the SPA.
-- `USE_MOCKS` switch and Laravel-shaped envelopes.
-- Mock mutations update in-memory state.
-- Acceptance: a temporary page can call every repository and render the result.
+- Auth, public reads, public writes, admin CRUD, catalog, and downloads under
+  `server/api`.
+- Public DTOs strip admin-only fields; every admin handler is guarded by
+  `requireAdmin`.
+- Mock mutations update the in-memory database.
+- Acceptance: every screen can read and mutate through `/api`.
 
 ### Phase 4 — Shell and public pages
 
@@ -230,17 +275,17 @@ Rules:
   `SimplePlayer`.
 - Public pages: Home, Tracks, Soundkits, Drumkit detail, Blog posts, Blog post,
   Donate, Info, Checkout, Terms, Cancel newsletter, 404.
-- Acceptance: every public URL renders from fixtures at 1440 / 1024 / 800 / 760 /
-  523 px.
+- Acceptance: every public URL renders from server data at 1440 / 1024 / 800 /
+  760 / 523 px.
 
 ### Phase 5 — Auth and admin
 
-- `auth` layout, `/login`, `auth` middleware.
+- `auth` layout, `/login`, `auth` middleware, cookie session.
 - `admin` layout: AdminSidebar, AdminNav.
 - Admin pages under `/admin`: Dashboard, Beats, Beat, Drumkits, Drumkit, Blogs,
   Blog, Gallery.
-- Acceptance: login as admin, visit every admin URL, create/update/delete against
-  mocks, logout.
+- Acceptance: login as admin, visit every admin URL, create/update/delete
+  against the mock BFF, logout.
 
 ### Phase 6 — Interaction pass
 
@@ -248,10 +293,19 @@ Rules:
   pagination, form validation.
 - Acceptance: no console errors; all buttons have a visible result.
 
-### Phase 7 — Parity and handoff
+### Phase 7 — SSR
+
+- Encode fixtures as JSON-safe data and read them through `useFetch`.
+- Replace the mock auth store with `nuxt-auth-utils`.
+- Guard browser APIs and defer cart hydration.
+- Add `noindex` to admin and auth layouts; return real 404s for missing records.
+- Acceptance: `curl` shows rendered mock content on the home, list, detail, and
+  admin pages; the admin routes redirect without a session cookie.
+
+### Phase 8 — Parity and handoff
 
 - Visual check at the five breakpoints.
-- `pnpm typecheck` and `pnpm build`.
+- `pnpm typecheck`, `pnpm lint`, and `pnpm build`.
 - Document the Laravel swap points.
 
 ## Known bugs to fix during the port
@@ -275,12 +329,30 @@ These exist in the Vue 2 app and must not be carried over:
 
 ## Backend swap
 
-The mock layer is designed so the swap is one layer:
+The Nitro layer is the single swap point. Pages, `useFetch` keys, and response
+shapes stay the same.
 
-1. Set `NUXT_PUBLIC_USE_MOCKS=false`.
-2. Point `NUXT_PUBLIC_API_BASE` at Laravel.
-3. Add session auth (Sanctum or Laravel session via a proxy).
-4. Replace mock upload handlers with real `FormData` requests.
-5. Extend the Laravel resources with the admin-only fields listed in
-   `TYPES.md` (`basic`, `premium`, `unlimited`, `drumlink`, and `type` for blog
-   updates).
+1. Replace the fixture reads inside `server/api/**` with calls to Laravel
+   (server-to-server, forwarding the session cookie).
+2. Keep `requireAdmin` in front of every `/api/admin/**` handler; the Laravel
+   side must enforce the same rule.
+3. Keep the public DTO mappers so admin-only fields never leak from the public
+   endpoints.
+4. Replace the mock login handler with Laravel session or token exchange, then
+   set the same `user` shape in the `nuxt-auth-utils` session.
+5. Replace multipart/data-URL mock uploads with real file storage.
+6. Extend the Laravel resources with the admin-only fields listed in `TYPES.md`
+   (`basic`, `premium`, `unlimited`, `drumlink`, and `type` for blog updates).
+
+## Deployment
+
+```bash
+pnpm install
+pnpm build
+NUXT_APP_SECRET="<32+ random characters>" node .output/server/index.mjs
+```
+
+- Set `NUXT_APP_SECRET` in the hosting environment, not in the repository.
+- The app needs a Node or edge runtime; static hosting cannot run the BFF or set
+  the session cookie.
+- Mock data lives in memory and resets when the process restarts.

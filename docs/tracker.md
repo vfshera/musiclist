@@ -4,7 +4,7 @@ Status of the Laravel/Vue 2 to Nuxt 4 migration.
 
 - Branch: `next`
 - Reference commit: `13527be`
-- Last updated: 2026-12-03
+- Last updated: 2026-12-04
 
 Legend: `[x]` done, `[ ]` pending.
 
@@ -22,11 +22,11 @@ Legend: `[x]` done, `[ ]` pending.
 ### Nuxt foundation
 
 - [x] Scaffold Nuxt 4 in `frontend/` with Vue 3, TypeScript, Pinia, and pnpm.
-- [x] Configure `ssr: false` for the first SPA release.
+- [x] Keep SSR enabled for every route, including `/admin`, `/login`, and `/checkout`.
 - [x] Configure strict TypeScript, ESLint, and `@nuxt/eslint`.
 - [x] Copy the compiled CSS, fonts, and ElaAdmin assets for visual parity.
-- [x] Add the SPA loading template and the custom error page.
-- [x] Add `app/`, `shared/`, `public/`, and `scripts/` project structure.
+- [x] Add the custom error page.
+- [x] Add `app/`, `server/`, `shared/`, `public/`, and `scripts/` project structure.
 - [x] Add `pnpm mock:media` and `pnpm mock:media:force` scripts.
 
 ### Data layer
@@ -35,22 +35,25 @@ Legend: `[x]` done, `[ ]` pending.
 - [x] Move the type barrel to `frontend/shared/types.ts` to avoid duplicate auto-import warnings.
 - [x] Add typed fixtures: 12 beats, 14 drumkits, 12 blogs, 12 gallery images, 6 categories, 3 prices, 2 users, and dashboard stats.
 - [x] Generate 78 local mock assets (covers, WAV samples, gallery images, logos, portrait).
-- [x] Implement repositories in `app/api/` with `USE_MOCKS` branches.
-- [x] Implement the Pinia stores: `auth`, `cart`, `player`, and `catalog`.
-- [x] Add auth hydration, route middleware, and router options.
+- [x] Build the Nitro BFF in `server/api/` for auth, public reads, admin CRUD, catalog, uploads, and downloads.
+- [x] Guard every `/api/admin/**` handler with `requireAdmin()`.
+- [x] Add public DTO mappers that strip `basic`/`premium`/`unlimited`, `drumlink`, and `type`.
+- [x] Read every screen with `useFetch`; use `$fetch` only for mutations, downloads, login, and logout.
+- [x] Replace the auth and catalog Pinia stores with `useUserSession()` and `useCatalog()`.
+- [x] Add cookie auth with `nuxt-auth-utils` and add auth hydration guards.
 - [x] Preserve legacy route names with `definePageMeta({ name })`.
 
 ### Shell and shared UI
 
 - [x] Port the public navbar, footer, and music player.
 - [x] Port the admin navigation, sidebar, and ElaAdmin layout.
-- [x] Add the mock login page and auth layout.
+- [x] Add the cookie-based login page and auth layout.
 - [x] Add composables: `useToast`, `useConfirm`, `useClipboard`, `usePagination`, and `useSeo`.
 - [x] Add shared components: modals, pagination, search, file input, rich-text editor, cards, gallery tile, cart, share, empty state, and loading skeleton.
 - [x] Replace jQuery modals with `BaseModal`.
 - [x] Replace `vue-clipboards` with `useClipboard`.
 - [x] Replace `vue2-editor` with the TipTap `RichTextEditor`.
-- [x] Replace Vuex with Pinia and axios with `$fetch`-ready repositories.
+- [x] Replace Vuex with Pinia (cart and player only) and axios with `$fetch` wrappers.
 - [x] Keep `sweetalert2` for toast and confirmation parity.
 
 ### Public pages
@@ -83,8 +86,12 @@ Legend: `[x]` done, `[ ]` pending.
 ### Verification
 
 - [x] `pnpm typecheck` passes.
-- [x] `pnpm lint` passes with 0 errors and 10 expected warnings.
+- [x] `pnpm lint` passes with 0 errors and 5 expected `v-html` warnings.
 - [x] `pnpm build` passes.
+- [x] SSR verified with `curl`: home, lists, and details contain mock content in the initial HTML.
+- [x] Admin SSR verified with a session cookie; unauthenticated `/admin` and `/api/admin/**` redirect or return 401.
+- [x] Login, wrong-password 401, logout, and post-logout 401 checked with cookies.
+- [x] Missing blog/drumkit records return a real 404.
 - [x] Visual QA of all public pages and admin list/dashboard screens.
 - [x] Cart add/remove, checkout navigation, and cart summary checked.
 - [x] Mock login and auth redirect checked.
@@ -99,9 +106,9 @@ Legend: `[x]` done, `[ ]` pending.
 
 ### Backend integration
 
-- [ ] Point repositories at the real Laravel API and verify all response envelopes and error cases with `useMocks: false`.
+- [ ] Replace the fixture reads in `server/api/**` with the real Laravel API and verify all response envelopes and error cases.
 - [ ] Extend Laravel resources and admin endpoints to return the fields the admin view models need (`basic`, `premium`, `unlimited`, `type`, `drumlink`).
-- [ ] Replace fixture auth with the real session/token flow and enforce admin access server-side.
+- [ ] Replace the mock login handler with the real session/token flow; keep `requireAdmin` as defense in depth.
 - [ ] Wire newsletter subscribe/opt-out and the contact form to real endpoints.
 - [ ] Wire donations to the real payment processor.
 - [ ] Wire checkout to real payments, order persistence, and receipts.
@@ -122,7 +129,7 @@ Legend: `[x]` done, `[ ]` pending.
 
 ### Quality and operations
 
-- [ ] Add unit tests for repositories and fixtures.
+- [ ] Add unit tests for the mock BFF handlers, DTO mappers, and fixtures.
 - [ ] Add component tests for forms, modals, and cards.
 - [ ] Add Playwright end-to-end tests for the public and admin flows.
 - [ ] Add CI for install, typecheck, lint, build, and tests.
@@ -132,17 +139,17 @@ Legend: `[x]` done, `[ ]` pending.
 
 ### Rendering and deployment
 
-- [ ] Complete the SSR/hybrid rendering guardrail pass; the app currently runs with `ssr: false`.
 - [ ] Verify per-page SEO metadata, Open Graph tags, sitemap, and robots.
-- [ ] Add production environment configuration and deployment documentation.
+- [ ] Add production environment configuration (`NUXT_APP_SECRET`), deployment documentation, and cookie/security review.
 - [ ] Plan URL redirects and cutover from the legacy Laravel routes.
 - [ ] Retire the legacy frontend assets after cutover.
 - [ ] Run final cross-browser and cross-device QA.
 
 ## Known Limitations
 
-- Mock authentication accepts any non-empty password for a fixture user.
-- Fixture data resets on reload; create, edit, and delete operations are not persisted.
+- Mock authentication accepts only the demo admin account (`admin@musiclist.test` / `password123`).
+- Mock data resets when the Nitro process restarts; create, edit, and delete operations are not persisted.
 - Checkout and donations are UI-only in the preview.
-- Downloads are generated client-side blobs, not real archives.
+- Downloads are mock ZIP payloads, not real archives.
 - Admin pages assume a desktop-width viewport.
+- The app requires a Node/edge runtime; `nuxt generate` cannot run the BFF or set the session cookie.

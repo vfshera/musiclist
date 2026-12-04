@@ -1,36 +1,44 @@
 <script setup lang="ts">
+import type { Blog } from "#shared/types";
+
 definePageMeta({
-  name: 'blogPost',
-  layout: 'default',
+  name: "blogPost",
+  layout: "default",
   validate: route => /^\d+$/.test(String(route.params.id)),
-})
+});
 
-const route = useRoute()
-const router = useRouter()
+const route = useRoute();
+const router = useRouter();
 
-const id = computed(() => Number(route.params.id))
+const id = computed(() => Number(route.params.id));
 
-const { data: post, pending, error } = await useAsyncData(
-  () => `blog-post-${id.value}`,
-  () => getBlog(id.value),
-  { watch: [id] },
-)
+const { data: post, pending, error } = await useFetch<Blog>(
+  () => `/api/blogs/${id.value}`,
+  { key: "blog-post", watch: [id] },
+);
 
-const shareOpen = ref(false)
+if (error.value) {
+  throw createError({
+    statusCode: error.value.statusCode ?? 500,
+    statusMessage: error.value.statusMessage ?? "Blog post not found",
+  });
+}
+
+const shareOpen = ref(false);
 
 const excerpt = computed(() =>
-  (post.value?.content ?? '')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
+  (post.value?.content ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
     .trim()
     .slice(0, 160),
-)
+);
 
 useSeoMeta({
-  title: () => `${post.value?.title ?? 'Blog'} - Musiclist`,
+  title: () => `${post.value?.title ?? "Blog"} - Musiclist`,
   description: () => excerpt.value,
   ogImage: () => post.value?.image,
-})
+});
 </script>
 
 <template>
@@ -40,7 +48,7 @@ useSeoMeta({
     </div>
 
     <EmptyState
-      v-else-if="error || !post"
+      v-else-if="!post"
       title="Blog post not found"
       message="It may have been removed."
     >

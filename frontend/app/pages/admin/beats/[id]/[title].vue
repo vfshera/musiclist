@@ -1,80 +1,75 @@
 <script setup lang="ts">
-import type { BeatFormPayload } from '#shared/types'
+import type { BeatAdmin, BeatFormPayload } from "#shared/types";
 
 definePageMeta({
-  name: 'viewBeat',
-  layout: 'admin',
-  middleware: 'auth',
+  name: "viewBeat",
+  layout: "admin",
+  middleware: "auth",
   validate: route => /^\d+$/.test(String(route.params.id)),
-})
+});
 
-const route = useRoute()
-const router = useRouter()
-const catalog = useCatalogStore()
-const toast = useToast()
-const { confirm } = useConfirm()
+const route = useRoute();
+const router = useRouter();
+const catalog = useCatalog();
+const toast = useToast();
+const { confirm } = useConfirm();
 
-const id = computed(() => Number(route.params.id))
+const id = computed(() => Number(route.params.id));
 
-const { data: beat, pending, error, refresh } = await useAsyncData(
-  () => `admin-beat-${id.value}`,
-  () => getBeat(id.value),
-  { watch: [id] },
-)
+const { data: beat, pending, error, refresh } = await useFetch<BeatAdmin>(
+  () => `/api/admin/beats/${id.value}`,
+  { key: "admin-beat", watch: [id] },
+);
 
 useSeoMeta({
-  title: () => `${beat.value?.title ?? 'Beat'} - Admin - Musiclist`,
-})
+  title: () => `${beat.value?.title ?? "Beat"} - Admin - Musiclist`,
+});
 
-const editOpen = ref(false)
-const submitting = ref(false)
+const editOpen = ref(false);
+const submitting = ref(false);
 
 const licenses = computed(() => [
-  { label: 'Basic', price: catalog.priceFor('BSC') },
-  { label: 'Premium', price: catalog.priceFor('PRE') },
-  { label: 'Unlimited', price: catalog.priceFor('UNL') },
-])
-
-onMounted(() => {
-  void catalog.load()
-})
+  { label: "Basic", price: catalog.priceFor("BSC") },
+  { label: "Premium", price: catalog.priceFor("PRE") },
+  { label: "Unlimited", price: catalog.priceFor("UNL") },
+]);
 
 async function update(payload: BeatFormPayload) {
-  if (!beat.value) return
-  submitting.value = true
+  if (!beat.value) return;
+  submitting.value = true;
 
   try {
-    const message = await updateBeat(beat.value.id, payload)
-    toast.success(message)
-    editOpen.value = false
-    await refresh()
+    const message = await updateBeat(beat.value.id, payload);
+    toast.success(message);
+    editOpen.value = false;
+    await refresh();
   }
   catch {
-    toast.error('Please Try Again!')
+    toast.error("Please Try Again!");
   }
   finally {
-    submitting.value = false
+    submitting.value = false;
   }
 }
 
 async function remove() {
-  if (!beat.value) return
+  if (!beat.value) return;
 
   const confirmed = await confirm({
-    title: 'Delete Beat?',
-    text: 'You won\'t be able to revert this!',
-    confirmText: 'Yes, delete it!',
-  })
+    title: "Delete Beat?",
+    text: "You won't be able to revert this!",
+    confirmText: "Yes, delete it!",
+  });
 
-  if (!confirmed) return
+  if (!confirmed) return;
 
   try {
-    const message = await deleteBeat(beat.value.id)
-    toast.success(message)
-    await navigateTo('/admin/beats')
+    const message = await deleteBeat(beat.value.id);
+    toast.success(message);
+    await navigateTo("/admin/beats");
   }
   catch {
-    toast.error('Delete Failed!')
+    toast.error("Delete Failed!");
   }
 }
 </script>

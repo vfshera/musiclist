@@ -1,100 +1,103 @@
 <script setup lang="ts">
-import type { GalleryImage } from '#shared/types'
+import type { GalleryImage, Paginated } from "#shared/types";
 
 definePageMeta({
-  name: 'adminGallery',
-  layout: 'admin',
-  middleware: 'auth',
-})
+  name: "adminGallery",
+  layout: "admin",
+  middleware: "auth",
+});
 
-useSeo('Admin Gallery')
+useSeo("Admin Gallery");
 
-const toast = useToast()
-const { confirm } = useConfirm()
+const toast = useToast();
+const { confirm } = useConfirm();
 
-const page = ref(1)
+const page = ref(1);
 
-const { data, pending, refresh } = await useAsyncData(
-  () => `admin-gallery-${page.value}`,
-  () => getGallery(page.value),
-  { watch: [page] },
-)
+const { data, pending, refresh } = await useFetch<Paginated<GalleryImage>>(
+  "/api/admin/gallery",
+  {
+    key: "admin-gallery",
+    query: { page },
+    watch: [page],
+  },
+);
 
-const images = computed(() => data.value?.data ?? [])
-const meta = computed(() => data.value?.meta)
+const images = computed(() => data.value?.data ?? []);
+const meta = computed(() => data.value?.meta);
 
-const search = ref('')
+const search = ref("");
 const searchableGallery = computed(() => {
-  const term = search.value.trim().toLowerCase()
-  if (!term) return images.value
+  const term = search.value.trim().toLowerCase();
+  if (!term) return images.value;
 
   return images.value.filter(image =>
     image.name.toLowerCase().includes(term),
-  )
-})
+  );
+});
 
-const addOpen = ref(false)
-const viewOpen = ref(false)
-const submitting = ref(false)
-const image = ref<File | null>(null)
-const current = ref<GalleryImage | null>(null)
+const addOpen = ref(false);
+const viewOpen = ref(false);
+const submitting = ref(false);
+const image = ref<File | null>(null);
+const current = ref<GalleryImage | null>(null);
 
 function changePage(next: number) {
-  page.value = next
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  page.value = next;
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function viewImage(item: GalleryImage) {
-  current.value = item
-  viewOpen.value = true
+  current.value = item;
+  viewOpen.value = true;
 }
 
 function resetForm() {
-  image.value = null
+  image.value = null;
 }
 
 async function createNew() {
   if (!image.value) {
-    toast.error('Choose An Image!')
-    return
+    toast.error("Choose An Image!");
+    return;
   }
 
-  submitting.value = true
+  submitting.value = true;
 
   try {
-    const message = await createGalleryImage({ image: image.value })
-    toast.success(message)
-    addOpen.value = false
-    resetForm()
-    await refresh()
+    const message = await createGalleryImage({ image: image.value });
+    toast.success(message);
+    addOpen.value = false;
+    resetForm();
+    await refresh();
   }
   catch {
-    toast.error('Please Try Again!')
+    toast.error("Please Try Again!");
   }
   finally {
-    submitting.value = false
+    submitting.value = false;
   }
 }
 
 async function removeImage() {
-  if (!current.value) return
+  if (!current.value) return;
 
   const confirmed = await confirm({
-    title: 'Delete Image?',
-    text: 'You won\'t be able to revert this!',
-    confirmText: 'Yes, delete it!',
-  })
+    title: "Delete Image?",
+    text: "You won't be able to revert this!",
+    confirmText: "Yes, delete it!",
+  });
 
-  if (!confirmed) return
+  if (!confirmed) return;
 
   try {
-    const message = await deleteGalleryImage(current.value.id)
-    toast.success(message)
-    viewOpen.value = false
-    await refresh()
+    const message = await deleteGalleryImage(current.value.id);
+    toast.success(message);
+    viewOpen.value = false;
+    await refresh();
   }
   catch {
-    toast.error('Delete Failed!')
+    toast.error("Delete Failed!");
   }
 }
 </script>

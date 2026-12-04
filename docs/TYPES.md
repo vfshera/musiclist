@@ -1,7 +1,8 @@
 # Types
 
 All shared types live in `frontend/shared/types/`. They are pure TypeScript with
-no Vue or Nuxt imports so both `shared/mocks` and `app/api` can use them.
+no Vue or Nuxt imports so `shared/mocks`, `server/api`, and `app/api` can use
+them.
 
 ```
 shared/types/
@@ -158,7 +159,7 @@ export interface BlogFormPayload {
 ```
 
 `BlogController@update` requires `type`; the old `Blog.vue` never sends it. The
-repository maps `category` to `type` in the request body and returns a `Blog`
+server handler maps `category` to `type` in the request body and returns a `Blog`
 with both fields populated.
 
 ## Drumkit
@@ -327,9 +328,9 @@ fetched.
 
 ## Admin view models
 
-The public resources intentionally omit admin-only fields. The mock layer can
-return complete records, but the real Laravel API must be extended before
-cutover:
+The public DTOs in `server/utils/mock.ts` intentionally omit admin-only fields.
+The mock BFF returns complete records from the admin endpoints, but the real
+Laravel API must be extended before cutover:
 
 | Type | Extra field | Required change |
 |---|---|---|
@@ -337,8 +338,8 @@ cutover:
 | `BlogAdmin` | `type` | Add `'type' => $this->type` to `BlogsResource` |
 | `DrumkitAdmin` | `drumlink` | Add `'drumlink' => $this->drumlink` to `DrumkitsResource` |
 
-Until then, `USE_MOCKS=true` is the only supported mode for admin edit screens.
-`FIXTURES.md` documents how the mock repository fills the gap.
+Until then, the mock BFF is the only supported mode for admin edit screens.
+`FIXTURES.md` documents the public DTO mappers and the admin endpoints.
 
 ## Naming rules
 

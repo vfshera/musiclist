@@ -1,47 +1,50 @@
 <script setup lang="ts">
-import type { Blog } from '#shared/types'
+import type { Blog, Paginated } from "#shared/types";
 
 definePageMeta({
-  name: 'frontBlogs',
-  layout: 'default',
-})
+  name: "frontBlogs",
+  layout: "default",
+});
 
-useSeo('Blogs')
+useSeo("Blogs");
 
-const route = useRoute()
-const router = useRouter()
+const route = useRoute();
+const router = useRouter();
 
 const page = computed(() => {
-  const value = Number(route.query.page)
-  return Number.isFinite(value) && value > 0 ? Math.floor(value) : 1
-})
+  const value = Number(route.query.page);
+  return Number.isFinite(value) && value > 0 ? Math.floor(value) : 1;
+});
 
-const { data, pending, error } = await useAsyncData(
-  () => `front-blogs-${page.value}`,
-  () => getAdminBlogs(page.value),
-  { watch: [page] },
-)
+const { data, pending, error } = await useFetch<Paginated<Blog>>(
+  "/api/blogs",
+  {
+    key: "front-blogs",
+    query: { page },
+    watch: [page],
+  },
+);
 
-const blogs = computed(() => data.value?.data ?? [])
-const meta = computed(() => data.value?.meta)
+const blogs = computed(() => data.value?.data ?? []);
+const meta = computed(() => data.value?.meta);
 
-const search = ref('')
+const search = ref("");
 const searchableBlogs = computed(() => {
-  const term = search.value.trim().toLowerCase()
-  if (!term) return blogs.value
+  const term = search.value.trim().toLowerCase();
+  if (!term) return blogs.value;
 
   return blogs.value.filter(blog =>
     blog.title.toLowerCase().includes(term),
-  )
-})
+  );
+});
 
 function changePage(next: number) {
-  router.push({ query: { ...route.query, page: next } })
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  router.push({ query: { ...route.query, page: next } });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function viewBlog(blog: Blog) {
-  router.push(`/blogpost/${blog.id}/${slugify(blog.title)}`)
+  router.push(`/blogpost/${blog.id}/${slugify(blog.title)}`);
 }
 </script>
 

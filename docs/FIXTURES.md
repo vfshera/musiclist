@@ -1,8 +1,9 @@
 # Fixtures
 
-Phase 1 runs entirely on typed fixtures. No page imports a fixture directly:
-pages call `app/api/*`, and the repository decides between fixtures and the real
-Laravel API.
+The app runs entirely on typed fixtures served by the Nitro BFF. Pages read
+through `useFetch` from `/api/...`; they never import a fixture or call a
+repository. The Nitro handlers import the mutable database in
+`shared/mocks/db.ts` and map it into public or admin DTOs.
 
 ## Dataset
 
@@ -21,19 +22,24 @@ Pagination sizes copied from the controllers:
 
 | Endpoint | Per page | Fixture pages |
 |---|---|---|
-| `/frontBeats` | 8 | 2 |
-| `/getBeats` | 8 | 2 |
-| `/frontDrumkits` | 12 | 2 |
-| `/getDrumkits` | 8 | 2 |
-| `/getBlogs` | 4 | 3 |
-| `/adminBlogs` | 10 | 2 |
-| `/getGallery` | 8 | 2 |
+| `/api/beats` | 8 | 2 |
+| `/api/admin/beats` | 8 | 2 |
+| `/api/drumkits` | 12 | 2 |
+| `/api/admin/drumkits` | 8 | 2 |
+| `/api/blogs` | 10 | 2 |
+| `/api/admin/blogs` | 10 | 2 |
+| `/api/gallery` | 8 | 2 |
+| `/api/admin/gallery` | 8 | 2 |
+
+The home page is not paginated: `/api/home` returns the first 8 beats, 12
+drumkits, 4 blogs, and 8 gallery images.
 
 ## File map
 
 ```
 frontend/shared/mocks/
-  users.ts        # 2 users
+  users.ts        # 2 users; id 1 is the demo admin
+  auth.ts         # strict demo credentials
   beats.ts        # 12 BeatAdmin records
   drumkits.ts     # 14 DrumkitAdmin records
   blogs.ts        # 12 BlogAdmin records
@@ -42,11 +48,12 @@ frontend/shared/mocks/
   prices.ts       # 3 Price records
   stats.ts        # Stats
   db.ts           # mutable in-memory arrays built from the files above
-  helpers.ts      # clone, paginate, delay, nextId
+  helpers.ts      # fixture dates, paginate, nextId
   index.ts        # re-exports
 ```
 
-`db.ts` is the only mutable module:
+`db.ts` is the only mutable module. It is imported by Nitro handlers, not by the
+client bundle:
 
 ```ts
 import { beats as beatFixtures } from './beats'
@@ -61,8 +68,13 @@ export const db = {
 }
 ```
 
-Repositories import `db`, never the fixture files. Reads return
-`structuredClone(...)` so a component cannot accidentally mutate the store.
+Reads map the database through DTO functions in `server/utils/mock.ts`:
+
+- `toPublicBeat` strips `basic`, `premium`, and `unlimited`.
+- `toPublicDrumkit` strips `drumlink`.
+- `toPublicBlog` strips `type`.
+
+Admin endpoints return the full records.
 
 ## Determinism
 
@@ -81,12 +93,18 @@ Fixtures must be identical on every load:
 
 | id | name | email | access | Role |
 |---|---|---|---|---|
-| 1 | Tony Gregory | `tony@tonyonthetrack.test` | `"0"` | Admin |
+| 1 | Admin | `admin@musiclist.test` | `"0"` | Admin |
 | 2 | Jane Doe | `jane@example.test` | `"1"` | Regular user |
 
-The login page accepts any non-empty password for these emails. The password is
-never stored or checked in mock mode. Logging in as Jane succeeds but admin
-routes redirect to `/login`, because the original guard requires `access == 0`.
+Login is strict: `server/api/auth/login.post.ts` accepts only
+`admin@musiclist.test` / `password123` from `shared/mocks/auth.ts`. Any other
+combination returns `401 Invalid credentials.` The password is compared in the
+handler and is never stored in the session.
+
+The session payload contains the public user (`id`, `name`, `email`, `access`)
+in a sealed HttpOnly cookie managed by `nuxt-auth-utils`. Admin routes require
+`access === "0"`; Jane can receive a session only if the mock login rules are
+changed to allow her, and would still be rejected by `requireAdmin`.
 
 ## Beats
 
@@ -156,8 +174,10 @@ Sessions`.
 | 2 | Premium License | `PRE` | `49.99` |
 | 3 | Unlimited License | `UNL` | `79.99` |
 
-`amount` is a string, matching the database. `/basic` returns only the `BSC`
-row as an array; the store exposes `basicPrice: Price | null` and guards it.
+`amount` is a string, matching the database. `/api/catalog` returns
+`{ prices, basicPrice }`, where `basicPrice` is the `BSC` row or `null`.
+`useCatalog()` exposes `basicPrice`, `prices`, `priceFor()`, and `savePrice()`,
+and guards the nullable basic price.
 
 ## Media
 
@@ -167,6 +187,7 @@ All media is generated locally. No external image or audio requests.
 frontend/public/storage/
   site-img/logo.svg
   site-img/adminlogo.svg
+  site-img/artist.svg
   beats/covers/beat-01.svg ... beat-12.svg
   beats/samples/beat-01.wav ... beat-12.wav
   drumkits/covers/kit-01.svg ... kit-14.svg
@@ -178,12 +199,12 @@ frontend/public/storage/
 `frontend/scripts/generate-mock-media.mjs` writes them:
 
 - **Covers**: 800×800 SVG, gradient background, large initials, title, and a
-  small `TONY ON THE TRACK` label. Each record gets a different hue.
+  small `BEATS / DRUMKITS` label. Each record gets a different hue.
 - **Blog images**: 1200×600 SVG with the title and category.
 - **Gallery**: 800×800 SVG with a number and a gradient.
-- **Logos**: simple SVG wordmarks. The new components reference
-  `adminlogo.svg` instead of the original `adminlogo.png`, because the repo does
-  not ship the PNG.
+- **Logos**: `MUSICLIST` wordmarks for the public and admin shells.
+- **Artist portrait**: `artist.svg`, a neutral placeholder used by the terms
+  page and any future biography block.
 - **Samples**: 44.1 kHz, mono, 16-bit PCM WAV, 1.2 seconds, sine tone with a
   short fade in/out. Each file uses a different frequency. This is enough for
   the player to load, seek, loop, and show a duration.
@@ -201,60 +222,50 @@ The script is idempotent: it skips existing files unless run with `--force`.
 
 Total generated media is roughly 3 MB, almost all of it WAV.
 
-## Mock repositories
+## Nitro BFF
 
-Every repository lives in `app/api/` and has the same shape in mock and real
-mode.
+All reads are `useFetch("/api/...")` calls. The Nitro handlers in `server/api`
+own the fixture access and return JSON:
 
-```ts
-// app/api/beats.ts
-export function getFrontBeats(page = 1): Promise<Paginated<Beat>>
-export function getAdminBeats(page = 1): Promise<Paginated<BeatAdmin>>
-export function getBeat(id: number): Promise<Beat>
-export function createBeat(payload: BeatFormPayload): Promise<MutationMessage>
-export function updateBeat(id: number, payload: BeatFormPayload): Promise<MutationMessage>
-export function deleteBeat(id: number): Promise<MutationMessage>
-export function downloadBeat(id: number): Promise<Blob>
-```
-
-Endpoint mapping:
-
-| Repository | Mock source | Real endpoint |
+| Handler | Source | Notes |
 |---|---|---|
-| `getFrontBeats` | `db.beats`, 8/page | `GET /frontBeats` |
-| `getAdminBeats` | `db.beats`, 8/page | `GET /getBeats` |
-| `getBeat` | `db.beats` | `GET /getBeat/{id}` |
-| `createBeat` | unshift `db.beats` | `POST /addBeat` |
-| `updateBeat` | merge `db.beats` | `POST /updateBeat/{id}` |
-| `deleteBeat` | splice `db.beats` | `DELETE /deleteBeat/{id}` |
-| `downloadBeat` | generated Blob | `GET /downloadBeat/{id}` |
-| `getFrontDrumkits` | `db.drumkits`, 12/page | `GET /frontDrumkits` |
-| `getAdminDrumkits` | `db.drumkits`, 8/page | `GET /getDrumkits` |
-| `getDrumkit` | `db.drumkits` | `GET /getDrumkit/{id}` |
-| `createDrumkit` | unshift `db.drumkits` | `POST /addDrumkit` |
-| `updateDrumkit` | merge `db.drumkits` | `POST /updateDrumkit/{id}` |
-| `deleteDrumkit` | splice `db.drumkits` | `DELETE /deleteDrumkit/{id}` |
-| `downloadDrumkit` | generated Blob | `GET /downloadDrumkit/{id}` |
-| `getBlogs` | `db.blogs`, 4/page | `GET /getBlogs` |
-| `getAdminBlogs` | `db.blogs`, 10/page | `GET /adminBlogs` |
-| `getBlog` | `db.blogs` | `GET /getBlog/{id}` |
-| `createBlog` | unshift `db.blogs` | `POST /addBlog` |
-| `updateBlog` | merge `db.blogs` | `POST /updateBlog/{id}` |
-| `deleteBlog` | splice `db.blogs` | `DELETE /deleteBlog/{id}` |
-| `getGallery` | `db.gallery`, 8/page | `GET /getGallery` |
-| `createGalleryImage` | unshift `db.gallery` | `POST /addGallery` |
-| `deleteGalleryImage` | splice `db.gallery` | `DELETE /deleteGallery/{id}` |
-| `getPrices` | `db.prices` | `GET /prices` |
-| `getBasicPrice` | first `BSC` row | `GET /basic` |
-| `updatePrice` | merge `db.prices` | `POST /uprice/{id}` |
-| `getCategories` | `db.categories` | `GET /categories` |
-| `createCategory` | unshift `db.categories` | `POST /category` |
-| `deleteCategory` | splice `db.categories` | `DELETE /category/{id}` |
-| `getStats` | `stats.ts` | `GET /adminstats` |
-| `getUser` | current mock session | `GET /user` |
-| `sendContact` | resolves message | `POST /contact` |
-| `subscribe` | resolves message | `POST /subscribe` |
-| `donate` | resolves message | `GET /stkpush` |
+| `GET /api/home` | `db.beats`, `db.drumkits`, `db.blogs`, `db.gallery` | First 8 / 12 / 4 / 8 records, public DTOs |
+| `GET /api/beats?page=` | `db.beats` | 8/page, public `Beat` |
+| `GET /api/beats/:id` | `db.beats` | Public `Beat`, 404 when missing |
+| `GET /api/drumkits?page=` | `db.drumkits` | 12/page, public `Drumkit` |
+| `GET /api/drumkits/:id` | `db.drumkits` | Public `Drumkit`, 404 when missing |
+| `GET /api/blogs?page=` | `db.blogs` | 10/page, public `Blog` |
+| `GET /api/blogs/:id` | `db.blogs` | Public `Blog`, 404 when missing |
+| `GET /api/gallery?page=` | `db.gallery` | 8/page |
+| `GET /api/catalog` | `db.prices` | `{ prices, basicPrice }` |
+| `GET /api/admin/beats?page=` | `db.beats` | Admin only, full `BeatAdmin`, 8/page |
+| `GET /api/admin/beats/:id` | `db.beats` | Admin only, full record |
+| `GET /api/admin/drumkits?page=` | `db.drumkits` | Admin only, full `DrumkitAdmin`, 8/page |
+| `GET /api/admin/drumkits/:id` | `db.drumkits` | Admin only, full record |
+| `GET /api/admin/blogs?page=` | `db.blogs` | Admin only, full `BlogAdmin`, 10/page |
+| `GET /api/admin/blogs/:id` | `db.blogs` | Admin only, full record |
+| `GET /api/admin/gallery?page=` | `db.gallery` | Admin only, 8/page |
+| `GET /api/admin/categories` | `db.categories` | Admin only |
+| `GET /api/admin/stats` | `db.beats`, `db.drumkits` | Admin only, `{ beats, kits }` |
+| `GET /api/downloads/beats/:id` | `db.beats` | Mock ZIP payload, public |
+| `GET /api/downloads/drumkits/:id` | `db.drumkits` | Mock ZIP payload, public |
+
+Writes use `$fetch` through thin wrappers in `app/api/*`:
+
+| Wrapper | Request |
+|---|---|
+| `createBeat` / `updateBeat` / `deleteBeat` | `POST /api/admin/beats`, `POST /api/admin/beats/:id`, `DELETE /api/admin/beats/:id` |
+| `createDrumkit` / `updateDrumkit` / `deleteDrumkit` | `POST /api/admin/drumkits`, `POST /api/admin/drumkits/:id`, `DELETE /api/admin/drumkits/:id` |
+| `createBlog` / `updateBlog` / `deleteBlog` | `POST /api/admin/blogs`, `POST /api/admin/blogs/:id`, `DELETE /api/admin/blogs/:id` |
+| `createGalleryImage` / `deleteGalleryImage` | `POST /api/admin/gallery`, `DELETE /api/admin/gallery/:id` |
+| `createCategory` / `deleteCategory` | `POST /api/admin/categories`, `DELETE /api/admin/categories/:id` |
+| `updatePrice` | `POST /api/admin/prices/:id` |
+| `downloadBeat` / `downloadDrumkit` | `GET /api/downloads/...` with `responseType: "blob"` |
+| `sendContact` / `subscribeNewsletter` / `unsubscribe` / `donate` | `POST /api/contact`, `/api/newsletter`, `/api/newsletter/cancel`, `/api/donate` |
+| login | `POST /api/auth/login`; logout uses `useUserSession().clear()` |
+
+All admin handlers call `requireAdmin(event)` first. Multipart forms are parsed
+by `readForm()`; uploaded files become data URLs via `uploadUrl()`.
 
 ## Pagination helper
 
@@ -308,58 +319,38 @@ so refresh and back/forward keep position.
   `unshift` so the new record is first, matching the API's newest-first order.
 - **Update**: find by `id`, merge the payload, keep `id` and `created_at`.
   Recompute derived fields (`dprice`, `isFree`, `category`).
-- **Delete**: splice by `id`. A missing id throws `ApiError` with status 404.
-- **Uploads**: `File` inputs become `URL.createObjectURL(file)` for preview and
-  are stored on the record. They remain valid for the lifetime of the document.
-  A reload resets to the fixture URLs.
-- **Downloads**: build a `Blob` containing a short text note and trigger a
-  download named after the record. The content is not a real archive; the point
-  is to exercise the button and the browser download flow.
+- **Delete**: splice by `id`. A missing id returns a 404.
+- **Uploads**: uploaded files are inlined as data URLs by `uploadUrl()` and
+  stored on the record, so previews survive navigation without disk writes.
+- **Downloads**: the server returns a small mock ZIP payload with the right
+  `Content-Disposition`; the content is not a real archive.
 
-All mutations go through `simulateLatency()`:
-
-```ts
-const delay = import.meta.server ? 0 : 250
-```
-
-`import.meta.server` is false in phase 1, but the guard keeps the fixtures safe
-if SSR is enabled later.
+The database is module-level, so mutations are visible to every request until
+the Nitro process restarts.
 
 ## Switching to the real API
 
-`app/api/client.ts` reads runtime config:
+There is no runtime mock switch. The swap point is the Nitro layer:
 
-```ts
-const config = useRuntimeConfig()
-export const useMocks = config.public.useMocks
-export const apiBase = config.public.apiBase
-```
+1. Replace fixture reads inside `server/api/**` with calls to Laravel,
+   forwarding the session cookie server-to-server.
+2. Keep `requireAdmin()` in front of every `/api/admin/**` handler; Laravel must
+   enforce the same rule.
+3. Keep the public DTO mappers so admin-only fields never leak from public
+   endpoints.
+4. Replace `server/api/auth/login.post.ts` with Laravel session or token
+   exchange while still calling `setUserSession` with the same user shape.
+5. Replace mock upload handling with real file storage and return public URLs.
+6. Extend the Laravel resources with the admin-only fields listed in `TYPES.md`
+   (`basic`, `premium`, `unlimited`, `drumlink`, and `type` for blog updates).
 
-`nuxt.config.ts`:
-
-```ts
-runtimeConfig: {
-  public: {
-    useMocks: true,
-    apiBase: '/',
-  },
-},
-```
-
-Environment overrides:
-
-```bash
-NUXT_PUBLIC_USE_MOCKS=false
-NUXT_PUBLIC_API_BASE=https://api.tonyonthetrack.test
-```
-
-In real mode, repositories call `$fetch` with `credentials: 'include'` so the
-Laravel session cookie is sent. Mock-only fields (`BeatAdmin.basic`, etc.) will
-be missing until the Laravel resources are extended; see `TYPES.md`.
+Pages do not change: they keep calling the same `/api/...` read URLs and
+mutation wrappers.
 
 ## Rules
 
-- Pages and components never import `#shared/mocks/*`. Only `app/api/*` does.
+- Pages and components never import `#shared/mocks/*`; only `server/api/**`
+  does.
 - Fixtures never import Vue, Nuxt, or `$fetch`.
 - No fixture uses randomness or the current clock.
 - Every list has enough rows to show pagination.

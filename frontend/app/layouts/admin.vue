@@ -1,18 +1,22 @@
 <script setup lang="ts">
-const auth = useAuthStore()
+import { site } from "#shared/site";
+
+const { user } = useUserSession();
 
 useHead({
+  title: "Admin",
+  meta: [{ name: "robots", content: "noindex, nofollow" }],
   link: [
     {
-      rel: 'stylesheet',
-      href: '/ElaAdmin/css/cs-skin-elastic.css',
+      rel: "stylesheet",
+      href: "/ElaAdmin/css/cs-skin-elastic.css",
     },
     {
-      rel: 'stylesheet',
-      href: '/ElaAdmin/css/style.css',
+      rel: "stylesheet",
+      href: "/ElaAdmin/css/style.css",
     },
   ],
-})
+});
 </script>
 
 <template>
@@ -22,7 +26,7 @@ useHead({
     </aside>
 
     <div id="right-panel" class="right-panel">
-      <AdminNav :username="auth.user?.name ?? 'Admin'" />
+      <AdminNav :username="user?.name ?? 'Admin'" />
 
       <div>
         <slot />
@@ -33,7 +37,7 @@ useHead({
         <div class="footer-inner bg-white">
           <div class="row">
             <div class="col-sm-6">
-              Copyright &copy; {{ new Date().getFullYear() }} Tony On The Track
+              Copyright &copy; {{ new Date().getFullYear() }} {{ site.name }}
             </div>
             <div class="col-sm-6 text-right" />
           </div>

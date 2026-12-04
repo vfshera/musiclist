@@ -1,92 +1,94 @@
 <script setup lang="ts">
+import { site } from "#shared/site";
+
 definePageMeta({
-  name: 'terms',
-  layout: 'default',
-})
+  name: "terms",
+  layout: "default",
+});
 
-useSeo('Terms & Conditions')
+useSeo("Terms & Conditions");
 
-const producerName = 'Tony Gregory'
-const previewStage = ref(0)
+const producerName = site.name;
+const previewStage = ref(0);
+const effectiveDate = useState(
+  "terms-effective-date",
+  () => new Date().toISOString().slice(0, 10),
+);
 
-const catalog = useCatalogStore()
-const basicPrice = computed(() => catalog.basicPrice)
-
-onMounted(() => {
-  void catalog.load()
-})
+const catalog = useCatalog();
+const basicPrice = computed(() => catalog.basicPrice);
 
 interface LicensePackage {
-  id: number
-  name: string
-  popular: boolean
-  filesType: string
-  fee: number
-  use: string
-  streams: string
-  youtube: string
+  id: number;
+  name: string;
+  popular: boolean;
+  filesType: string;
+  fee: number;
+  use: string;
+  streams: string;
+  youtube: string;
 }
 
 const packages: LicensePackage[] = [
   {
     id: 1,
-    name: 'Basic',
+    name: "Basic",
     popular: false,
-    filesType: 'MP3',
+    filesType: "MP3",
     fee: 0.0,
-    use: 'Non Profit Use ONLY',
-    streams: 'Up to 10,000 Streams',
-    youtube: 'YouTube (without Monetization)',
+    use: "Non Profit Use ONLY",
+    streams: "Up to 10,000 Streams",
+    youtube: "YouTube (without Monetization)",
   },
   {
     id: 2,
-    name: 'Standard',
+    name: "Standard",
     popular: false,
-    filesType: 'MP3 & WAV',
+    filesType: "MP3 & WAV",
     fee: 29.95,
-    use: 'Non Profit Use ONLY',
-    streams: 'Up to 50,000 Streams',
-    youtube: 'YouTube (without Monetization)',
+    use: "Non Profit Use ONLY",
+    streams: "Up to 50,000 Streams",
+    youtube: "YouTube (without Monetization)",
   },
   {
     id: 3,
-    name: 'Premium',
+    name: "Premium",
     popular: true,
-    filesType: 'MP3 , WAV & TRACKSTEMS',
+    filesType: "MP3 , WAV & TRACKSTEMS",
     fee: 99.95,
-    use: 'Profit & Non Profit',
-    streams: 'Up to 100,000 Streams',
-    youtube: 'YouTube (with Monetization)',
+    use: "Profit & Non Profit",
+    streams: "Up to 100,000 Streams",
+    youtube: "YouTube (with Monetization)",
   },
   {
     id: 4,
-    name: 'Unlimited',
+    name: "Unlimited",
     popular: false,
-    filesType: 'MP3 , WAV & TRACKSTEMS',
+    filesType: "MP3 , WAV & TRACKSTEMS",
     fee: 199.95,
-    use: 'Profit & Non Profit',
-    streams: 'Unlimited Streams',
-    youtube: 'YouTube (with Monetization)',
+    use: "Profit & Non Profit",
+    streams: "Unlimited Streams",
+    youtube: "YouTube (with Monetization)",
   },
-]
+];
 
 const navName = computed(() => {
-  const selected = packages[previewStage.value - 1]
-  return selected ? selected.name + ' License Preview' : 'License Preview'
-})
+  const selected = packages[previewStage.value - 1];
+  return selected ? selected.name + " License Preview" : "License Preview";
+});
 
 function setPreview(id: number) {
-  previewStage.value = id
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  previewStage.value = id;
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 </script>
 
 <template>
 <div class="terms-conditions">
        <h2>Terms & Conditions</h2>
-        <div class="lic-header-nav" v-show="previewStage != 0">
+        <div v-show="previewStage != 0" class="lic-header-nav">
             <span class="lic-header-nav-back" @click.prevent="setPreview(0)">
-                 <i class="ti-arrow-left"></i>
+                 <i class="ti-arrow-left" />
                     Go Back
             </span>
             <span class="lic-header-nav-title">
@@ -94,11 +96,11 @@ function setPreview(id: number) {
             </span>
         </div>
 
-        <div class="shortlist" v-show="previewStage === 0">
+        <div v-show="previewStage === 0" class="shortlist">
             <h4>Beat Licenses</h4>
 
             <div class="license-holder">
-                <div class="package" :class="{ 'popular': beatPack.popular, 'non-popular': !beatPack.popular }" v-for="beatPack in packages" :key="beatPack.id">
+                <div v-for="beatPack in packages" :key="beatPack.id" class="package" :class="{ 'popular': beatPack.popular, 'non-popular': !beatPack.popular }">
                     <div class="pack-head">
                         <span class="pack-name">{{ beatPack.name }}</span>
                         <span class="pack-fee">$ {{ beatPack.fee }}</span>
@@ -120,7 +122,7 @@ function setPreview(id: number) {
 
         <div v-show="previewStage === 1" class="basic-license " >
             <p class="intro">
-                 This <span class="font-weight-bold">Non-Exclusive  Basic Lease License Agreement</span> (the “Agreement”), having been made on and effective as of <span class="font-weight-bold"> {{ new Date() }}</span> (the “Effective Date”) by and between <span class="font-weight-bold">Producer</span> p/k/a  <span class="font-weight-bold">{{ producerName }}</span> (the “Producer” or “Licensor”); and <span class="font-weight-bold">Licensee</span> residing at [N/A] (“You” or “Licensee”), sets forth the terms and conditions of the Licensee’s use, and the rights granted in, the Producer’s instrumental music file entitled <span class="font-weight-bold">The Beat Title (Contract Preview Only)</span> (the “Beat”) in consideration for Licensee’s payment of <span class="font-weight-bold">$0.00</span> (the “License Fee”), on a so-called <span class="font-weight-bold">“Basic Lease”</span> basis.
+                 This <span class="font-weight-bold">Non-Exclusive  Basic Lease License Agreement</span> (the “Agreement”), having been made on and effective as of <span class="font-weight-bold"> {{ effectiveDate }}</span> (the “Effective Date”) by and between <span class="font-weight-bold">Producer</span> p/k/a  <span class="font-weight-bold">{{ producerName }}</span> (the “Producer” or “Licensor”); and <span class="font-weight-bold">Licensee</span> residing at [N/A] (“You” or “Licensee”), sets forth the terms and conditions of the Licensee’s use, and the rights granted in, the Producer’s instrumental music file entitled <span class="font-weight-bold">The Beat Title (Contract Preview Only)</span> (the “Beat”) in consideration for Licensee’s payment of <span class="font-weight-bold">$0.00</span> (the “License Fee”), on a so-called <span class="font-weight-bold">“Basic Lease”</span> basis.
                 This Agreement is issued solely in connection with and for Licensee's use of the Beat pursuant and subject to all terms and conditions set forth herein.
 
             </p>
@@ -293,7 +295,7 @@ function setPreview(id: number) {
         </div>
         <div v-show="previewStage === 2" class="standard-license ">
             <p class="intro">
-                 This <span class="font-weight-bold">Non-Exclusive  Standard Lease License Agreement</span> (the “Agreement”), having been made on and effective as of <span class="font-weight-bold"> {{ new Date() }}</span> (the “Effective Date”) by and between <span class="font-weight-bold">Producer</span> p/k/a  <span class="font-weight-bold">{{ producerName }}</span> (the “Producer” or “Licensor”); and <span class="font-weight-bold">Licensee</span> residing at [N/A] (“You” or “Licensee”), sets forth the terms and conditions of the Licensee’s use, and the rights granted in, the Producer’s instrumental music file entitled <span class="font-weight-bold">The Beat Title (Contract Preview Only)</span> (the “Beat”) in consideration for Licensee’s payment of <span class="font-weight-bold">${{ basicPrice?.amount ?? '' }}</span> (the “License Fee”), on a so-called <span class="font-weight-bold">“Standard Lease”</span> basis.
+                 This <span class="font-weight-bold">Non-Exclusive  Standard Lease License Agreement</span> (the “Agreement”), having been made on and effective as of <span class="font-weight-bold"> {{ effectiveDate }}</span> (the “Effective Date”) by and between <span class="font-weight-bold">Producer</span> p/k/a  <span class="font-weight-bold">{{ producerName }}</span> (the “Producer” or “Licensor”); and <span class="font-weight-bold">Licensee</span> residing at [N/A] (“You” or “Licensee”), sets forth the terms and conditions of the Licensee’s use, and the rights granted in, the Producer’s instrumental music file entitled <span class="font-weight-bold">The Beat Title (Contract Preview Only)</span> (the “Beat”) in consideration for Licensee’s payment of <span class="font-weight-bold">${{ basicPrice?.amount ?? '' }}</span> (the “License Fee”), on a so-called <span class="font-weight-bold">“Standard Lease”</span> basis.
                 This Agreement is issued solely in connection with and for Licensee's use of the Beat pursuant and subject to all terms and conditions set forth herein.
 
             </p>
@@ -466,7 +468,7 @@ function setPreview(id: number) {
         </div>
         <div v-show="previewStage === 3" class="popular-premium-license" >
             <p class="intro">
-                 This <span class="font-weight-bold">Non-Exclusive  Premium Stems License Agreement</span> (the “Agreement”), having been made on and effective as of <span class="font-weight-bold"> {{ new Date() }}</span> (the “Effective Date”) by and between <span class="font-weight-bold">Producer</span> p/k/a  <span class="font-weight-bold">{{ producerName }}</span> (the “Producer” or “Licensor”); and <span class="font-weight-bold">Licensee</span> residing at [N/A] (“You” or “Licensee”), sets forth the terms and conditions of the Licensee’s use, and the rights granted in, the Producer’s instrumental music file entitled <span class="font-weight-bold">The Beat Title (Contract Preview Only)</span> (the “Beat”) in consideration for Licensee’s payment of <span class="font-weight-bold">$99.95</span> (the “License Fee”), on a so-called <span class="font-weight-bold">“Premium Stems”</span> basis.
+                 This <span class="font-weight-bold">Non-Exclusive  Premium Stems License Agreement</span> (the “Agreement”), having been made on and effective as of <span class="font-weight-bold"> {{ effectiveDate }}</span> (the “Effective Date”) by and between <span class="font-weight-bold">Producer</span> p/k/a  <span class="font-weight-bold">{{ producerName }}</span> (the “Producer” or “Licensor”); and <span class="font-weight-bold">Licensee</span> residing at [N/A] (“You” or “Licensee”), sets forth the terms and conditions of the Licensee’s use, and the rights granted in, the Producer’s instrumental music file entitled <span class="font-weight-bold">The Beat Title (Contract Preview Only)</span> (the “Beat”) in consideration for Licensee’s payment of <span class="font-weight-bold">$99.95</span> (the “License Fee”), on a so-called <span class="font-weight-bold">“Premium Stems”</span> basis.
                 This Agreement is issued solely in connection with and for Licensee's use of the Beat pursuant and subject to all terms and conditions set forth herein.
 
             </p>
@@ -639,7 +641,7 @@ function setPreview(id: number) {
         </div>
         <div v-show="previewStage === 4" class="unlimited-license" >
             <p class="intro">
-                 This <span class="font-weight-bold">Non-Exclusive  Unlimited License Agreement</span> (the “Agreement”), having been made on and effective as of <span class="font-weight-bold"> {{ new Date() }}</span> (the “Effective Date”) by and between <span class="font-weight-bold">Producer</span> p/k/a  <span class="font-weight-bold">{{ producerName }}</span> (the “Producer” or “Licensor”); and <span class="font-weight-bold">Licensee</span> residing at [N/A] (“You” or “Licensee”), sets forth the terms and conditions of the Licensee’s use, and the rights granted in, the Producer’s instrumental music file entitled <span class="font-weight-bold">The Beat Title (Contract Preview Only)</span> (the “Beat”) in consideration for Licensee’s payment of <span class="font-weight-bold">$199.95</span> (the “License Fee”), on a so-called <span class="font-weight-bold">“Unlimited”</span> basis.
+                 This <span class="font-weight-bold">Non-Exclusive  Unlimited License Agreement</span> (the “Agreement”), having been made on and effective as of <span class="font-weight-bold"> {{ effectiveDate }}</span> (the “Effective Date”) by and between <span class="font-weight-bold">Producer</span> p/k/a  <span class="font-weight-bold">{{ producerName }}</span> (the “Producer” or “Licensor”); and <span class="font-weight-bold">Licensee</span> residing at [N/A] (“You” or “Licensee”), sets forth the terms and conditions of the Licensee’s use, and the rights granted in, the Producer’s instrumental music file entitled <span class="font-weight-bold">The Beat Title (Contract Preview Only)</span> (the “Beat”) in consideration for Licensee’s payment of <span class="font-weight-bold">$199.95</span> (the “License Fee”), on a so-called <span class="font-weight-bold">“Unlimited”</span> basis.
                 This Agreement is issued solely in connection with and for Licensee's use of the Beat pursuant and subject to all terms and conditions set forth herein.
 
             </p>

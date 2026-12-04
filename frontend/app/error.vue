@@ -1,24 +1,24 @@
 <script setup lang="ts">
-import type { NuxtError } from '#app'
+import type { NuxtError } from "#app";
 
-const props = defineProps<{ error: NuxtError }>()
+const props = defineProps<{ error: NuxtError }>();
 
-const isNotFound = computed(() => props.error.statusCode === 404)
+const isNotFound = computed(() => props.error.statusCode === 404);
 
 useHead({
   title: `${props.error.statusCode} - Musiclist`,
-})
+});
 
 function goHome() {
-  clearError({ redirect: '/' })
+  clearError({ redirect: "/" });
 }
 
 function goBack() {
   if (import.meta.client && window.history.length > 1) {
-    window.history.back()
-    return
+    window.history.back();
+    return;
   }
-  goHome()
+  goHome();
 }
 </script>
 
@@ -27,7 +27,7 @@ function goBack() {
     <img
       class="four-o-four__logo"
       src="/storage/site-img/logo.svg"
-      alt="Tony On The Track"
+      alt="Musiclist logo"
     >
     <h1>{{ error.statusCode }}</h1>
     <h3>{{ isNotFound ? 'PAGE NOT FOUND' : 'SOMETHING WENT WRONG' }}</h3>

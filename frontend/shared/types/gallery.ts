@@ -1,10 +1,10 @@
 export interface GalleryImage {
-  id: number
-  img_url: string
+  id: number;
+  img_url: string;
   /** Uppercased filename, as returned by the resource. */
-  name: string
+  name: string;
 }
 
 export interface GalleryFormPayload {
-  image: File | null
+  image: File | null;
 }

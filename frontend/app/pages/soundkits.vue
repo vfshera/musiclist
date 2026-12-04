@@ -1,47 +1,50 @@
 <script setup lang="ts">
-import type { Drumkit } from '#shared/types'
+import type { Drumkit, Paginated } from "#shared/types";
 
 definePageMeta({
-  name: 'allDrumkits',
-  layout: 'default',
-})
+  name: "allDrumkits",
+  layout: "default",
+});
 
-useSeo('Drumkits')
+useSeo("Drumkits");
 
-const route = useRoute()
-const router = useRouter()
+const route = useRoute();
+const router = useRouter();
 
 const page = computed(() => {
-  const value = Number(route.query.page)
-  return Number.isFinite(value) && value > 0 ? Math.floor(value) : 1
-})
+  const value = Number(route.query.page);
+  return Number.isFinite(value) && value > 0 ? Math.floor(value) : 1;
+});
 
-const { data, pending, error } = await useAsyncData(
-  () => `front-drumkits-${page.value}`,
-  () => getFrontDrumkits(page.value),
-  { watch: [page] },
-)
+const { data, pending, error } = await useFetch<Paginated<Drumkit>>(
+  "/api/drumkits",
+  {
+    key: "front-drumkits",
+    query: { page },
+    watch: [page],
+  },
+);
 
-const drumkits = computed(() => data.value?.data ?? [])
-const meta = computed(() => data.value?.meta)
+const drumkits = computed(() => data.value?.data ?? []);
+const meta = computed(() => data.value?.meta);
 
-const search = ref('')
+const search = ref("");
 const searchableDrumkits = computed(() => {
-  const term = search.value.trim().toLowerCase()
-  if (!term) return drumkits.value
+  const term = search.value.trim().toLowerCase();
+  if (!term) return drumkits.value;
 
   return drumkits.value.filter(drumkit =>
     drumkit.title.toLowerCase().includes(term),
-  )
-})
+  );
+});
 
 function changePage(next: number) {
-  router.push({ query: { ...route.query, page: next } })
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  router.push({ query: { ...route.query, page: next } });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function viewDrumkit(kit: Drumkit) {
-  router.push(`/drumkit/show/${kit.id}/${slugify(kit.title)}`)
+  router.push(`/drumkit/show/${kit.id}/${slugify(kit.title)}`);
 }
 </script>
 

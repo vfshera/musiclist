@@ -1,64 +1,71 @@
 <script setup lang="ts">
-import type { DrumkitAdmin, DrumkitFormPayload } from '#shared/types'
+import type {
+  DrumkitAdmin,
+  DrumkitFormPayload,
+  Paginated,
+} from "#shared/types";
 
 definePageMeta({
-  name: 'adminDrumkits',
-  layout: 'admin',
-  middleware: 'auth',
-})
+  name: "adminDrumkits",
+  layout: "admin",
+  middleware: "auth",
+});
 
-useSeo('Admin Drumkits')
+useSeo("Admin Drumkits");
 
-const router = useRouter()
-const toast = useToast()
+const router = useRouter();
+const toast = useToast();
 
-const page = ref(1)
+const page = ref(1);
 
-const { data, pending, refresh } = await useAsyncData(
-  () => `admin-drumkits-${page.value}`,
-  () => getAdminDrumkits(page.value),
-  { watch: [page] },
-)
+const { data, pending, refresh } = await useFetch<Paginated<DrumkitAdmin>>(
+  "/api/admin/drumkits",
+  {
+    key: "admin-drumkits",
+    query: { page },
+    watch: [page],
+  },
+);
 
-const drumkits = computed(() => data.value?.data ?? [])
-const meta = computed(() => data.value?.meta)
+const drumkits = computed(() => data.value?.data ?? []);
+const meta = computed(() => data.value?.meta);
 
-const search = ref('')
+const search = ref("");
 const searchableDrumkits = computed(() => {
-  const term = search.value.trim().toLowerCase()
-  if (!term) return drumkits.value
+  const term = search.value.trim().toLowerCase();
+  if (!term) return drumkits.value;
 
   return drumkits.value.filter(kit =>
     kit.title.toLowerCase().includes(term),
-  )
-})
+  );
+});
 
-const addOpen = ref(false)
-const submitting = ref(false)
+const addOpen = ref(false);
+const submitting = ref(false);
 
 function changePage(next: number) {
-  page.value = next
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  page.value = next;
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function viewDrumkit(kit: DrumkitAdmin) {
-  router.push(`/admin/drumkits/${kit.id}/${slugify(kit.title)}`)
+  router.push(`/admin/drumkits/${kit.id}/${slugify(kit.title)}`);
 }
 
 async function createNew(payload: DrumkitFormPayload) {
-  submitting.value = true
+  submitting.value = true;
 
   try {
-    const message = await createDrumkit(payload)
-    toast.success(message)
-    addOpen.value = false
-    await refresh()
+    const message = await createDrumkit(payload);
+    toast.success(message);
+    addOpen.value = false;
+    await refresh();
   }
   catch {
-    toast.error('Please Try Again!')
+    toast.error("Please Try Again!");
   }
   finally {
-    submitting.value = false
+    submitting.value = false;
   }
 }
 </script>

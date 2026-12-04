@@ -1,12 +1,10 @@
 export default defineNuxtRouteMiddleware((to) => {
-  const auth = useAuthStore()
+  const { loggedIn, user } = useUserSession();
 
-  if (!auth.isLoggedIn) auth.hydrate()
-
-  if (!auth.isAdmin) {
+  if (!loggedIn.value || user.value?.access !== "0") {
     return navigateTo({
-      path: '/login',
+      path: "/login",
       query: { redirect: to.fullPath },
-    })
+    });
   }
-})
+});

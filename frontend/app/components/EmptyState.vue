@@ -1,11 +1,11 @@
 <script setup lang="ts">
 withDefaults(
   defineProps<{
-    title: string
-    message?: string
+    title: string;
+    message?: string;
   }>(),
-  { message: '' },
-)
+  { message: "" },
+);
 </script>
 
 <template>

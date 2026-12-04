@@ -1,35 +1,35 @@
 <script setup lang="ts">
 definePageMeta({
-  name: 'info',
-  layout: 'default',
-})
+  name: "info",
+  layout: "default",
+});
 
-useSeo('Info')
+useSeo("Info");
 
-type TabId = 'beats' | 'drumkits' | 'blog' | 'gallery'
+type TabId = "beats" | "drumkits" | "blog" | "gallery";
 
-const activeTab = ref<TabId>('beats')
+const activeTab = ref<TabId>("beats");
 
-const tabs: Array<{ id: TabId, label: string, name: string }> = [
-  { id: 'beats', label: 'Beats', name: 'Beat' },
-  { id: 'drumkits', label: 'Drumkits', name: 'Drumkit' },
-  { id: 'blog', label: 'Blog', name: 'Blog' },
-  { id: 'gallery', label: 'Gallery', name: 'Gallery' },
-]
+const tabs: Array<{ id: TabId; label: string; name: string }> = [
+  { id: "beats", label: "Beats", name: "Beat" },
+  { id: "drumkits", label: "Drumkits", name: "Drumkit" },
+  { id: "blog", label: "Blog", name: "Blog" },
+  { id: "gallery", label: "Gallery", name: "Gallery" },
+];
 
 const sizes: Record<TabId, string> = {
-  beats: '1000px by 1000px',
-  drumkits: '1000px by 1500px',
-  blog: '6000px by 4000px',
-  gallery: '1000px by 800px',
-}
+  beats: "1000px by 1000px",
+  drumkits: "1000px by 1500px",
+  blog: "6000px by 4000px",
+  gallery: "1000px by 800px",
+};
 
 const tabName = computed(
-  () => tabs.find(tab => tab.id === activeTab.value)?.name ?? 'Beat',
-)
+  () => tabs.find(tab => tab.id === activeTab.value)?.name ?? "Beat",
+);
 
 function setTab(tab: TabId) {
-  activeTab.value = tab
+  activeTab.value = tab;
 }
 </script>
 

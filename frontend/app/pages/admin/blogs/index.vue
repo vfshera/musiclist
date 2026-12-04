@@ -1,134 +1,141 @@
 <script setup lang="ts">
-import type { BlogAdmin, BlogFormPayload } from '#shared/types'
+import type {
+  BlogAdmin,
+  BlogFormPayload,
+  Category,
+  Paginated,
+} from "#shared/types";
 
 definePageMeta({
-  name: 'adminBlogs',
-  layout: 'admin',
-  middleware: 'auth',
-})
+  name: "adminBlogs",
+  layout: "admin",
+  middleware: "auth",
+});
 
-useSeo('Admin Blogs')
+useSeo("Admin Blogs");
 
-const router = useRouter()
-const toast = useToast()
-const { confirm } = useConfirm()
+const router = useRouter();
+const toast = useToast();
+const { confirm } = useConfirm();
 
-const page = ref(1)
+const page = ref(1);
 
-const { data, pending, refresh } = await useAsyncData(
-  () => `admin-blogs-${page.value}`,
-  () => getAdminBlogs(page.value),
-  { watch: [page] },
-)
+const { data, pending, refresh } = await useFetch<Paginated<BlogAdmin>>(
+  "/api/admin/blogs",
+  {
+    key: "admin-blogs",
+    query: { page },
+    watch: [page],
+  },
+);
 
-const { data: categories, refresh: refreshCategories } = await useAsyncData(
-  'admin-categories',
-  () => getCategories(),
-)
+const { data: categories, refresh: refreshCategories } = await useFetch<
+  Category[]
+>("/api/admin/categories", { key: "admin-categories" });
 
-const blogs = computed(() => data.value?.data ?? [])
-const meta = computed(() => data.value?.meta)
-const categoryList = computed(() => categories.value ?? [])
+const blogs = computed(() => data.value?.data ?? []);
+const meta = computed(() => data.value?.meta);
+const categoryList = computed(() => categories.value ?? []);
 
-const search = ref('')
+const search = ref("");
 const searchableBlogs = computed(() => {
-  const term = search.value.trim().toLowerCase()
-  if (!term) return blogs.value
+  const term = search.value.trim().toLowerCase();
+  if (!term) return blogs.value;
 
-  return blogs.value.filter(blog => blog.title.toLowerCase().includes(term))
-})
+  return blogs.value.filter(blog => blog.title.toLowerCase().includes(term));
+});
 
-const addOpen = ref(false)
-const categoryOpen = ref(false)
-const submitting = ref(false)
-const newCategory = ref('')
+const addOpen = ref(false);
+const categoryOpen = ref(false);
+const submitting = ref(false);
+const newCategory = ref("");
 
 function changePage(next: number) {
-  page.value = next
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  page.value = next;
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function viewBlog(blog: BlogAdmin) {
-  router.push(`/admin/blogs/${blog.id}/${slugify(blog.title)}`)
+  router.push(`/admin/blogs/${blog.id}/${slugify(blog.title)}`);
 }
 
 async function createNew(payload: BlogFormPayload) {
-  submitting.value = true
+  submitting.value = true;
 
   try {
-    const message = await createBlog(payload)
-    toast.success(message)
-    addOpen.value = false
-    await refresh()
+    const message = await createBlog(payload);
+    toast.success(message);
+    addOpen.value = false;
+    await refresh();
   }
   catch {
-    toast.error('Please Try Again!')
+    toast.error("Please Try Again!");
   }
   finally {
-    submitting.value = false
+    submitting.value = false;
   }
 }
 
 async function addCategory() {
   if (!newCategory.value.trim()) {
-    toast.error('Enter A Category Name!')
-    return
+    toast.error("Enter A Category Name!");
+    return;
   }
 
   try {
-    const message = await createCategory(newCategory.value)
-    toast.success(message)
-    newCategory.value = ''
-    await refreshCategories()
+    const message = await createCategory(newCategory.value);
+    toast.success(message);
+    newCategory.value = "";
+    await refreshCategories();
   }
   catch {
-    toast.error('Category Not Added!')
+    toast.error("Category Not Added!");
   }
 }
 
 async function removeCategory(id: number) {
   const confirmed = await confirm({
-    title: 'Delete Category?',
-    text: 'Blogs using it keep their current category.',
-    confirmText: 'Yes, delete it!',
-  })
+    title: "Delete Category?",
+    text: "Blogs using it keep their current category.",
+    confirmText: "Yes, delete it!",
+  });
 
-  if (!confirmed) return
+  if (!confirmed) return;
 
   try {
-    const message = await deleteCategory(id)
-    toast.success(message)
-    await refreshCategories()
+    const message = await deleteCategory(id);
+    toast.success(message);
+    await refreshCategories();
   }
   catch {
-    toast.error('Category Not Deleted!')
+    toast.error("Category Not Deleted!");
   }
 }
 
 const defaultCategories = [
-  'Entertainment',
-  'Music',
-  'Educational',
-  'Self Help',
-  'Psychology',
-]
+  "Entertainment",
+  "Music",
+  "Educational",
+  "Self Help",
+  "Psychology",
+];
 
 async function restoreCategories() {
   try {
     const existing = new Set(
       categoryList.value.map(category => category.name.toUpperCase()),
-    )
+    );
 
     for (const name of defaultCategories) {
-      if (existing.has(name.toUpperCase())) continue
-      await createCategory(name)
+      if (existing.has(name.toUpperCase())) continue;
+      await createCategory(name);
     }
 
-    toast.success('Categories Have Been Reset!')
-    await refreshCategories()
+    toast.success("Categories Have Been Reset!");
+    await refreshCategories();
   }
   catch {
-    toast.error('Category Failed To Reset!')
+    toast.error("Category Failed To Reset!");
   }
 }
 </script>

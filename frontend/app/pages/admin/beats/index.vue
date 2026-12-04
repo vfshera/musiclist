@@ -1,90 +1,89 @@
 <script setup lang="ts">
-import type { BeatAdmin, BeatFormPayload } from '#shared/types'
+import type { BeatAdmin, BeatFormPayload, Paginated } from "#shared/types";
 
 definePageMeta({
-  name: 'adminBeats',
-  layout: 'admin',
-  middleware: 'auth',
-})
+  name: "adminBeats",
+  layout: "admin",
+  middleware: "auth",
+});
 
-useSeo('Admin Beats')
+useSeo("Admin Beats");
 
-const router = useRouter()
-const catalog = useCatalogStore()
-const toast = useToast()
+const router = useRouter();
+const catalog = useCatalog();
+const toast = useToast();
 
-const page = ref(1)
+const page = ref(1);
 
-const { data, pending, refresh } = await useAsyncData(
-  () => `admin-beats-${page.value}`,
-  () => getAdminBeats(page.value),
-  { watch: [page] },
-)
+const { data, pending, refresh } = await useFetch<Paginated<BeatAdmin>>(
+  "/api/admin/beats",
+  {
+    key: "admin-beats",
+    query: { page },
+    watch: [page],
+  },
+);
 
-const beats = computed(() => data.value?.data ?? [])
-const meta = computed(() => data.value?.meta)
-const search = ref('')
+const beats = computed(() => data.value?.data ?? []);
+const meta = computed(() => data.value?.meta);
+const search = ref("");
 
 const searchableBeats = computed(() => {
-  const term = search.value.trim().toLowerCase()
-  if (!term) return beats.value
+  const term = search.value.trim().toLowerCase();
+  if (!term) return beats.value;
 
   return beats.value.filter(
     beat =>
       beat.title.toLowerCase().includes(term)
       || beat.tags.toLowerCase().includes(term),
-  )
-})
+  );
+});
 
-const addOpen = ref(false)
-const licenseOpen = ref(false)
-const submitting = ref(false)
-const newPriceAmount = ref('')
-
-onMounted(() => {
-  void catalog.load()
-})
+const addOpen = ref(false);
+const licenseOpen = ref(false);
+const submitting = ref(false);
+const newPriceAmount = ref("");
 
 function changePage(next: number) {
-  page.value = next
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  page.value = next;
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function viewBeat(beat: BeatAdmin) {
-  const title = slugify(beat.title)
-  router.push(`/admin/beats/${beat.id}/${title}`)
+  const title = slugify(beat.title);
+  router.push(`/admin/beats/${beat.id}/${title}`);
 }
 
 async function createNew(payload: BeatFormPayload) {
-  submitting.value = true
+  submitting.value = true;
 
   try {
-    const message = await createBeat(payload)
-    toast.success(message)
-    addOpen.value = false
-    await refresh()
+    const message = await createBeat(payload);
+    toast.success(message);
+    addOpen.value = false;
+    await refresh();
   }
   catch {
-    toast.error('Please Try Again!')
+    toast.error("Please Try Again!");
   }
   finally {
-    submitting.value = false
+    submitting.value = false;
   }
 }
 
 async function savePrice(id: number) {
   if (!newPriceAmount.value) {
-    toast.error('Enter A Price First!')
-    return
+    toast.error("Enter A Price First!");
+    return;
   }
 
   try {
-    const message = await catalog.savePrice(id, newPriceAmount.value)
-    toast.success(message)
-    newPriceAmount.value = ''
+    const message = await catalog.savePrice(id, newPriceAmount.value);
+    toast.success(message);
+    newPriceAmount.value = "";
   }
   catch {
-    toast.error('Price Update Failed!')
+    toast.error("Price Update Failed!");
   }
 }
 </script>

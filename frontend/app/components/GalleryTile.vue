@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { GalleryImage } from '#shared/types'
+import type { GalleryImage } from "#shared/types";
 
-defineProps<{ image: GalleryImage }>()
+defineProps<{ image: GalleryImage }>();
 
-const emit = defineEmits<{ open: [image: GalleryImage] }>()
+const emit = defineEmits<{ open: [image: GalleryImage] }>();
 </script>
 
 <template>

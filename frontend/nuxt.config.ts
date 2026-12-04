@@ -1,45 +1,31 @@
+import { site } from "./shared/site";
+
 export default defineNuxtConfig({
+  modules: ["@pinia/nuxt", "@nuxt/eslint", "nuxt-auth-utils"],
 
-  modules: ['@pinia/nuxt', '@nuxt/eslint'],
-  ssr: false,
-
-  components: [{ path: '~/components', pathPrefix: false }],
+  components: [{ path: "~/components", pathPrefix: false }],
 
   imports: {
-    dirs: ['api'],
+    dirs: ["api"],
   },
   devtools: { enabled: true },
 
   app: {
     head: {
-      htmlAttrs: { lang: 'en' },
-      title: 'Musiclist',
+      htmlAttrs: { lang: "en" },
+      title: site.name,
       meta: [
-        {
-          name: 'description',
-          content:
-            'The official website of producer Tony Gregory aka Tony On The Track. Beats, drumkits, blog posts and more.',
-        },
-        {
-          name: 'keywords',
-          content:
-            'Producer, Beat Maker, Beats, TonyOnTheTrack, Tony Gregory, Gengetone, Drill, Hip Hop, Kenya Beats, Afrobeats, Music',
-        },
+        { name: "description", content: site.description },
+        { name: "keywords", content: site.keywords },
       ],
       link: [
-        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-        { rel: 'stylesheet', href: '/css/app.css' },
+        { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+        { rel: "stylesheet", href: "/css/app.css" },
       ],
     },
   },
 
-  runtimeConfig: {
-    public: {
-      useMocks: true,
-      apiBase: '/',
-    },
-  },
-  compatibilityDate: '2026-12-03',
+  compatibilityDate: "2026-12-03",
 
   typescript: {
     strict: true,
@@ -48,7 +34,10 @@ export default defineNuxtConfig({
 
   eslint: {
     config: {
-      stylistic: true,
+      stylistic: {
+        semi: true,
+        quotes: "double",
+      },
     },
   },
-})
+});

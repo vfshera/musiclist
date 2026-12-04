@@ -1,34 +1,34 @@
 <script setup lang="ts">
-const player = usePlayerStore()
+const player = usePlayerStore();
 
-const progressBar = ref<HTMLElement | null>(null)
-const volumeBar = ref<HTMLElement | null>(null)
+const progressBar = ref<HTMLElement | null>(null);
+const volumeBar = ref<HTMLElement | null>(null);
 
 const progress = computed(() => {
-  if (!player.duration) return 0
-  return Math.min(100, (player.currentTime / player.duration) * 100)
-})
+  if (!player.duration) return 0;
+  return Math.min(100, (player.currentTime / player.duration) * 100);
+});
 
 const volumePercent = computed(() =>
   player.muted ? 0 : Math.round(player.volume * 100),
-)
+);
 
 function seekFromEvent(event: MouseEvent) {
-  const element = progressBar.value
-  if (!element || !player.duration) return
+  const element = progressBar.value;
+  if (!element || !player.duration) return;
 
-  const rect = element.getBoundingClientRect()
-  const ratio = (event.clientX - rect.left) / rect.width
-  player.seek(ratio * player.duration)
+  const rect = element.getBoundingClientRect();
+  const ratio = (event.clientX - rect.left) / rect.width;
+  player.seek(ratio * player.duration);
 }
 
 function volumeFromEvent(event: MouseEvent) {
-  const element = volumeBar.value
-  if (!element) return
+  const element = volumeBar.value;
+  if (!element) return;
 
-  const rect = element.getBoundingClientRect()
-  const ratio = (event.clientX - rect.left) / rect.width
-  player.setVolume(ratio)
+  const rect = element.getBoundingClientRect();
+  const ratio = (event.clientX - rect.left) / rect.width;
+  player.setVolume(ratio);
 }
 </script>
 

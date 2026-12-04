@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ username: string }>()
+defineProps<{ username: string }>();
 </script>
 
 <template>
@@ -10,7 +10,7 @@ defineProps<{ username: string }>()
           <img
             src="/storage/site-img/adminlogo.svg"
             height="30px"
-            alt="Logo"
+            alt="Musiclist admin logo"
             class="mr-2"
           >
           ADMIN

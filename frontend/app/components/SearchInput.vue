@@ -1,21 +1,21 @@
 <script setup lang="ts">
-const model = defineModel<string>({ default: '' })
+const model = defineModel<string>({ default: "" });
 
 withDefaults(
   defineProps<{
-    placeholder?: string
-    label?: string
-    id?: string
+    placeholder?: string;
+    label?: string;
+    id?: string;
   }>(),
   {
-    placeholder: 'Search...',
-    label: 'Search',
-    id: 'search-input',
+    placeholder: "Search...",
+    label: "Search",
+    id: "search-input",
   },
-)
+);
 
 function clear() {
-  model.value = ''
+  model.value = "";
 }
 </script>
 

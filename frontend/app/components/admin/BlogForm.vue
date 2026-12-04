@@ -1,65 +1,65 @@
 <script setup lang="ts">
-import type { BlogAdmin, BlogFormPayload, Category } from '#shared/types'
+import type { BlogAdmin, BlogFormPayload, Category } from "#shared/types";
 
 const props = withDefaults(
   defineProps<{
-    blog?: BlogAdmin | null
-    categories?: Category[]
-    submitting?: boolean
+    blog?: BlogAdmin | null;
+    categories?: Category[];
+    submitting?: boolean;
   }>(),
   {
     blog: null,
     categories: () => [],
     submitting: false,
   },
-)
+);
 
-const emit = defineEmits<{ submit: [payload: BlogFormPayload] }>()
+const emit = defineEmits<{ submit: [payload: BlogFormPayload] }>();
 
-const toast = useToast()
+const toast = useToast();
 
-const title = ref('')
-const category = ref('')
-const reflink = ref('')
-const content = ref('')
-const image = ref<File | null>(null)
+const title = ref("");
+const category = ref("");
+const reflink = ref("");
+const content = ref("");
+const image = ref<File | null>(null);
 
-const existingImage = computed(() => props.blog?.image ?? '')
+const existingImage = computed(() => props.blog?.image ?? "");
 const characterCount = computed(() =>
-  content.value.replace(/<[^>]*>/g, '').length,
-)
+  content.value.replace(/<[^>]*>/g, "").length,
+);
 
 watch(
   () => props.blog,
   (blog) => {
-    if (!blog) return
-    title.value = blog.title
-    category.value = blog.category
-    reflink.value = blog.reflink
-    content.value = blog.content
-    image.value = null
+    if (!blog) return;
+    title.value = blog.title;
+    category.value = blog.category;
+    reflink.value = blog.reflink;
+    content.value = blog.content;
+    image.value = null;
   },
   { immediate: true },
-)
+);
 
 function submit() {
   if (!title.value || !category.value || !content.value) {
-    toast.error('Ensure All Fields Are Filled!')
-    return
+    toast.error("Ensure All Fields Are Filled!");
+    return;
   }
 
   if (!image.value && !existingImage.value) {
-    toast.error('Choose A Blog Image!')
-    return
+    toast.error("Choose A Blog Image!");
+    return;
   }
 
-  emit('submit', {
+  emit("submit", {
     title: title.value,
     category: category.value,
     reflink: reflink.value,
     content: content.value,
     image: image.value,
-  })
+  });
 }
 </script>
 

@@ -1,108 +1,92 @@
 <script setup lang="ts">
-import type { Beat, Blog, Drumkit } from '#shared/types'
+import type { Beat, Blog, Drumkit, GalleryImage } from "#shared/types";
 
 definePageMeta({
-  name: 'index',
-  layout: 'default',
-})
+  name: "index",
+  layout: "default",
+});
 
-useSeo('Home')
+useSeo("Home");
 
-const cart = useCartStore()
-const player = usePlayerStore()
-const catalog = useCatalogStore()
-const toast = useToast()
+interface HomeData {
+  beats: Beat[];
+  drumkits: Drumkit[];
+  blogs: Blog[];
+  gallery: GalleryImage[];
+}
 
-const { data, pending } = await useAsyncData('home-data', async () => {
-  const [beats, drumkits, blogs, gallery] = await Promise.all([
-    getFrontBeats(1),
-    getFrontDrumkits(1),
-    getBlogs(1),
-    getGallery(1),
-  ])
+const cart = useCartStore();
+const player = usePlayerStore();
+const catalog = useCatalog();
+const toast = useToast();
 
-  return {
-    beats: beats.data,
-    drumkits: drumkits.data,
-    blogs: blogs.data,
-    gallery: gallery.data,
-  }
-})
+const { data, pending } = await useFetch<HomeData>("/api/home", {
+  key: "home",
+});
 
-const beats = computed(() => data.value?.beats ?? [])
-const drumkits = computed(() => data.value?.drumkits ?? [])
-const blogs = computed(() => data.value?.blogs ?? [])
-const gallery = computed(() => data.value?.gallery ?? [])
+const beats = computed(() => data.value?.beats ?? []);
+const drumkits = computed(() => data.value?.drumkits ?? []);
+const blogs = computed(() => data.value?.blogs ?? []);
+const gallery = computed(() => data.value?.gallery ?? []);
 
-const promo = computed<Blog | null>(() => blogs.value[0] ?? null)
-const basicPrice = computed(() => catalog.basicPrice?.amount ?? null)
+const promo = computed<Blog | null>(() => blogs.value[0] ?? null);
+const basicPrice = computed(() => catalog.basicPrice?.amount ?? null);
 
 const promoExcerpt = computed(() => {
-  if (!promo.value) return ''
+  if (!promo.value) return "";
   const text = promo.value.content
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-  return text.length > 290 ? `${text.slice(0, 290)}.......` : text
-})
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > 290 ? `${text.slice(0, 290)}.......` : text;
+});
 
-const newsletterMail = ref('')
-const newsletterOpen = ref(false)
+const newsletterMail = ref("");
+const newsletterOpen = ref(false);
 const contact = reactive({
-  name: '',
-  email: '',
-  subject: '',
-  message: '',
-})
-const contactPending = ref(false)
-
-const currAge = computed(() => {
-  const today = Date.now()
-  const dob = Date.parse('October 24, 1999')
-  const years = 1000 * 60 * 60 * 24 * 365
-  return Math.round((today - dob) / years)
-})
-
-onMounted(() => {
-  void catalog.load()
-})
+  name: "",
+  email: "",
+  subject: "",
+  message: "",
+});
+const contactPending = ref(false);
 
 function playTrack(track: Beat) {
-  player.play({ title: track.title, cover: track.cover, sample: track.sample })
+  player.play({ title: track.title, cover: track.cover, sample: track.sample });
 }
 
 function addBeat(track: Beat) {
   if (!cart.addBeat(track)) {
-    toast.error('Beat Already In Cart')
-    return
+    toast.error("Beat Already In Cart");
+    return;
   }
-  toast.success('Beat Added To Cart!')
+  toast.success("Beat Added To Cart!");
 }
 
 function viewBlog(blog: Blog) {
-  const title = blog.title.toLowerCase().replace(/ /g, '-')
-  navigateTo(`/blogpost/${blog.id}/${title}`)
+  const title = blog.title.toLowerCase().replace(/ /g, "-");
+  navigateTo(`/blogpost/${blog.id}/${title}`);
 }
 
 function viewDrumkit(kit: Drumkit) {
-  const title = kit.title.toLowerCase().replace(/ /g, '-')
-  navigateTo(`/drumkit/show/${kit.id}/${title}`)
+  const title = kit.title.toLowerCase().replace(/ /g, "-");
+  navigateTo(`/drumkit/show/${kit.id}/${title}`);
 }
 
 async function subscribe() {
   if (!newsletterMail.value) {
-    toast.error('Enter A Valid Email')
-    return
+    toast.error("Enter A Valid Email");
+    return;
   }
 
   try {
-    const message = await subscribeNewsletter(newsletterMail.value)
-    toast.success(message)
-    newsletterMail.value = ''
-    newsletterOpen.value = false
+    const message = await subscribeNewsletter(newsletterMail.value);
+    toast.success(message);
+    newsletterMail.value = "";
+    newsletterOpen.value = false;
   }
   catch {
-    toast.error('Please Try Subscribing Again!')
+    toast.error("Please Try Subscribing Again!");
   }
 }
 
@@ -113,25 +97,25 @@ async function sendMsg() {
     || !contact.subject
     || !contact.message
   ) {
-    toast.error('Check Your Fields')
-    return
+    toast.error("Check Your Fields");
+    return;
   }
 
-  contactPending.value = true
+  contactPending.value = true;
 
   try {
-    const message = await sendContact({ ...contact })
-    toast.success(message)
-    contact.name = ''
-    contact.email = ''
-    contact.subject = ''
-    contact.message = ''
+    const message = await sendContact({ ...contact });
+    toast.success(message);
+    contact.name = "";
+    contact.email = "";
+    contact.subject = "";
+    contact.message = "";
   }
   catch {
-    toast.error('Please Try Sending Again!')
+    toast.error("Please Try Sending Again!");
   }
   finally {
-    contactPending.value = false
+    contactPending.value = false;
   }
 }
 </script>
@@ -315,25 +299,6 @@ async function sendMsg() {
       <div class="galleryHolder">
         <div v-for="image in gallery" :key="image.id" class="box">
           <img loading="lazy" :src="image.img_url" :alt="image.name.toLowerCase()">
-        </div>
-      </div>
-    </div>
-
-    <div id="bio" class="my-5 pt-2">
-      <h2 class="text-center mt-2">BIO</h2>
-      <div class="bio-info">
-        <div class="bio-img">
-          <img
-            loading="lazy"
-            class="circle-img"
-            src="/storage/site-img/greg.svg"
-            alt="Tony Gregory"
-          >
-        </div>
-        <div class="bio-text">
-          <p>
-            Hailing from Nairobi, {{ currAge }} year old recording artist and producer is quickly becoming one of Kenya's favorite underground musician. He is a master of his craft with the sound design and production capabilities to match the long time professionals, but, its his bold commitment to integrity that sets his work apart. Hip hop fans across the country have already tuned in to hear his unique combination of melodic rap and raw lyricism. Now, with a versatile catalogue of music and an ever growing number of streams online, Tony is ready to bring his talents to the world stage.
-          </p>
         </div>
       </div>
     </div>

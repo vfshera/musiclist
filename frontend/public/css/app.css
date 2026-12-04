@@ -21629,7 +21629,7 @@ html {
   height: 100%;
 }
 
-#tott {
+#site-app {
   min-height: 100%;
   display: flex;
   flex-direction: column;
@@ -21937,7 +21937,7 @@ figure figcaption p {
 /*   end material form*/
 
 @media screen and (min-width: 1476px) {
-  .tott-name {
+  .site-name {
     display: none;
   }
 
@@ -21986,7 +21986,7 @@ figure figcaption p {
     width: 85% !important;
   }
 
-  .tott-name {
+  .site-name {
     display: none;
   }
 
@@ -22021,7 +22021,7 @@ figure figcaption p {
     padding: 40px 0px !important;
   }
 
-  .tott-name {
+  .site-name {
     display: none;
   }
 
@@ -22074,7 +22074,7 @@ figure figcaption p {
     background-image: url("/storage/site-img/pull_down_menu.svg") !important;
   }
 
-  .tott-name {
+  .site-name {
     display: none;
   }
 
@@ -22532,7 +22532,7 @@ figure figcaption p {
     padding: 10px !important;
   }
 
-  .tott-name {
+  .site-name {
     display: none;
   }
 
@@ -23019,7 +23019,7 @@ figure figcaption p {
     font-size: 10px !important;
   }
 
-  .tott-name {
+  .site-name {
     display: inherit !important;
   }
 
@@ -23902,7 +23902,7 @@ figure figcaption p {
     display: none !important;
   }
 
-  .tott-name {
+  .site-name {
     display: inherit !important;
   }
 
@@ -23957,7 +23957,7 @@ figure figcaption p {
     color: #ffffff55 !important;
   }
 
-  footer .info .tottbrand {
+  footer .info .site-brand {
     margin-top: 20px !important;
     font-size: 18px !important;
   }

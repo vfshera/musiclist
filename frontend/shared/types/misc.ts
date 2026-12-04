@@ -1,30 +1,30 @@
 export interface Stats {
-  beats: number
-  kits: number
+  beats: number;
+  kits: number;
 }
 
 export interface Song {
-  title: string
-  cover: string
-  sample: string
+  title: string;
+  cover: string;
+  sample: string;
 }
 
 export interface ContactPayload {
-  name: string
-  email: string
-  subject: string
-  message: string
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
 }
 
 export interface NewsletterPayload {
-  email: string
+  email: string;
 }
 
-export type DonationProcessor = 'paypal' | 'mpesa'
+export type DonationProcessor = "paypal" | "mpesa";
 
 export interface DonatePayload {
-  amount: number
-  processor: DonationProcessor
-  email: string
-  phone: string
+  amount: number;
+  processor: DonationProcessor;
+  email: string;
+  phone: string;
 }

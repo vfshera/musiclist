@@ -1,12 +1,11 @@
-/**
- * SPA replacement for `$seohelpers.setSEO()`.
- * Page titles use the `PAGE - Musiclist` shape.
- */
+import { site } from "#shared/site";
+
+/** Page titles use the `PAGE - Musiclist` shape. */
 export function useSeo(page: string, description?: string) {
   useSeoMeta({
-    title: `${page} - Musiclist`,
+    title: `${page} - ${site.name}`,
     description,
-    ogTitle: `${page} - Musiclist`,
+    ogTitle: `${page} - ${site.name}`,
     ogDescription: description,
-  })
+  });
 }

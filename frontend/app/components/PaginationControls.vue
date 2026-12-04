@@ -1,30 +1,30 @@
 <script setup lang="ts">
 const props = withDefaults(
   defineProps<{
-    currentPage: number
-    lastPage: number
-    disabled?: boolean
+    currentPage: number;
+    lastPage: number;
+    disabled?: boolean;
   }>(),
   { disabled: false },
-)
+);
 
-const emit = defineEmits<{ change: [page: number] }>()
+const emit = defineEmits<{ change: [page: number] }>();
 
 const pages = computed(() => {
-  const windowSize = 2
-  const start = Math.max(1, props.currentPage - windowSize)
-  const end = Math.min(props.lastPage, props.currentPage + windowSize)
-  const list: number[] = []
+  const windowSize = 2;
+  const start = Math.max(1, props.currentPage - windowSize);
+  const end = Math.min(props.lastPage, props.currentPage + windowSize);
+  const list: number[] = [];
 
-  for (let page = start; page <= end; page += 1) list.push(page)
+  for (let page = start; page <= end; page += 1) list.push(page);
 
-  return list
-})
+  return list;
+});
 
 function go(page: number) {
-  if (props.disabled) return
-  if (page < 1 || page > props.lastPage || page === props.currentPage) return
-  emit('change', page)
+  if (props.disabled) return;
+  if (page < 1 || page > props.lastPage || page === props.currentPage) return;
+  emit("change", page);
 }
 </script>
 

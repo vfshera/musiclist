@@ -1,79 +1,79 @@
 <script setup lang="ts">
-import StarterKit from '@tiptap/starter-kit'
-import { EditorContent, useEditor } from '@tiptap/vue-3'
+import StarterKit from "@tiptap/starter-kit";
+import { EditorContent, useEditor } from "@tiptap/vue-3";
 
-const model = defineModel<string>({ default: '' })
+const model = defineModel<string>({ default: "" });
 
 const editor = useEditor({
   content: model.value,
   extensions: [StarterKit],
   editorProps: {
     attributes: {
-      class: 'rich-text-editor__content',
+      class: "rich-text-editor__content",
     },
   },
   onUpdate: ({ editor: instance }) => {
-    model.value = instance.getHTML()
+    model.value = instance.getHTML();
   },
-})
+});
 
 watch(model, (value) => {
-  if (!editor.value) return
-  if (editor.value.getHTML() === value) return
-  editor.value.commands.setContent(value, { emitUpdate: false })
-})
+  if (!editor.value) return;
+  if (editor.value.getHTML() === value) return;
+  editor.value.commands.setContent(value, { emitUpdate: false });
+});
 
-onBeforeUnmount(() => editor.value?.destroy())
+onBeforeUnmount(() => editor.value?.destroy());
 
 const buttons = computed(() => {
-  const instance = editor.value
-  if (!instance) return []
+  const instance = editor.value;
+  if (!instance) return [];
 
   return [
     {
-      label: 'B',
-      title: 'Bold',
-      active: instance.isActive('bold'),
+      label: "B",
+      title: "Bold",
+      active: instance.isActive("bold"),
       run: () => instance.chain().focus().toggleBold().run(),
     },
     {
-      label: 'I',
-      title: 'Italic',
-      active: instance.isActive('italic'),
+      label: "I",
+      title: "Italic",
+      active: instance.isActive("italic"),
       run: () => instance.chain().focus().toggleItalic().run(),
     },
     {
-      label: 'H2',
-      title: 'Heading',
-      active: instance.isActive('heading', { level: 2 }),
+      label: "H2",
+      title: "Heading",
+      active: instance.isActive("heading", { level: 2 }),
       run: () => instance.chain().focus().toggleHeading({ level: 2 }).run(),
     },
     {
-      label: 'H3',
-      title: 'Subheading',
-      active: instance.isActive('heading', { level: 3 }),
+      label: "H3",
+      title: "Subheading",
+      active: instance.isActive("heading", { level: 3 }),
       run: () => instance.chain().focus().toggleHeading({ level: 3 }).run(),
     },
     {
-      label: '•',
-      title: 'Bullet list',
-      active: instance.isActive('bulletList'),
+      label: "•",
+      title: "Bullet list",
+      active: instance.isActive("bulletList"),
       run: () => instance.chain().focus().toggleBulletList().run(),
     },
     {
-      label: '1.',
-      title: 'Numbered list',
-      active: instance.isActive('orderedList'),
+      label: "1.",
+      title: "Numbered list",
+      active: instance.isActive("orderedList"),
       run: () => instance.chain().focus().toggleOrderedList().run(),
     },
     {
-      label: '❝',
-      title: 'Quote',
-      active: instance.isActive('blockquote'),
+      label: "❝",
+      title: "Quote",
+      active: instance.isActive("blockquote"),
       run: () => instance.chain().focus().toggleBlockquote().run(),
     },
-  ]
-})
+  ];
+});
 </script>
 
 <template>

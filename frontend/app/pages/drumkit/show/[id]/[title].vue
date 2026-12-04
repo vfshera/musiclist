@@ -1,88 +1,94 @@
 <script setup lang="ts">
-import type { Drumkit } from '#shared/types'
+import type { Drumkit } from "#shared/types";
 
 definePageMeta({
-  name: 'drumkitView',
-  layout: 'default',
+  name: "drumkitView",
+  layout: "default",
   validate: route => /^\d+$/.test(String(route.params.id)),
-})
+});
 
-const route = useRoute()
-const router = useRouter()
-const player = usePlayerStore()
-const cart = useCartStore()
-const toast = useToast()
+const route = useRoute();
+const router = useRouter();
+const player = usePlayerStore();
+const cart = useCartStore();
+const toast = useToast();
 
-const id = computed(() => Number(route.params.id))
+const id = computed(() => Number(route.params.id));
 
-const { data: drumkit, pending, error } = await useAsyncData(
-  () => `drumkit-${id.value}`,
-  () => getDrumkit(id.value),
-  { watch: [id] },
-)
+const { data: drumkit, pending, error } = await useFetch<Drumkit>(
+  () => `/api/drumkits/${id.value}`,
+  { key: "drumkit", watch: [id] },
+);
 
-const downloadOpen = ref(false)
-const shareOpen = ref(false)
-const downloading = ref(false)
+if (error.value) {
+  throw createError({
+    statusCode: error.value.statusCode ?? 500,
+    statusMessage: error.value.statusMessage ?? "Drumkit not found",
+  });
+}
 
-const title = computed(() => drumkit.value?.title ?? 'Drumkit')
-const type = computed(() => drumkit.value?.type ?? '')
-const dprice = computed(() => drumkit.value?.dprice ?? '')
-const isFree = computed(() => drumkit.value?.isFree ?? false)
+const downloadOpen = ref(false);
+const shareOpen = ref(false);
+const downloading = ref(false);
+
+const title = computed(() => drumkit.value?.title ?? "Drumkit");
+const type = computed(() => drumkit.value?.type ?? "");
+const dprice = computed(() => drumkit.value?.dprice ?? "");
+const isFree = computed(() => drumkit.value?.isFree ?? false);
 
 useSeoMeta({
   title: () => `${title.value} ${type.value} - Musiclist`,
-  description: () => drumkit.value?.about?.replace(/<[^>]*>/g, ' ').slice(0, 160),
+  description: () => drumkit.value?.about?.replace(/<[^>]*>/g, " ").slice(0, 160),
   ogImage: () => drumkit.value?.image,
-})
+});
 
 onMounted(() => {
-  if (drumkit.value) playKit(drumkit.value)
-})
+  if (drumkit.value) playKit(drumkit.value);
+});
 
 function playKit(kit: Drumkit) {
   player.play({
     title: `${kit.type} - ${kit.title}`,
     cover: kit.image,
     sample: kit.sample,
-  })
+  });
 }
 
 async function downloadKit() {
-  if (!drumkit.value) return
+  if (!drumkit.value) return;
 
-  downloading.value = true
+  downloading.value = true;
 
   try {
-    const blob = await downloadDrumkit(drumkit.value.id)
-    saveBlob(blob, `${slugify(drumkit.value.title)}.zip`)
-    toast.success('Downloading!')
+    const blob = await downloadDrumkit(drumkit.value.id);
+    saveBlob(blob, `${slugify(drumkit.value.title)}.zip`);
+    toast.success("Downloading!");
   }
   catch {
-    toast.error('Download failed. Try again.')
+    toast.error("Download failed. Try again.");
   }
   finally {
-    downloading.value = false
-    downloadOpen.value = false
+    downloading.value = false;
+    downloadOpen.value = false;
   }
 }
 
 function confirmAction() {
-  if (!drumkit.value) return
+  if (!drumkit.value) return;
 
   if (isFree.value) {
-    void downloadKit()
-    return
+    void downloadKit();
+    return;
   }
 
   if (!cart.addKit(drumkit.value)) {
-    toast.error('Kit Already In Cart')
+    toast.error("Kit Already In Cart");
   }
   else {
-    toast.success('Kit Added To Cart!')
+    toast.success("Kit Added To Cart!");
   }
 
-  downloadOpen.value = false
+  downloadOpen.value = false;
 }
 </script>
 
@@ -93,7 +99,7 @@ function confirmAction() {
     </div>
 
     <EmptyState
-      v-else-if="error || !drumkit"
+      v-else-if="!drumkit"
       title="Drumkit not found"
       message="This drumkit may have been removed."
     >

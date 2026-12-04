@@ -10,7 +10,7 @@ changes required. Effort is relative: **S** under an hour, **M** half a day,
 |---|---|---|---|
 | 1 | `Main.vue` | `app/layouts/default.vue` | S |
 | 2 | `Master.vue` | `app/layouts/admin.vue` | S |
-| 3 | `PreLoader.vue` | `app/spa-loading-template.html` | S |
+| 3 | `PreLoader.vue` | removed (SSR renders the shell) | — |
 | 4 | `Navbar.vue` | `app/components/AppNavbar.vue` + `CartModal.vue` | M |
 | 5 | `Footer.vue` | `app/components/AppFooter.vue` | S |
 | 6 | `AdminNav.vue` | `app/components/AdminNav.vue` | S |
@@ -49,9 +49,9 @@ New:
 
 ```vue
 <template>
-  <div>
+  <div id="site-app">
     <AppNavbar />
-    <main>
+    <main class="site-main">
       <slot />
     </main>
     <AppFooter />
@@ -60,8 +60,8 @@ New:
 </template>
 ```
 
-- `PreLoader` is removed; the initial loader is
-  `app/spa-loading-template.html`.
+- `PreLoader` is removed. SSR sends a fully rendered shell, so there is no
+  blank loading template.
 - The old app chose the public or admin shell by session. The new app chooses by
   route, so public pages always use the public shell even when an admin is
   logged in. This is intentional.
@@ -77,8 +77,11 @@ New:
 
 ```vue
 <script setup lang="ts">
-const auth = useAuthStore()
+const { user } = useUserSession()
+
 useHead({
+  title: 'Admin',
+  meta: [{ name: 'robots', content: 'noindex, nofollow' }],
   link: [
     { rel: 'stylesheet', href: '/ElaAdmin/css/cs-skin-elastic.css' },
     { rel: 'stylesheet', href: '/ElaAdmin/css/style.css' },
@@ -87,18 +90,19 @@ useHead({
 </script>
 ```
 
-- User comes from `auth.user`.
-- No CSRF meta, no localStorage writes; `auth.login()` owns the session.
-- Prices move to the catalog store, loaded on demand.
-- The footer year uses `new Date().getFullYear()`.
+- The session user comes from `useUserSession()`; the layout passes
+  `user?.name ?? 'Admin'` to `AdminNav`.
+- No CSRF meta, no localStorage writes; the `nuxt-auth-utils` cookie owns the
+  session.
+- Prices use `useCatalog()` where needed, not a store loaded by the layout.
+- The footer year uses `new Date().getFullYear()` and the site name comes from
+  `shared/site.ts`.
 
-### `PreLoader.vue` → `app/spa-loading-template.html`
+### `PreLoader.vue` → removed
 
-The old component hides itself on `document.readyState === 'complete'`. Nuxt
-replaces the template when the app mounts, so no script is needed.
-
-Port the markup and the `logoBreath` / `bgBreath` keyframes into the template.
-The logo is `/storage/site-img/logo.svg`.
+The old component hid itself on `document.readyState === 'complete'`. SSR sends
+the rendered page immediately, so the loading template and its logo animations
+are gone. Do not add a client-only preloader that hides server-rendered content.
 
 ### `Navbar.vue` → `AppNavbar.vue` + `CartModal.vue`
 
@@ -119,6 +123,7 @@ New:
   `removeBeat`, `removeKit`, `setLicense`, `clear`.
 - `usePlayerStore` is not used here.
 - Logo hover is a `@mouseenter` / `@mouseleave` on the logo image.
+- The brand wordmark is `MUSICLIST`; classes use the `site-*` prefix.
 - Use `NuxtLink` for `/donate` and `/checkout`.
 - Anchor links use `useRouter().push('/#beats')` or plain `<a href="/#beats">`.
   With SPA navigation, plain anchors trigger a full reload; use `NuxtLink` with
@@ -144,7 +149,9 @@ New:
 
 - `usePlayerStore().isVisible` replaces `getPlayerState` for the class.
 - `new Date().getFullYear()` in a computed.
-- Keep the inline SVG exactly as-is for visual parity.
+- The brand and email come from `site` in `shared/site.ts`; the footer no
+  longer hardcodes the old singer branding.
+- The "Developed by Franklin Shera" credit stays untouched.
 - Footer links use `NuxtLink` where they point to routes; external links stay
   `<a>`.
 
@@ -161,6 +168,7 @@ defineProps<{ username: string }>()
 
 - Logo path changes from `/storage/site-img/adminlogo.png` to
   `/storage/site-img/adminlogo.svg` (the PNG is not in the repo).
+- The layout passes the session username; the component does not read a store.
 - No data, no lifecycle.
 
 ### `AdminSidebar.vue` → `AdminSidebar.vue`
@@ -173,7 +181,8 @@ New:
 - `NuxtLink` with `active-class="selected-menu"` or a computed `isActive`.
 - Admin links use the `/admin` prefix: `/admin`, `/admin/blogs`,
   `/admin/gallery`, `/admin/drumkits`, and `/admin/beats`.
-- `useAuthStore().logout()` clears the session and navigates to `/`.
+- Logout calls `useUserSession().clear()`, which deletes the session cookie
+  through `nuxt-auth-utils`, then navigates to `/login`.
 - No hidden form, no axios.
 - The `/info` link opens the public info page, which uses the `default` layout.
   This is a visible change from the old session-based shell. Keep the link for
@@ -183,33 +192,28 @@ New:
 
 ### `Home.vue` → `app/pages/index.vue`
 
-Sections: hero, beats, drumkits, blog, gallery, bio, newsletter, contact.
+Sections: hero, beats, drumkits, blog, gallery, newsletter, contact. The old bio
+block is removed with the singer branding.
 
 Data:
 
-- `getFrontBeats(1)` → first 8 beats.
-- `getFrontDrumkits(1)` → first 12 kits.
-- `getBlogs(1)` → first 4 blogs.
-- `getGallery(1)` → first 8 images.
-- `getPrices()` and `getBasicPrice()`.
+- One `useFetch<HomeData>("/api/home", { key: "home" })` returns the first 8
+  beats, 12 kits, 4 blogs, and 8 gallery images with public DTOs.
+- `useCatalog()` provides `basicPrice` and the license prices.
 
 New structure:
 
 ```
-app/pages/index.vue
-app/components/home/HomeHero.vue
-app/components/home/HomeBeats.vue
-app/components/home/HomeDrumkits.vue
-app/components/home/HomeBlogs.vue
-app/components/home/HomeGallery.vue
-app/components/home/HomeBio.vue
-app/components/home/HomeNewsletter.vue
-app/components/home/HomeContact.vue
+app/pages/index.vue          # page composition and interactions
+app/components/TrackCard.vue
+app/components/DrumkitCard.vue
+app/components/BlogCard.vue
+app/components/GalleryTile.vue
 ```
 
-Use one `useAsyncData` with `Promise.all` for the four lists, plus a separate
-one for prices. The page passes data down; section components emit
-`play`, `add-to-cart`, `view`.
+The page passes records down to the cards; cards emit `play`,
+`add-to-cart`, and `view`. The lists were previously split into home section
+components in an earlier plan; the current page keeps them inline.
 
 Bugs to fix:
 
@@ -218,7 +222,7 @@ Bugs to fix:
   a small schema.
 - `checkDrumkit()` calls `this.downloadKit(this.drumkit.id)` but neither
   `downloadKit` nor `this.drumkit` exists. Use the drumkit argument and the
-  repository download function.
+  download wrapper.
 - `addToCart()` uses `JSON.stringify(...array)`; only the first item is saved.
   The cart store fixes this.
 - `getBasicPrice.amount` is read before prices load. Guard with
@@ -241,8 +245,11 @@ New:
 - `TrackCard.vue`: cover, title, tags, BPM/key, price, play, view.
 - `PaginationControls.vue`.
 - `SearchInput.vue`.
+- `useFetch<Paginated<Beat>>("/api/beats", { key: "front-beats", query: { page }, watch: [page] })`.
 - `usePlayerStore().play({ title, cover, sample })`.
-- `useCatalogStore()` for prices, or fetch `getBasicPrice()` in the page.
+- `useCatalog()` for the basic price.
+- The "view" button is shown only when `useUserSession().user?.access === "0"`;
+  guests still see play and add-to-cart.
 
 Bugs to fix:
 
@@ -250,9 +257,8 @@ Bugs to fix:
   `basicPrice?.amount`.
 - Desktop uses `$store.getters.getBasicPrice.amount` before load. Guard it.
 - The "view" button navigates to `viewBeat`, which is admin-only. For a guest,
-  the auth middleware redirects to `/login`. Keep the behavior for parity, or
-  hide the button for non-admins. Recommended: hide it for guests and keep the
-  play button as the primary action.
+  the auth middleware redirects to `/login`. The page now hides the button for
+  non-admins.
 
 ### `FrontDrumkits.vue` → `app/pages/soundkits.vue`
 
@@ -270,7 +276,8 @@ Old: fetch kit, auto-play sample, download modal, add to cart, share modal.
 
 New:
 
-- `useAsyncData(() => \`drumkit-${id}\`, () => getDrumkit(id))`.
+- `useFetch<Drumkit>(() => \`/api/drumkits/${id.value}\`, { key: "drumkit", watch: [id] })`.
+- A fetch error becomes `createError` with the handler's 404 status/message.
 - `usePlayerStore().play({ title: \`${kit.type} - ${kit.title}\`, cover: kit.image, sample: kit.sample })`.
 - `useCartStore().addKit(kit)` with duplicate detection.
 - `ShareModal` with `v-model:open`.
@@ -293,8 +300,9 @@ Old: fetch `/adminBlogs` (10 per page), search, pagination, view.
 
 New: `BlogCard.vue`, `PaginationControls.vue`, `SearchInput.vue`.
 
-- Keep the 10-per-page behavior. The endpoint name is misleading but the page
-  uses it.
+- `useFetch<Paginated<Blog>>("/api/blogs", { key: "front-blogs", query: { page }, watch: [page] })`.
+- Keep the 10-per-page behavior; the public `/api/blogs` handler uses the same
+  page size as the old admin blog list.
 - Date formatting: use `Intl.DateTimeFormat` with a fixed locale, not
   `toLocaleString()` without options.
 - `sanitizeText()` truncation bug: only append `...` when the text is longer.
@@ -305,7 +313,8 @@ Old: fetch post, render `v-html`, share modal, back button.
 
 New:
 
-- `useAsyncData` by id.
+- `useFetch<Blog>(() => \`/api/blogs/${id.value}\`, { key: "blog-post", watch: [id] })`.
+- A fetch error becomes `createError`, so a missing post returns a real 404.
 - `v-html="post.content"` stays. The content is admin-authored HTML. If the
   source ever becomes untrusted, sanitize with DOMPurify.
 - `ShareModal`.
@@ -321,10 +330,10 @@ New:
 
 - `DonationForm.vue` with amount, processor, email/phone.
 - `useToast()` / `useConfirm()`.
-- Mock `donate()` resolves a message; no network.
+- `donate()` posts to `/api/donate`; the handler returns a mock message.
 - Keep the processor cards and the M-Pesa validation.
 - PayPal: the old script URL is invalid (`https//`) and `getPayPalLogic()` is
-  never called. Do not load the SDK in phase 1. Show the PayPal option with a
+  never called. Do not load the SDK in the mock. Show the PayPal option with a
   "sandbox not connected" notice, or hide it. Recommended: keep the card but
   make the button show a toast explaining that PayPal is not connected in the
   mock.
@@ -356,11 +365,13 @@ step. `getLicPrice()` only logs.
 New:
 
 - `useCartStore()`.
+- `useMounted()` gates the cart summary. The server and first client render show
+  a spinner, then the hydrated cart appears, avoiding a hydration mismatch.
 - Empty state when both carts are empty.
 - Line items with remove buttons (the old page had none; add them for a working
   UI).
 - A "Continue shopping" link and a disabled "Pay" button with a note that
-  checkout is not connected in phase 1.
+  checkout is not connected in the mock.
 - Keep the two-column layout and the divider.
 
 ### `TermsConditions.vue` → `app/pages/terms-and-conditions.vue`
@@ -370,13 +381,17 @@ Unlimited) with hardcoded fees, and a preview stage.
 
 New:
 
-- Keep the license text as a content component:
-  `app/components/terms/LicenseText.vue`.
-- `LicensePackages.vue` renders the four cards from a typed array.
-- `LicensePreview.vue` renders the selected stage.
-- The page still calls `getPrices()` in the old code but never uses the result.
-  Drop the call; the package fees are editorial copy, not the `prices` table.
+- Keep the license text as the page's editorial content. The page is still one
+  large SFC; the earlier split into `LicenseText`/`LicensePackages`/
+  `LicensePreview` was not applied.
+- Package cards render from the page's local package array and `useCatalog()`
+  for the current prices.
+- `producerName` comes from `shared/site.ts`, not a hardcoded artist.
+- `useCatalog()` replaces the old prices fetch; it caches `/api/catalog` and
+  exposes `basicPrice`.
 - `previewStage` is a ref; `navName` is a computed with a guard for `0`.
+- The effective date is stored in `useState` so SSR and hydration render the
+  same text.
 
 ### `CancelNews.vue` → `app/pages/newsletter/[id]/cancel/[mail].vue`
 
@@ -385,7 +400,7 @@ Old: email prefilled from `$route.params.mail`; two submit buttons; no request.
 New:
 
 - `const email = ref(String(route.params.mail ?? ''))`.
-- `unsubscribe(email)` mock returns a message.
+- `unsubscribe(email)` posts to `/api/newsletter/cancel` and returns a message.
 - "No Code?" becomes a secondary action that shows a toast ("A confirmation
   link would be emailed") instead of submitting the form.
 - `id` is unused; keep it in the route for parity.
@@ -409,7 +424,7 @@ Old: stat cards from `/adminstats`; `getOrders()` is empty.
 
 New:
 
-- `useAsyncData('admin-stats', getStats)`.
+- `useFetch<Stats>("/api/admin/stats", { key: "admin-stats" })`.
 - Loading skeletons for the two cards.
 - `useSeoMeta({ title: 'ADMIN | Dashboard' })`.
 - Remove the empty orders method; add a placeholder card only if the design
@@ -425,8 +440,9 @@ New:
 - `BeatFormModal.vue` for create.
 - `LicenseFormModal.vue` for `BSC`/`PRE`/`UNL` amounts.
 - `PaginationControls.vue`, `SearchInput.vue`.
-- `useAsyncData` keyed by page; call `refresh()` after create, price update, or
-  delete.
+- `useFetch` keyed by page against `/api/admin/beats`; call `refresh()` after
+  create, price update, or delete.
+- `useCatalog()` for license prices; `savePrice()` refreshes the catalog.
 - Remove `Fire`; no event bus.
 
 Bugs to fix:
@@ -449,15 +465,17 @@ New:
 - `BeatFormModal` in edit mode, prefilled with `basic`, `premium`,
   `unlimited`.
 - `ConfirmDialog` before delete.
-- `useAsyncData` by id; `refresh()` after update.
+- `useFetch<BeatAdmin>(() => \`/api/admin/beats/${id.value}\`, { key: "admin-beat", watch: [id] })`.
+- `refresh()` after update.
+- `useCatalog()` for the three license prices.
 
 Bugs to fix:
 
 - The update sends `image`; the controller validates `cover`. Send `cover`.
 - `beat.isFree` does not exist; use `!beat.isPaid`.
 - `this.$store.commit('setReadBeat', ...)` does not exist. Remove it.
-- The license filter uses `getBeatLicenses` from the store; in the new page,
-  fetch `getPrices()` directly or use the catalog store.
+- The license filter uses `getBeatLicenses` from the old store; the new page
+  uses `useCatalog()` for the three prices.
 - `basic`/`premium`/`unlimited` are not in `BeatsResource`; only available in
   mock mode until the resource is extended.
 
@@ -469,6 +487,7 @@ New:
 
 - `DrumkitFormModal.vue`.
 - `PaginationControls.vue`, `SearchInput.vue`.
+- `useFetch` keyed by page against `/api/admin/drumkits`.
 - `refresh()` after create/delete.
 
 Bugs to fix:
@@ -488,6 +507,7 @@ New:
 - `SimplePlayer` + global player.
 - `DrumkitFormModal` in edit mode.
 - `ConfirmDialog`.
+- `useFetch<DrumkitAdmin>(() => \`/api/admin/drumkits/${id.value}\`, { key: "admin-drumkit", watch: [id] })`; `refresh()` after update.
 
 Bugs to fix:
 
@@ -510,12 +530,13 @@ New:
 - `BlogFormModal.vue` with TipTap (`RichTextEditor.vue`).
 - `CategoryManager.vue` with add/delete.
 - `PaginationControls.vue`, `SearchInput.vue`.
-- `refresh()` after create/delete; categories refetch after add/delete.
+- `useFetch` against `/api/admin/blogs` and `/api/admin/categories`; refresh
+  after create/delete.
 - Remove `Fire`.
 
 Bugs to fix:
 
-- The update path omits `type`; the repository maps `category` to `type`.
+- The update path omits `type`; the server handler maps `category` to `type`.
 - The editor outputs HTML; store it as a string, not a Delta.
 - The category list is hardcoded in `catlist` but also fetched from `/categories`.
   Use the fetched list; keep the hardcoded list only as a fallback.
@@ -530,6 +551,7 @@ New:
 - `RichTextEditor` with the existing HTML.
 - `BlogFormModal` in edit mode.
 - `ConfirmDialog`.
+- `useFetch<BlogAdmin>(() => \`/api/admin/blogs/${id.value}\`, { key: "admin-blog", watch: [id] })`; `refresh()` after update.
 - `useSeoMeta`.
 
 Bugs to fix:
@@ -548,7 +570,7 @@ New:
 
 - `GalleryTile.vue`, `BaseModal`, `FileInput`, `ConfirmDialog`,
   `PaginationControls`.
-- `refresh()` after upload/delete.
+- `useFetch` against `/api/admin/gallery`; `refresh()` after upload/delete.
 - Remove `Fire`.
 
 Bugs to fix:
@@ -639,7 +661,7 @@ const emit = defineEmits<{ 'update:open': [boolean] }>()
 | Component | Responsibility |
 |---|---|
 | `BaseModal.vue` | `Teleport` to body, `v-model:open`, backdrop, escape, focus trap, scroll lock |
-| `ConfirmDialog.vue` | Promise-based confirm using SweetAlert2 |
+| `useConfirm()` | Promise-based confirm using SweetAlert2 (not a component) |
 | `PaginationControls.vue` | Prev/next + page numbers from `current_page`/`last_page` |
 | `SearchInput.vue` | Search field with focus styling and clear button |
 | `FileInput.vue` | Image/audio preview, existing URL, replace-on-select, reset |
@@ -652,8 +674,6 @@ const emit = defineEmits<{ 'update:open': [boolean] }>()
 | `ShareModal.vue` | Social share + copy link |
 | `EmptyState.vue` | Icon, message, optional action |
 | `LoadingSkeleton.vue` | Card/list placeholders |
-| `LicensePackages.vue` | Terms page package cards |
-| `LicensePreview.vue` | Terms page preview stage |
 
 ### `BaseModal` contract
 
@@ -680,7 +700,12 @@ defineProps<{ title?: string; size?: 'sm' | 'md' | 'lg' }>()
 | `useClipboard()` | `vue-clipboards` / `v-clipboard` |
 | `useSeo()` | `$seohelpers.setSEO()` |
 | `usePagination()` | `makePagination()` in five components |
-| `useAudioPlayer()` | module-level `new Audio()` and querySelector wiring |
+| `useCatalog()` | the removed catalog Pinia store |
+| `useMounted()` | ad-hoc `import.meta.client` checks for cart hydration |
+
+The audio element lives in `usePlayerStore()` rather than a `useAudioPlayer()`
+composable. The store owns `new Audio()` behind client checks and exposes
+`play`, `toggle`, `seek`, `volume`, and `mute`.
 
 `useToast` keeps the SweetAlert2 mixin configuration from `app.js` (top-end,
 3 s, progress bar, pause on hover). `useConfirm` returns
@@ -699,14 +724,14 @@ defineProps<{ title?: string; size?: 'sm' | 'md' | 'lg' }>()
 - Filters become computed properties or functions.
 - `Vue.set`/`Vue.delete` become direct assignment or `splice`.
 - `window.Fire` is removed. After a mutation, call `refresh()` on the page's
-  `useAsyncData`, or update the store directly.
+  `useFetch`, or update local state directly.
 - `window.Swal` and `window.Toast` are removed. Import from
   `~/composables/useToast`.
 - `$seohelpers` is removed. Use `useSeoMeta`.
 - jQuery and Bootstrap JS are not installed. All modals, dropdowns, and the
   mobile navbar are Vue state.
-- `axios` is not installed. Repositories use `$fetch` in real mode and fixtures
-  in mock mode.
+- `axios` is not installed. Pages read through `useFetch` from the Nitro BFF;
+  mutations and downloads use `$fetch` wrappers in `app/api/`.
 - `vue2-editor` is replaced by TipTap.
 - `vue-clipboards` is replaced by `useClipboard`.
 

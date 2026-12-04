@@ -1,146 +1,130 @@
 <script setup lang="ts">
+import { demoCredentials, site } from "#shared/site";
+import { errorMessage } from "~/api/client";
+
 definePageMeta({
-  name: 'login',
-  layout: 'auth',
-  middleware: 'guest',
-})
+  name: "login",
+  layout: "auth",
+  middleware: "guest",
+});
 
-useSeo('Login')
+useSeo("Login");
 
-const route = useRoute()
-const auth = useAuthStore()
-const toast = useToast()
+const route = useRoute();
+const toast = useToast();
+const { fetch: refreshSession } = useUserSession();
 
-const email = ref('tony@tonyonthetrack.test')
-const password = ref('password')
-const submitting = ref(false)
+const email = ref(demoCredentials.email);
+const password = ref(demoCredentials.password);
+const submitting = ref(false);
 
 async function submit() {
   if (!email.value || !password.value) {
-    toast.error('Enter Your Email And Password!')
-    return
+    toast.error("Enter Your Email And Password!");
+    return;
   }
 
-  submitting.value = true
+  submitting.value = true;
 
   try {
-    await auth.login({ email: email.value, password: password.value })
+    await $fetch("/api/auth/login", {
+      method: "POST",
+      body: {
+        email: email.value,
+        password: password.value,
+      },
+    });
 
-    const redirect = route.query.redirect
+    await refreshSession();
+
+    const redirect = route.query.redirect;
     const target
-      = typeof redirect === 'string'
-        && redirect.startsWith('/')
-        && !redirect.startsWith('//')
+      = typeof redirect === "string"
+        && redirect.startsWith("/")
+        && !redirect.startsWith("//")
         ? redirect
-        : '/admin'
+        : "/admin";
 
-    await navigateTo(target)
+    await navigateTo(target);
   }
   catch (error) {
-    toast.error(
-      error instanceof Error ? error.message : 'Login failed. Try again.',
-    )
+    toast.error(errorMessage(error, "Login failed. Try again."));
   }
   finally {
-    submitting.value = false
+    submitting.value = false;
   }
 }
 </script>
 
 <template>
-  <div class="login-card">
-    <h1 class="login-card__title">Admin Login</h1>
-    <p class="login-card__subtitle">
-      Sign in to manage beats, drumkits, blogs and the gallery.
-    </p>
+  <div class="login">
+    <div class="login-card">
+      <h2>Admin Login</h2>
+      <p class="login-hint">
+        Demo account: <strong>{{ demoCredentials.email }}</strong>
+        / <strong>{{ demoCredentials.password }}</strong>
+      </p>
 
-    <form @submit.prevent="submit">
-      <div class="form-group">
-        <label for="login-email">Email</label>
-        <input
-          id="login-email"
-          v-model="email"
-          type="email"
-          class="form-control"
-          autocomplete="username"
-          required
+      <form @submit.prevent="submit">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input
+            id="login-email"
+            v-model="email"
+            type="email"
+            class="form-control"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input
+            id="login-password"
+            v-model="password"
+            type="password"
+            class="form-control"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary btn-block"
+          :disabled="submitting"
         >
-      </div>
+          {{ submitting ? "Signing in…" : "Sign In" }}
+        </button>
+      </form>
 
-      <div class="form-group">
-        <label for="login-password">Password</label>
-        <input
-          id="login-password"
-          v-model="password"
-          type="password"
-          class="form-control"
-          autocomplete="current-password"
-          required
-        >
-      </div>
-
-      <button
-        type="submit"
-        class="btn btn-primary btn-block login-card__submit"
-        :disabled="submitting"
-      >
-        {{ submitting ? 'Signing in...' : 'Sign In' }}
-      </button>
-    </form>
-
-    <p class="login-card__demo">
-      Demo admin: <strong>tony@tonyonthetrack.test</strong><br>
-      Any password works in mock mode.
-    </p>
-
-    <NuxtLink to="/" class="login-card__home">Back to the site</NuxtLink>
+      <NuxtLink to="/" class="login-home">{{ site.name }}</NuxtLink>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.login-card {
+.login {
   background: #fff;
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 2rem;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
 }
 
-.login-card__title {
-  font-size: 1.6rem;
-  font-weight: 700;
-  margin: 0 0 0.35rem;
-  color: #111;
+.login-card h2 {
+  margin-bottom: 0.5rem;
 }
 
-.login-card__subtitle {
-  color: #777;
-  font-size: 0.9rem;
-  margin-bottom: 1.5rem;
-}
-
-.login-card label {
-  font-weight: 600;
-  font-size: 0.85rem;
-  color: #333;
-}
-
-.login-card__submit {
-  margin-top: 0.5rem;
-  padding: 0.65rem 1rem;
-  font-weight: 700;
-}
-
-.login-card__demo {
-  margin-top: 1.25rem;
+.login-hint {
   font-size: 0.8rem;
-  color: #777;
-  line-height: 1.5;
+  color: #666;
 }
 
-.login-card__home {
-  display: inline-block;
-  margin-top: 1rem;
-  font-size: 0.85rem;
-  color: #ff4500;
+.login-home {
+  display: block;
+  margin-top: 1.5rem;
+  text-align: center;
+  font-weight: bold;
+  color: #111;
 }
 </style>

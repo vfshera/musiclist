@@ -1,69 +1,68 @@
 <script setup lang="ts">
-import type { DrumkitFormPayload } from '#shared/types'
+import type { DrumkitAdmin, DrumkitFormPayload } from "#shared/types";
 
 definePageMeta({
-  name: 'viewDrumkit',
-  layout: 'admin',
-  middleware: 'auth',
+  name: "viewDrumkit",
+  layout: "admin",
+  middleware: "auth",
   validate: route => /^\d+$/.test(String(route.params.id)),
-})
+});
 
-const route = useRoute()
-const router = useRouter()
-const toast = useToast()
-const { confirm } = useConfirm()
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
+const { confirm } = useConfirm();
 
-const id = computed(() => Number(route.params.id))
+const id = computed(() => Number(route.params.id));
 
-const { data: drumkit, pending, error, refresh } = await useAsyncData(
-  () => `admin-drumkit-${id.value}`,
-  () => getDrumkit(id.value),
-  { watch: [id] },
-)
+const { data: drumkit, pending, error, refresh } = await useFetch<DrumkitAdmin>(
+  () => `/api/admin/drumkits/${id.value}`,
+  { key: "admin-drumkit", watch: [id] },
+);
 
 useSeoMeta({
-  title: () => `${drumkit.value?.title ?? 'Drumkit'} - Admin - Musiclist`,
-})
+  title: () => `${drumkit.value?.title ?? "Drumkit"} - Admin - Musiclist`,
+});
 
-const editOpen = ref(false)
-const submitting = ref(false)
+const editOpen = ref(false);
+const submitting = ref(false);
 
 async function update(payload: DrumkitFormPayload) {
-  if (!drumkit.value) return
-  submitting.value = true
+  if (!drumkit.value) return;
+  submitting.value = true;
 
   try {
-    const message = await updateDrumkit(drumkit.value.id, payload)
-    toast.success(message)
-    editOpen.value = false
-    await refresh()
+    const message = await updateDrumkit(drumkit.value.id, payload);
+    toast.success(message);
+    editOpen.value = false;
+    await refresh();
   }
   catch {
-    toast.error('Please Try Again!')
+    toast.error("Please Try Again!");
   }
   finally {
-    submitting.value = false
+    submitting.value = false;
   }
 }
 
 async function remove() {
-  if (!drumkit.value) return
+  if (!drumkit.value) return;
 
   const confirmed = await confirm({
-    title: 'Delete Drumkit?',
-    text: 'You won\'t be able to revert this!',
-    confirmText: 'Yes, delete it!',
-  })
+    title: "Delete Drumkit?",
+    text: "You won't be able to revert this!",
+    confirmText: "Yes, delete it!",
+  });
 
-  if (!confirmed) return
+  if (!confirmed) return;
 
   try {
-    const message = await deleteDrumkit(drumkit.value.id)
-    toast.success(message)
-    await navigateTo('/admin/drumkits')
+    const message = await deleteDrumkit(drumkit.value.id);
+    toast.success(message);
+    await navigateTo("/admin/drumkits");
   }
   catch {
-    toast.error('Delete Failed!')
+    toast.error("Delete Failed!");
   }
 }
 </script>

@@ -1,18 +1,18 @@
 <script setup lang="ts">
-const open = defineModel<boolean>('open', { required: true })
+const open = defineModel<boolean>("open", { required: true });
 
-const cart = useCartStore()
-const router = useRouter()
+const cart = useCartStore();
+const router = useRouter();
 
 const licenses = [
-  { code: 'BSC', label: 'Basic' },
-  { code: 'PRE', label: 'Premium' },
-  { code: 'UNL', label: 'Unlimited' },
-] as const
+  { code: "BSC", label: "Basic" },
+  { code: "PRE", label: "Premium" },
+  { code: "UNL", label: "Unlimited" },
+] as const;
 
 function checkout() {
-  open.value = false
-  router.push('/checkout')
+  open.value = false;
+  router.push("/checkout");
 }
 </script>
 

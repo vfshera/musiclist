@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { Drumkit } from '#shared/types'
+import type { Drumkit } from "#shared/types";
 
-defineProps<{ kit: Drumkit }>()
+defineProps<{ kit: Drumkit }>();
 
-const emit = defineEmits<{ view: [kit: Drumkit] }>()
+const emit = defineEmits<{ view: [kit: Drumkit] }>();
 </script>
 
 <template>

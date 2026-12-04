@@ -1,72 +1,68 @@
 <script setup lang="ts">
-import type { Beat } from '#shared/types'
+import type { Beat, Paginated } from "#shared/types";
 
 definePageMeta({
-  name: 'allTracks',
-  layout: 'default',
-})
+  name: "allTracks",
+  layout: "default",
+});
 
-useSeo('Beats')
+useSeo("Beats");
 
-const route = useRoute()
-const router = useRouter()
-const player = usePlayerStore()
-const cart = useCartStore()
-const catalog = useCatalogStore()
-const auth = useAuthStore()
-const toast = useToast()
+const route = useRoute();
+const router = useRouter();
+const player = usePlayerStore();
+const cart = useCartStore();
+const catalog = useCatalog();
+const { user } = useUserSession();
+const toast = useToast();
 
 const page = computed(() => {
-  const value = Number(route.query.page)
-  return Number.isFinite(value) && value > 0 ? Math.floor(value) : 1
-})
+  const value = Number(route.query.page);
+  return Number.isFinite(value) && value > 0 ? Math.floor(value) : 1;
+});
 
-const { data, pending, error } = await useAsyncData(
-  () => `front-beats-${page.value}`,
-  () => getFrontBeats(page.value),
-  { watch: [page] },
-)
+const { data, pending, error } = await useFetch<Paginated<Beat>>("/api/beats", {
+  key: "front-beats",
+  query: { page },
+  watch: [page],
+});
 
-const beats = computed(() => data.value?.data ?? [])
-const meta = computed(() => data.value?.meta)
-const basicPrice = computed(() => catalog.basicPrice?.amount ?? null)
+const beats = computed(() => data.value?.data ?? []);
+const meta = computed(() => data.value?.meta);
+const basicPrice = computed(() => catalog.basicPrice?.amount ?? null);
 
-const search = ref('')
+const search = ref("");
 const searchableBeats = computed(() => {
-  const term = search.value.trim().toLowerCase()
-  if (!term) return beats.value
+  const term = search.value.trim().toLowerCase();
+  if (!term) return beats.value;
 
   return beats.value.filter(
     beat =>
       beat.title.toLowerCase().includes(term)
       || beat.tags.toLowerCase().includes(term),
-  )
-})
-
-onMounted(() => {
-  void catalog.load()
-})
+  );
+});
 
 function changePage(next: number) {
-  router.push({ query: { ...route.query, page: next } })
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  router.push({ query: { ...route.query, page: next } });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function playTrack(track: Beat) {
-  player.play({ title: track.title, cover: track.cover, sample: track.sample })
+  player.play({ title: track.title, cover: track.cover, sample: track.sample });
 }
 
 function addBeat(track: Beat) {
   if (!cart.addBeat(track)) {
-    toast.error('Beat Already In Cart')
-    return
+    toast.error("Beat Already In Cart");
+    return;
   }
-  toast.success('Beat Added To Cart!')
+  toast.success("Beat Added To Cart!");
 }
 
 function viewBeat(track: Beat) {
-  const title = track.title.toLowerCase().replace(/ /g, '-')
-  navigateTo(`/admin/beats/${track.id}/${title}`)
+  const title = track.title.toLowerCase().replace(/ /g, "-");
+  navigateTo(`/admin/beats/${track.id}/${title}`);
 }
 </script>
 
@@ -103,7 +99,7 @@ function viewBeat(track: Beat) {
             :key="track.id"
             :beat="track"
             :price="basicPrice"
-            :show-view="auth.isAdmin"
+            :show-view="user?.access === '0'"
             @play="playTrack"
             @add="addBeat"
             @view="viewBeat"

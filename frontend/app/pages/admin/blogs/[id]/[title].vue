@@ -1,74 +1,77 @@
 <script setup lang="ts">
-import type { BlogFormPayload } from '#shared/types'
+import type {
+  BlogAdmin,
+  BlogFormPayload,
+  Category,
+} from "#shared/types";
 
 definePageMeta({
-  name: 'blog',
-  layout: 'admin',
-  middleware: 'auth',
+  name: "blog",
+  layout: "admin",
+  middleware: "auth",
   validate: route => /^\d+$/.test(String(route.params.id)),
-})
+});
 
-const route = useRoute()
-const router = useRouter()
-const toast = useToast()
-const { confirm } = useConfirm()
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
+const { confirm } = useConfirm();
 
-const id = computed(() => Number(route.params.id))
+const id = computed(() => Number(route.params.id));
 
-const { data: blog, pending, error, refresh } = await useAsyncData(
-  () => `admin-blog-${id.value}`,
-  () => getBlog(id.value),
-  { watch: [id] },
-)
+const { data: blog, pending, error, refresh } = await useFetch<BlogAdmin>(
+  () => `/api/admin/blogs/${id.value}`,
+  { key: "admin-blog", watch: [id] },
+);
 
-const { data: categories } = await useAsyncData(
-  'admin-blog-categories',
-  () => getCategories(),
-)
+const { data: categories } = await useFetch<Category[]>(
+  "/api/admin/categories",
+  { key: "admin-categories" },
+);
 
 useSeoMeta({
-  title: () => `${blog.value?.title ?? 'Blog'} - Admin - Musiclist`,
-})
+  title: () => `${blog.value?.title ?? "Blog"} - Admin - Musiclist`,
+});
 
-const editOpen = ref(false)
-const submitting = ref(false)
+const editOpen = ref(false);
+const submitting = ref(false);
 
 async function update(payload: BlogFormPayload) {
-  if (!blog.value) return
-  submitting.value = true
+  if (!blog.value) return;
+  submitting.value = true;
 
   try {
-    const message = await updateBlog(blog.value.id, payload)
-    toast.success(message)
-    editOpen.value = false
-    await refresh()
+    const message = await updateBlog(blog.value.id, payload);
+    toast.success(message);
+    editOpen.value = false;
+    await refresh();
   }
   catch {
-    toast.error('Please Try Again!')
+    toast.error("Please Try Again!");
   }
   finally {
-    submitting.value = false
+    submitting.value = false;
   }
 }
 
 async function remove() {
-  if (!blog.value) return
+  if (!blog.value) return;
 
   const confirmed = await confirm({
-    title: 'Delete Blog?',
-    text: 'You won\'t be able to revert this!',
-    confirmText: 'Yes, delete it!',
-  })
+    title: "Delete Blog?",
+    text: "You won't be able to revert this!",
+    confirmText: "Yes, delete it!",
+  });
 
-  if (!confirmed) return
+  if (!confirmed) return;
 
   try {
-    const message = await deleteBlog(blog.value.id)
-    toast.success(message)
-    await navigateTo('/admin/blogs')
+    const message = await deleteBlog(blog.value.id);
+    toast.success(message);
+    await navigateTo("/admin/blogs");
   }
   catch {
-    toast.error('Delete Failed!')
+    toast.error("Delete Failed!");
   }
 }
 </script>

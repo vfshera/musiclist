@@ -1,35 +1,35 @@
 <script setup lang="ts">
-const cart = useCartStore()
-const route = useRoute()
-const cartOpen = ref(false)
-const menuOpen = ref(false)
-const logoHover = ref(false)
+const cart = useCartStore();
+const route = useRoute();
+const cartOpen = ref(false);
+const menuOpen = ref(false);
+const logoHover = ref(false);
 
 const links = [
-  { label: 'Home', to: '/#hero' },
-  { label: 'Beats', to: '/#beats' },
-  { label: 'Drumkits', to: '/#drumkits' },
-  { label: 'Blog', to: '/#front-blogs' },
-  { label: 'Gallery', to: '/#gallery' },
-  { label: 'Contact', to: '/#contact' },
-]
+  { label: "Home", to: "/#hero" },
+  { label: "Beats", to: "/#beats" },
+  { label: "Drumkits", to: "/#drumkits" },
+  { label: "Blog", to: "/#front-blogs" },
+  { label: "Gallery", to: "/#gallery" },
+  { label: "Contact", to: "/#contact" },
+];
 
-const isHome = computed(() => route.path === '/')
+const isHome = computed(() => route.path === "/");
 
 function isActive(hash: string) {
-  if (!isHome.value) return false
-  if (hash === '/#hero') return route.hash === '' || route.hash === '#hero'
-  return route.hash === hash.slice(1)
+  if (!isHome.value) return false;
+  if (hash === "/#hero") return route.hash === "" || route.hash === "#hero";
+  return route.hash === hash.slice(1);
 }
 
 function closeMenu() {
-  menuOpen.value = false
+  menuOpen.value = false;
 }
 
 watch(
   () => route.fullPath,
   () => closeMenu(),
-)
+);
 </script>
 
 <template>
@@ -39,20 +39,20 @@ watch(
         <img
           :src="logoHover ? '/storage/site-img/adminlogo.svg' : '/storage/site-img/logo.svg'"
           height="30px"
-          alt="tony-on-the-track-logo"
+          alt="Musiclist logo"
           @mouseenter="logoHover = true"
           @mouseleave="logoHover = false"
         >
       </NuxtLink>
 
-      <ul class="mx-auto tott-name">
-        TONY GREGORY
+      <ul class="mx-auto site-name">
+        MUSICLIST
       </ul>
 
       <button
         class="navbar-toggler"
         type="button"
-        aria-controls="tottlinks"
+        aria-controls="site-links"
         :aria-expanded="menuOpen"
         aria-label="Toggle navigation"
         @click="menuOpen = !menuOpen"
@@ -60,7 +60,7 @@ watch(
         <span class="navbar-toggler-icon" />
       </button>
 
-      <div id="tottlinks" class="collapse navbar-collapse" :class="{ show: menuOpen }">
+      <div id="site-links" class="collapse navbar-collapse" :class="{ show: menuOpen }">
         <ul class="navbar-nav mr-auto" />
 
         <ul class="navbar-nav ml-auto">

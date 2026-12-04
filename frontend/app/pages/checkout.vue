@@ -1,20 +1,25 @@
 <script setup lang="ts">
 definePageMeta({
-  name: 'checkout',
-  layout: 'default',
-})
+  name: "checkout",
+  layout: "default",
+});
 
-useSeo('Checkout')
+useSeo("Checkout");
 
-const cart = useCartStore()
+const cart = useCartStore();
+const mounted = useMounted();
 </script>
 
 <template>
   <div class="checkout">
     <h2>Checkout</h2>
 
+    <div v-if="!mounted" class="page-loading">
+      <div class="lds-dual-ring" />
+    </div>
+
     <EmptyState
-      v-if="cart.isEmpty"
+      v-else-if="cart.isEmpty"
       title="Your cart is empty"
       message="Add a beat or a drumkit to get started."
     >

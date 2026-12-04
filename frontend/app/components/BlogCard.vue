@@ -1,30 +1,30 @@
 <script setup lang="ts">
-import type { Blog } from '#shared/types'
+import type { Blog } from "#shared/types";
 
-const props = defineProps<{ blog: Blog }>()
+const props = defineProps<{ blog: Blog }>();
 
-const emit = defineEmits<{ view: [blog: Blog] }>()
+const emit = defineEmits<{ view: [blog: Blog] }>();
 
 const title = computed(() =>
   props.blog.title.length > 45
     ? `${props.blog.title.slice(0, 45)}...`
     : props.blog.title,
-)
+);
 
 const category = computed(() =>
   props.blog.category.length > 15
     ? `${props.blog.category.slice(0, 15)}...`
     : props.blog.category,
-)
+);
 
 function formatDate(value: string) {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ''
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(date)
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
 }
 </script>
 

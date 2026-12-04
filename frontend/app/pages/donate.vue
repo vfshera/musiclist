@@ -1,56 +1,56 @@
 <script setup lang="ts">
-import type { DonationProcessor } from '#shared/types'
+import type { DonationProcessor } from "#shared/types";
 
 definePageMeta({
-  name: 'donate',
-  layout: 'default',
-})
+  name: "donate",
+  layout: "default",
+});
 
-useSeo('Donation')
+useSeo("Donation");
 
-const toast = useToast()
-const { confirm } = useConfirm()
+const toast = useToast();
+const { confirm } = useConfirm();
 
-const amount = ref(2)
-const email = ref('')
-const phone = ref('')
-const submitting = ref(false)
+const amount = ref(2);
+const email = ref("");
+const phone = ref("");
+const submitting = ref(false);
 
 function validPhone(value: string) {
-  return /^254[71]\d{8}$/.test(value.trim())
+  return /^254[71]\d{8}$/.test(value.trim());
 }
 
 function payPalNotice() {
-  toast.info('PayPal checkout is not connected in this preview.')
+  toast.info("PayPal checkout is not connected in this preview.");
 }
 
 async function donateVia(processor: DonationProcessor) {
   if (!amount.value || amount.value < 2) {
-    toast.error('Minimum Donation Is $2')
-    return
+    toast.error("Minimum Donation Is $2");
+    return;
   }
 
-  if (processor === 'mpesa' && !validPhone(phone.value)) {
-    toast.error('Ensure The Phonenumber Is As 254XXXXXXXXX')
-    return
+  if (processor === "mpesa" && !validPhone(phone.value)) {
+    toast.error("Ensure The Phonenumber Is As 254XXXXXXXXX");
+    return;
   }
 
-  const finalAmount = processor === 'mpesa' ? amount.value * 105 : amount.value
-  const currency = processor === 'mpesa' ? 'KES' : 'USD'
-  const method = processor === 'mpesa' ? 'M-PESA' : 'PayPal'
+  const finalAmount = processor === "mpesa" ? amount.value * 105 : amount.value;
+  const currency = processor === "mpesa" ? "KES" : "USD";
+  const method = processor === "mpesa" ? "M-PESA" : "PayPal";
   const info
-    = processor === 'mpesa' ? `Number +${phone.value}` : `Email ${email.value}`
+    = processor === "mpesa" ? `Number +${phone.value}` : `Email ${email.value}`;
 
   const confirmed = await confirm({
-    title: 'Donation',
+    title: "Donation",
     text: `Donate ${finalAmount} ${currency} via ${method} ${info}?`,
-    icon: 'question',
-    confirmText: 'Yes, Proceed!',
-  })
+    icon: "question",
+    confirmText: "Yes, Proceed!",
+  });
 
-  if (!confirmed) return
+  if (!confirmed) return;
 
-  submitting.value = true
+  submitting.value = true;
 
   try {
     const message = await donate({
@@ -58,14 +58,14 @@ async function donateVia(processor: DonationProcessor) {
       processor,
       email: email.value,
       phone: phone.value,
-    })
-    toast.success(message)
+    });
+    toast.success(message);
   }
   catch {
-    toast.error('Donation Failed. Please Try Again!')
+    toast.error("Donation Failed. Please Try Again!");
   }
   finally {
-    submitting.value = false
+    submitting.value = false;
   }
 }
 </script>

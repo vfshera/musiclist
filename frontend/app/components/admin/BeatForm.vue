@@ -1,78 +1,78 @@
 <script setup lang="ts">
-import type { BeatAdmin, BeatFormPayload } from '#shared/types'
+import type { BeatAdmin, BeatFormPayload } from "#shared/types";
 
 const props = withDefaults(
   defineProps<{
-    beat?: BeatAdmin | null
-    submitting?: boolean
-    submitLabel?: string
+    beat?: BeatAdmin | null;
+    submitting?: boolean;
+    submitLabel?: string;
   }>(),
   {
     beat: null,
     submitting: false,
-    submitLabel: 'Post',
+    submitLabel: "Post",
   },
-)
+);
 
-const emit = defineEmits<{ submit: [payload: BeatFormPayload] }>()
+const emit = defineEmits<{ submit: [payload: BeatFormPayload] }>();
 
-const toast = useToast()
+const toast = useToast();
 
-const title = ref('')
-const bpmkey = ref('')
-const basic = ref('')
-const premium = ref('')
-const unlimited = ref('')
-const isPaid = ref(true)
-const tags = ref<string[]>([])
-const tagInput = ref('')
-const cover = ref<File | null>(null)
-const sample = ref<File | null>(null)
+const title = ref("");
+const bpmkey = ref("");
+const basic = ref("");
+const premium = ref("");
+const unlimited = ref("");
+const isPaid = ref(true);
+const tags = ref<string[]>([]);
+const tagInput = ref("");
+const cover = ref<File | null>(null);
+const sample = ref<File | null>(null);
 
-const existingCover = computed(() => props.beat?.cover ?? '')
-const existingSample = computed(() => props.beat?.sample ?? '')
+const existingCover = computed(() => props.beat?.cover ?? "");
+const existingSample = computed(() => props.beat?.sample ?? "");
 
 watch(
   () => props.beat,
   (beat) => {
-    if (!beat) return
-    title.value = beat.title
-    bpmkey.value = beat.bpmkey
-    basic.value = beat.basic
-    premium.value = beat.premium
-    unlimited.value = beat.unlimited
-    isPaid.value = beat.isPaid
+    if (!beat) return;
+    title.value = beat.title;
+    bpmkey.value = beat.bpmkey;
+    basic.value = beat.basic;
+    premium.value = beat.premium;
+    unlimited.value = beat.unlimited;
+    isPaid.value = beat.isPaid;
     tags.value = beat.tags
-      .split(',')
+      .split(",")
       .map(tag => tag.trim())
-      .filter(Boolean)
-    cover.value = null
-    sample.value = null
+      .filter(Boolean);
+    cover.value = null;
+    sample.value = null;
   },
   { immediate: true },
-)
+);
 
 function addTag() {
-  const value = tagInput.value.trim()
+  const value = tagInput.value.trim();
 
-  if (!value) return
+  if (!value) return;
 
   if (tags.value.includes(value)) {
-    toast.error('Tag Already Exists!')
-    return
+    toast.error("Tag Already Exists!");
+    return;
   }
 
   if (tags.value.length >= 5) {
-    toast.error('Max Tags Limit Reached!')
-    return
+    toast.error("Max Tags Limit Reached!");
+    return;
   }
 
-  tags.value.push(value)
-  tagInput.value = ''
+  tags.value.push(value);
+  tagInput.value = "";
 }
 
 function removeTag(index: number) {
-  tags.value.splice(index, 1)
+  tags.value.splice(index, 1);
 }
 
 function submit() {
@@ -83,28 +83,28 @@ function submit() {
     || !premium.value
     || !unlimited.value
   ) {
-    toast.error('Ensure All Fields Are Filled!')
-    return
+    toast.error("Ensure All Fields Are Filled!");
+    return;
   }
 
   if (!cover.value && !existingCover.value) {
-    toast.error('Choose A Beat Cover!')
-    return
+    toast.error("Choose A Beat Cover!");
+    return;
   }
 
   if (!sample.value && !existingSample.value) {
-    toast.error('Choose A Sample Audio!')
-    return
+    toast.error("Choose A Sample Audio!");
+    return;
   }
 
   if (!tags.value.length) {
-    toast.error('Add At Least One Tag!')
-    return
+    toast.error("Add At Least One Tag!");
+    return;
   }
 
-  emit('submit', {
+  emit("submit", {
     title: title.value,
-    tags: tags.value.join(','),
+    tags: tags.value.join(","),
     bpmkey: bpmkey.value,
     isPaid: isPaid.value,
     cover: cover.value,
@@ -112,7 +112,7 @@ function submit() {
     basic: basic.value,
     premium: premium.value,
     unlimited: unlimited.value,
-  })
+  });
 }
 </script>
 

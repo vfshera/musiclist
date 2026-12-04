@@ -1,5 +1,5 @@
 <template>
-  <div id="tott">
+  <div id="site-app">
     <AppNavbar />
     <main class="site-main">
       <slot />
