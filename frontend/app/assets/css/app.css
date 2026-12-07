@@ -1,42 +1,6 @@
-@layer theme, base, components, utilities;
+@import "tailwindcss";
 
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/preflight.css" layer(base);
-@import "tailwindcss/utilities.css" layer(utilities);
-
-@font-face {
-  font-family: "Raleway-Regular";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/Raleway-Regular.ttf") format("truetype");
-}
-
-@font-face {
-  font-family: "Raleway-Medium";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/Raleway-Medium.ttf") format("truetype");
-}
-
-@font-face {
-  font-family: "Raleway-SemiBold";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/Raleway-SemiBold.ttf") format("truetype");
-}
-
-@font-face {
-  font-family: "Raleway-Bold";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/Raleway-Bold.ttf") format("truetype");
-}
-
-@theme static {
+@theme {
   --color-body: #212529;
   --color-ink: #111111;
   --color-ink-soft: #666666;
@@ -48,10 +12,8 @@
   --color-switch-off: #c6c6c6;
   --color-switch-on: #03a9f4;
 
-  --font-sans: "Raleway-Regular", "Raleway", sans-serif;
-  --font-heading: "Poppins", "Helvetica", sans-serif;
+  --font-sans: "Raleway", sans-serif;
   --font-display: "Roboto Slab", serif;
-  --font-accent: "Raleway", sans-serif;
 
   /*
    * Bootstrap container breakpoints. The shared shell keeps the legacy

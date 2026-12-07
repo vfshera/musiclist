@@ -54,8 +54,8 @@ function formatDate(value: string) {
     <div class="absolute top-0 h-full w-full rounded-t-xl bg-cover bg-center transition-all duration-200 ease-out group-hover:opacity-90" :style="{ backgroundImage: `url(${blog.image})` }" />
 
     <div class="absolute bottom-0 z-[3] w-full bg-[#ffffffdd] px-4 py-2.5 group-hover:relative group-hover:bg-transparent">
-      <span class="font-['Raleway',sans-serif] text-[13px] font-medium tracking-[2px] text-[#868686] uppercase">{{ category }}</span>
-      <h3 class="m-0 font-['Roboto_Slab',serif] text-base text-body">{{ title }}</h3>
+      <span class="font-sans text-[13px] font-medium tracking-[2px] text-[#868686] uppercase">{{ category }}</span>
+      <h3 class="m-0 font-display text-base text-body">{{ title }}</h3>
     </div>
   </article>
 </template>

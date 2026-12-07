@@ -2,7 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { site } from "./shared/site";
 
 export default defineNuxtConfig({
-  modules: ["@pinia/nuxt", "@nuxt/eslint", "@nuxt/icon", "nuxt-auth-utils"],
+  modules: ["@nuxt/fonts", "@pinia/nuxt", "@nuxt/eslint", "@nuxt/icon", "nuxt-auth-utils"],
 
   components: [{ path: "~/components", pathPrefix: false }],
 
@@ -21,12 +21,6 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "anonymous" },
-        { rel: "stylesheet", href: "https://fonts.googleapis.com/css?family=Nunito" },
-        { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Raleway:ital,wght@1,500&display=swap" },
-        { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Roboto+Slab&display=swap" },
-        { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Poppins:wght@500&display=swap" },
       ],
     },
   },
@@ -51,5 +45,25 @@ export default defineNuxtConfig({
         quotes: "double",
       },
     },
+  },
+
+  fonts: {
+    families: [
+      {
+        name: "Raleway",
+        provider: "google",
+        weights: ["300 800"],
+        styles: ["normal"],
+        subsets: ["latin"],
+        preload: true,
+      },
+      {
+        name: "Roboto Slab",
+        provider: "google",
+        weights: [400],
+        styles: ["normal"],
+        subsets: ["latin"],
+      },
+    ],
   },
 });
