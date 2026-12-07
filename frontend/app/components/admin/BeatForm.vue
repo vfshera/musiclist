@@ -117,9 +117,9 @@ function submit() {
 </script>
 
 <template>
-  <form class="beat-form" @submit.prevent="submit">
-    <div class="row">
-      <div class="col-md-6">
+  <form class="p-1" @submit.prevent="submit">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div>
         <FileInput
           v-model="cover"
           label="Beat Cover"
@@ -135,100 +135,100 @@ function submit() {
           hint="MUST be of type .mp3"
         />
 
-        <div class="form-group">
-          <label for="beat-key">BPM , Key</label>
+        <div class="mb-4">
+          <label for="beat-key" class="mb-1 block text-sm font-medium text-body">BPM , Key</label>
           <input
             id="beat-key"
             v-model="bpmkey"
             required
             type="text"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             placeholder="As 96.0 , C# Major ...."
           >
         </div>
 
-        <div class="form-group">
-          <label for="beat-tags">Beat Tags</label>
+        <div class="mb-4">
+          <label for="beat-tags" class="mb-1 block text-sm font-medium text-body">Beat Tags</label>
           <input
             id="beat-tags"
             v-model="tagInput"
             type="text"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             placeholder="Afrobeat , Gengetone , Hip Hop ...."
             @keydown.enter.prevent="addTag"
           >
-          <small class="text-muted">Press Enter to add a tag (max 5).</small>
+          <small class="text-sm text-[#777]">Press Enter to add a tag (max 5).</small>
         </div>
       </div>
 
-      <div class="col-md-6">
-        <div class="form-group">
-          <label for="title">Beat Title</label>
+      <div>
+        <div class="mb-4">
+          <label for="title" class="mb-1 block text-sm font-medium text-body">Beat Title</label>
           <input
             id="title"
             v-model="title"
             required
             type="text"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             placeholder="Beat title goes here ...."
           >
         </div>
 
-        <div class="form-group basic">
-          <label for="basic-link">
-            MP3 LINK <i class="fa fa-usd" aria-hidden="true" />
+        <div class="mb-4">
+          <label for="basic-link" class="mb-1 block text-sm font-medium text-body">
+            MP3 LINK <Icon name="lucide:dollar-sign" class="inline h-3.5 w-3.5" aria-hidden="true" />
           </label>
           <input
             id="basic-link"
             v-model="basic"
             required
             type="text"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             placeholder="Link to Basic Beat"
           >
         </div>
 
-        <div class="form-group premium">
-          <label for="premium-link">
-            MP3 + WAV LINK <i class="fa fa-usd" aria-hidden="true" />
-            <i class="fa fa-usd" aria-hidden="true" />
+        <div class="mb-4">
+          <label for="premium-link" class="mb-1 block text-sm font-medium text-body">
+            MP3 + WAV LINK <Icon name="lucide:dollar-sign" class="inline h-3.5 w-3.5" aria-hidden="true" />
+            <Icon name="lucide:dollar-sign" class="inline h-3.5 w-3.5" aria-hidden="true" />
           </label>
           <input
             id="premium-link"
             v-model="premium"
             required
             type="text"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             placeholder="Link to Premium Beat"
           >
         </div>
 
-        <div class="form-group unlimited">
-          <label for="unlimited-link">
-            MP3 + WAV + STEMS LINK <i class="fa fa-usd" aria-hidden="true" />
-            <i class="fa fa-usd" aria-hidden="true" />
-            <i class="fa fa-usd" aria-hidden="true" />
+        <div class="mb-4">
+          <label for="unlimited-link" class="mb-1 block text-sm font-medium text-body">
+            MP3 + WAV + STEMS LINK <Icon name="lucide:dollar-sign" class="inline h-3.5 w-3.5" aria-hidden="true" />
+            <Icon name="lucide:dollar-sign" class="inline h-3.5 w-3.5" aria-hidden="true" />
+            <Icon name="lucide:dollar-sign" class="inline h-3.5 w-3.5" aria-hidden="true" />
           </label>
           <input
             id="unlimited-link"
             v-model="unlimited"
             required
             type="text"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             placeholder="Link to Unlimited Beat"
           >
         </div>
       </div>
     </div>
 
-    <div v-if="tags.length" class="tags-list">
-      <span>TAGS</span>
-      <ul class="tags-ul">
-        <li v-for="(tag, index) in tags" :key="tag" class="tag-item px-2 mx-1">
+    <div v-if="tags.length" class="mt-2">
+      <span class="text-sm font-semibold text-body">TAGS</span>
+      <ul class="mt-2 flex list-none flex-wrap gap-2 p-0">
+        <li v-for="(tag, index) in tags" :key="tag" class="inline-flex items-center gap-2 rounded-full bg-[#f1f3f5] px-3 py-1 text-sm">
           <span>{{ tag }}</span>
           <button
             type="button"
-            class="tag-remove"
+            class="cursor-pointer border-0 bg-transparent text-[#666] hover:text-[#111]"
             :aria-label="`Remove ${tag}`"
             @click="removeTag(index)"
           >
@@ -238,41 +238,30 @@ function submit() {
       </ul>
     </div>
 
-    <div class="payment">
+    <div class="mt-4 flex flex-col items-center justify-center">
       <input
         id="payswitch"
         v-model="isPaid"
         type="checkbox"
         class="payswitch"
       >
-      <label for="payswitch">{{ isPaid ? 'PAID BEAT' : 'FREE BEAT' }}</label>
+      <label for="payswitch" class="mt-2 text-sm font-semibold text-body">{{ isPaid ? 'PAID BEAT' : 'FREE BEAT' }}</label>
     </div>
 
-    <div class="beat-form__actions">
+    <div class="mt-4 flex justify-end gap-2">
       <slot name="actions" :submit-label="submitLabel" :submitting="submitting" />
     </div>
   </form>
 </template>
 
 <style scoped>
-.beat-form {
-  padding: 0.25rem;
-}
-
-.payment {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  margin-top: 1rem;
-}
-
+/* scoped-exception: paid/free switch track and thumb pseudo-element */
 .payswitch {
   position: relative;
   height: 20px;
   width: 50px;
   appearance: none;
-  background: #c6c6c6;
+  background: var(--color-switch-off);
   outline: none;
   border-radius: 10px;
   box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
@@ -280,7 +269,7 @@ function submit() {
 }
 
 .payswitch:checked {
-  background: #03a9f4;
+  background: var(--color-switch-on);
 }
 
 .payswitch::before {
@@ -298,62 +287,5 @@ function submit() {
 
 .payswitch:checked::before {
   left: 29.5px;
-}
-
-.basic label i {
-  color: #ffd300;
-}
-
-.premium label i {
-  color: #007bff;
-}
-
-.unlimited label i {
-  color: green;
-}
-
-.tags-list {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  margin-top: 0.75rem;
-}
-
-.tags-list > span {
-  font-weight: bold;
-  margin-right: 0.5rem;
-}
-
-.tags-ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.tags-ul .tag-item {
-  background-color: #111111;
-  color: white;
-  border-radius: 5px;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.tag-remove {
-  border: 0;
-  background: transparent;
-  color: white;
-  cursor: pointer;
-  padding: 0 0.25rem;
-}
-
-.beat-form__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 1rem;
 }
 </style>

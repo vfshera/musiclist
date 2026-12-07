@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import type { DonationProcessor } from "#shared/types";
 
 definePageMeta({
@@ -71,78 +71,63 @@ async function donateVia(processor: DonationProcessor) {
 </script>
 
 <template>
-  <div class="donate-page container">
-    <div class="donate col-md-8">
-      <div class="donation-head">
-        <h1>Donation Page</h1>
+  <div class="mx-auto w-full px-[15px] pt-24 bs-sm:max-w-[540px] md:max-w-[720px] bs-lg:max-w-[960px] bs-xl:max-w-[1140px]">
+    <div class="mx-auto w-full max-w-[800px]">
+      <div class="mb-6">
+        <h1 class="text-[2.2rem] font-bold text-body">Donation Page</h1>
       </div>
 
-      <div class="donation-body">
-        <form class="col-sm-11 col-xs-11 col-md-12" @submit.prevent>
-          <div class="form-group row">
-            <div class="col-sm-11 col-xs-11 form__group field col-md-12">
-              <input
-                id="amount"
-                v-model.number="amount"
-                type="number"
-                min="2"
-                step="1"
-                class="form__field"
-                placeholder="Donation Amount..."
-                pattern="[0-9]{8}"
-                title="Donation is expressed in USD$. Minimum Amount 2$"
-                name="amount"
-                required
-              >
-              <label for="amount" class="form__label">Amount (in USD $)</label>
-            </div>
-          </div>
+      <div>
+        <form class="w-full" @submit.prevent>
+          <MaterialField
+            id="amount"
+            v-model.number="amount"
+            label="Amount (in USD $)"
+            type="number"
+            min="2"
+            step="1"
+            placeholder="Donation Amount..."
+            pattern="[0-9]{8}"
+            title="Donation is expressed in USD$. Minimum Amount 2$"
+            name="amount"
+            required
+          />
 
-          <div class="form-group row">
-            <div class="col-sm-11 col-xs-11 form__group field col-md-12">
-              <input
-                id="email"
-                v-model="email"
-                type="email"
-                pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
-                title="The email must be valid, like abc@xyz.com"
-                class="form__field"
-                placeholder="Your Email Address..."
-                name="email"
-                required
-              >
-              <label for="email" class="form__label">Email</label>
-            </div>
-          </div>
+          <MaterialField
+            id="email"
+            v-model="email"
+            label="Email"
+            type="email"
+            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+            title="The email must be valid, like abc@xyz.com"
+            placeholder="Your Email Address..."
+            name="email"
+            required
+          />
 
-          <div class="form-group row">
-            <div class="col-sm-11 col-xs-11 form__group field col-md-12">
-              <input
-                id="phone"
-                v-model="phone"
-                type="number"
-                class="form__field"
-                placeholder="Phone ie 254******* ignore + (plus)"
-                pattern="[0-9]{9,15}"
-                title="Phone is expressed in International Format"
-                name="phone"
-              >
-              <label for="phone" class="form__label">M-PESA No.</label>
-            </div>
-          </div>
+          <MaterialField
+            id="phone"
+            v-model="phone"
+            label="M-PESA No."
+            type="number"
+            placeholder="Phone ie 254******* ignore + (plus)"
+            pattern="[0-9]{9,15}"
+            title="Phone is expressed in International Format"
+            name="phone"
+          />
 
-          <p class="mt-4 payment-note">
+          <p class="mt-4 text-sm text-ink-soft">
             *Click on The Desired Mode Of Payment*
           </p>
         </form>
       </div>
 
-      <div class="supported-methods mb-3">
-        <p>Donate via :</p>
-        <div class="method-list">
+      <div class="mb-3">
+        <p class="mb-2 text-body">Donate via :</p>
+        <div class="flex flex-wrap items-center gap-4">
           <button
             type="button"
-            class="paypal-pre"
+            class="scale-[0.8] cursor-pointer border-0 bg-transparent p-0 transition-transform duration-150 hover:scale-100"
             aria-label="Donate with PayPal"
             @click="payPalNotice"
           >
@@ -182,7 +167,7 @@ async function donateVia(processor: DonationProcessor) {
 
           <button
             type="button"
-            class="mpesa-pre"
+            class="scale-[0.8] cursor-pointer border-0 bg-transparent p-0 transition-transform duration-150 hover:scale-100 disabled:cursor-wait disabled:opacity-60"
             :disabled="submitting"
             aria-label="Donate with M-PESA"
             @click="donateVia('mpesa')"
@@ -198,85 +183,3 @@ async function donateVia(processor: DonationProcessor) {
     </div>
   </div>
 </template>
-
-<style scoped>
-.paypal-pre,
-.mpesa-pre {
-  cursor: pointer;
-  transition: 150ms ease-in-out;
-  transform: scale(0.8);
-  border: 0;
-  background: transparent;
-  padding: 0;
-}
-
-.paypal-pre:hover,
-.mpesa-pre:hover {
-  transform: scale(1);
-}
-
-.mpesa-pre:disabled {
-  cursor: wait;
-  opacity: 0.6;
-}
-
-form {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.donate-page {
-  margin-top: 200px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.donation-head {
-  margin-bottom: 10px;
-}
-
-.donate {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.supported-methods {
-  margin-top: 20px;
-}
-
-.supported-methods p {
-  text-align: center;
-}
-
-.payment-note {
-  color: orangered;
-  font-style: italic;
-}
-
-.method-list {
-  margin-top: 10px;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-}
-
-@media (max-width: 523px) {
-  .form__label {
-    font-size: 1rem !important;
-  }
-
-  .donate-page {
-    margin-top: 70px;
-    margin-bottom: 30px;
-  }
-
-  .donation-head h1 {
-    font-size: 2rem;
-  }
-}
-</style>

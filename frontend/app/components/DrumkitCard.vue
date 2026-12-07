@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import type { Drumkit } from "#shared/types";
 
 defineProps<{ kit: Drumkit }>();
@@ -7,85 +7,24 @@ const emit = defineEmits<{ view: [kit: Drumkit] }>();
 </script>
 
 <template>
-  <article class="drumkit-card">
+  <article class="m-2 max-w-[320px] flex-[1_1_260px]">
     <button
       type="button"
-      class="drumkit-card__figure"
+      class="group relative block h-60 w-full cursor-pointer overflow-hidden border-0 bg-cover bg-center p-0 text-left"
       :style="{ backgroundImage: `url(${kit.image})` }"
       :aria-label="`View ${kit.title}`"
       @click="emit('view', kit)"
     >
       <span
-        class="drumkit-card__price"
-        :class="kit.isFree ? 'drumkit-card__price--free' : 'drumkit-card__price--paid'"
+        class="absolute top-0 right-0 px-3 py-1.5 text-[0.85rem] font-bold"
+        :class="kit.isFree ? 'bg-[mediumseagreen] text-white' : 'bg-white text-[#111]'"
       >
         {{ kit.dprice }}
       </span>
-      <span class="drumkit-card__caption">
-        <strong>{{ kit.title }}</strong>
-        <span>{{ kit.type }}</span>
+      <span class="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-[linear-gradient(transparent,rgba(17,17,17,0.85))] px-4 py-3.5 text-white">
+        <strong class="text-[1.1rem]">{{ kit.title }}</strong>
+        <span class="text-[0.8rem] opacity-80">{{ kit.type }}</span>
       </span>
     </button>
   </article>
 </template>
-
-<style scoped>
-.drumkit-card {
-  flex: 1 1 260px;
-  max-width: 320px;
-  margin: 0.5rem;
-}
-
-.drumkit-card__figure {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 240px;
-  border: 0;
-  padding: 0;
-  background-size: cover;
-  background-position: center;
-  cursor: pointer;
-  overflow: hidden;
-  text-align: left;
-}
-
-.drumkit-card__price {
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: 0.4rem 0.75rem;
-  font-weight: 700;
-  font-size: 0.85rem;
-}
-
-.drumkit-card__price--free {
-  background: mediumseagreen;
-  color: #fff;
-}
-
-.drumkit-card__price--paid {
-  background: #fff;
-  color: #111;
-}
-
-.drumkit-card__caption {
-  position: absolute;
-  inset: auto 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.9rem 1rem;
-  background: linear-gradient(transparent, rgba(17, 17, 17, 0.85));
-  color: #fff;
-}
-
-.drumkit-card__caption strong {
-  font-size: 1.1rem;
-}
-
-.drumkit-card__caption span {
-  font-size: 0.8rem;
-  opacity: 0.8;
-}
-</style>

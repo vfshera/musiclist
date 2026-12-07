@@ -23,22 +23,37 @@ function goBack() {
 </script>
 
 <template>
-  <div class="four-o-four">
+  <div class="flex min-h-screen flex-col items-center justify-center p-8 text-center">
     <img
-      class="four-o-four__logo"
+      class="mb-4 h-[90px]"
       src="/storage/site-img/logo.svg"
       alt="Musiclist logo"
     >
-    <h1>{{ error.statusCode }}</h1>
-    <h3>{{ isNotFound ? 'PAGE NOT FOUND' : 'SOMETHING WENT WRONG' }}</h3>
-    <p v-if="!isNotFound && error.statusMessage" class="four-o-four__message">
+    <h1 class="text-[15rem] font-medium leading-none max-[524px]:text-[12rem]">
+      {{ error.statusCode }}
+    </h1>
+    <h3 class="text-[1.75rem] font-medium leading-[1.2] max-[524px]:text-2xl">
+      {{ isNotFound ? 'PAGE NOT FOUND' : 'SOMETHING WENT WRONG' }}
+    </h3>
+    <p
+      v-if="!isNotFound && error.statusMessage"
+      class="mt-4 max-w-[40rem] text-sm leading-[1.7] text-ink-soft"
+    >
       {{ error.statusMessage }}
     </p>
-    <div class="four-o-four__actions">
-      <button type="button" class="four-o-four__home" @click="goHome">
+    <div class="mt-8 flex gap-4 max-[524px]:w-full max-[524px]:flex-col">
+      <button
+        type="button"
+        class="cursor-pointer rounded-[5%] border-0 bg-positive px-8 py-[0.8rem] text-base font-bold text-white"
+        @click="goHome"
+      >
         GET HOME
       </button>
-      <button type="button" class="four-o-four__back" @click="goBack">
+      <button
+        type="button"
+        class="cursor-pointer rounded-[5%] border-0 bg-surface-muted px-8 py-[0.8rem] text-base font-bold text-ink"
+        @click="goBack"
+      >
         GO BACK
       </button>
     </div>
@@ -46,60 +61,13 @@ function goBack() {
 </template>
 
 <style scoped>
-.four-o-four {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  padding: 2rem;
-  text-align: center;
-}
-
-.four-o-four__logo {
-  height: 90px;
-  margin-bottom: 1rem;
-}
-
-.four-o-four h1 {
-  font-size: 15rem;
-  line-height: 1;
+/* scoped-exception: error page entrance animations */
+h1 {
   animation: animfour 5s infinite;
 }
 
-.four-o-four a,
-.four-o-four h3 {
+h3 {
   animation: swing 5s infinite;
-}
-
-.four-o-four__message {
-  max-width: 40rem;
-  margin-top: 1rem;
-}
-
-.four-o-four__actions {
-  display: flex;
-  gap: 1rem;
-  margin-top: 2rem;
-}
-
-.four-o-four__home,
-.four-o-four__back {
-  font-size: 1rem;
-  font-weight: bold;
-  padding: 0.8rem 2rem;
-  border: 0;
-  border-radius: 5%;
-}
-
-.four-o-four__home {
-  color: white;
-  background-color: mediumseagreen;
-}
-
-.four-o-four__back {
-  color: #111;
-  background-color: #f1f1f1;
 }
 
 @keyframes animfour {
@@ -134,17 +102,6 @@ function goBack() {
   }
   100% {
     transform: translateY(0);
-  }
-}
-
-@media (max-width: 523px) {
-  .four-o-four h1 {
-    font-size: 9rem;
-  }
-
-  .four-o-four__actions {
-    flex-direction: column;
-    width: 100%;
   }
 }
 </style>

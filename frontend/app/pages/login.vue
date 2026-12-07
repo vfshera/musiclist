@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { demoCredentials, site } from "#shared/site";
 import { errorMessage } from "~/api/client";
 
@@ -57,34 +57,34 @@ async function submit() {
 </script>
 
 <template>
-  <div class="login">
-    <div class="login-card">
-      <h2>Admin Login</h2>
-      <p class="login-hint">
+  <div class="rounded-xl bg-white p-8 shadow-[0_10px_30px_rgba(0,0,0,0.08)]">
+    <div>
+      <h2 class="mb-2 text-[2rem] font-bold text-body">Admin Login</h2>
+      <p class="mb-6 text-[0.8rem] text-[#666]">
         Demo account: <strong>{{ demoCredentials.email }}</strong>
         / <strong>{{ demoCredentials.password }}</strong>
       </p>
 
-      <form @submit.prevent="submit">
-        <div class="form-group">
-          <label for="login-email">Email</label>
+      <form class="flex flex-col gap-4" @submit.prevent="submit">
+        <div>
+          <label for="login-email" class="mb-1.5 block text-sm font-medium text-body">Email</label>
           <input
             id="login-email"
             v-model="email"
             type="email"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff] focus:shadow-[0_0_0_0.2rem_rgba(0,123,255,0.25)]"
             autocomplete="username"
             required
           >
         </div>
 
-        <div class="form-group">
-          <label for="login-password">Password</label>
+        <div>
+          <label for="login-password" class="mb-1.5 block text-sm font-medium text-body">Password</label>
           <input
             id="login-password"
             v-model="password"
             type="password"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff] focus:shadow-[0_0_0_0.2rem_rgba(0,123,255,0.25)]"
             autocomplete="current-password"
             required
           >
@@ -92,39 +92,14 @@ async function submit() {
 
         <button
           type="submit"
-          class="btn btn-primary btn-block"
+          class="mt-2 w-full cursor-pointer rounded border-0 bg-[#007bff] px-4 py-2.5 font-semibold text-white transition-colors hover:bg-[#0069d9] disabled:cursor-wait disabled:opacity-70"
           :disabled="submitting"
         >
-          {{ submitting ? "Signing in…" : "Sign In" }}
+          {{ submitting ? "Signing in..." : "Sign In" }}
         </button>
       </form>
 
-      <NuxtLink to="/" class="login-home">{{ site.name }}</NuxtLink>
+      <NuxtLink to="/" class="mt-6 block text-center font-bold text-[#111] no-underline hover:underline">{{ site.name }}</NuxtLink>
     </div>
   </div>
 </template>
-
-<style scoped>
-.login {
-  background: #fff;
-  border-radius: 12px;
-  padding: 2rem;
-}
-
-.login-card h2 {
-  margin-bottom: 0.5rem;
-}
-
-.login-hint {
-  font-size: 0.8rem;
-  color: #666;
-}
-
-.login-home {
-  display: block;
-  margin-top: 1.5rem;
-  text-align: center;
-  font-weight: bold;
-  color: #111;
-}
-</style>

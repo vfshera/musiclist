@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { site } from "#shared/site";
 
 const { user } = useUserSession();
@@ -6,49 +6,35 @@ const { user } = useUserSession();
 useHead({
   title: "Admin",
   meta: [{ name: "robots", content: "noindex, nofollow" }],
-  link: [
-    {
-      rel: "stylesheet",
-      href: "/ElaAdmin/css/cs-skin-elastic.css",
-    },
-    {
-      rel: "stylesheet",
-      href: "/ElaAdmin/css/style.css",
-    },
-  ],
 });
 </script>
 
 <template>
-  <div id="master">
-    <aside id="left-panel" class="left-panel">
-      <AdminSidebar />
-    </aside>
+  <div class="min-h-screen bg-[#f1f4f7]">
+    <div class="flex min-h-screen flex-col lg:flex-row">
+      <aside class="w-full shrink-0 border-b border-[#e6e8eb] bg-white lg:w-[250px] lg:border-r lg:border-b-0">
+        <div class="flex h-[60px] items-center border-b border-[#e6e8eb] px-6">
+          <NuxtLink to="/" class="text-sm font-bold tracking-[0.08em] text-[#111] no-underline">{{ site.name }}</NuxtLink>
+        </div>
+        <AdminSidebar />
+      </aside>
 
-    <div id="right-panel" class="right-panel">
-      <AdminNav :username="user?.name ?? 'Admin'" />
+      <div class="flex min-w-0 flex-1 flex-col">
+        <AdminNav :username="user?.name ?? 'Admin'" />
 
-      <div>
-        <slot />
-      </div>
-      <div class="clearfix" />
+        <main class="flex-1 p-4 md:p-6">
+          <slot />
+        </main>
 
-      <footer class="site-footer">
-        <div class="footer-inner bg-white">
-          <div class="row">
-            <div class="col-sm-6">
+        <footer class="border-t border-[#e6e8eb] bg-white px-5 py-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-[#666]">
+            <div>
               Copyright &copy; {{ new Date().getFullYear() }} {{ site.name }}
             </div>
-            <div class="col-sm-6 text-right" />
+            <div />
           </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-#master {
-  min-height: 100vh;
-}
-</style>

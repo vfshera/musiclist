@@ -1,14 +1,14 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 const route = useRoute();
 const { clear } = useUserSession();
 
 const links = [
-  { label: "Dashboard", to: "/admin", icon: "fa fa-laptop" },
-  { label: "Blog", to: "/admin/blogs", icon: "ti-comments" },
-  { label: "Gallery", to: "/admin/gallery", icon: "ti-image" },
-  { label: "Drumkits", to: "/admin/drumkits", icon: "fas fa-drum" },
-  { label: "Beats", to: "/admin/beats", icon: "ti-headphone" },
-  { label: "Info", to: "/info", icon: "ti-info-alt" },
+  { label: "Dashboard", to: "/admin", icon: "lucide:layout-dashboard" },
+  { label: "Blog", to: "/admin/blogs", icon: "lucide:message-square" },
+  { label: "Gallery", to: "/admin/gallery", icon: "lucide:image" },
+  { label: "Drumkits", to: "/admin/drumkits", icon: "lucide:drum" },
+  { label: "Beats", to: "/admin/beats", icon: "lucide:headphones" },
+  { label: "Info", to: "/info", icon: "lucide:info" },
 ];
 
 function isActive(to: string) {
@@ -23,41 +23,29 @@ async function logout() {
 </script>
 
 <template>
-  <nav class="navbar navbar-expand-sm navbar-default">
-    <div id="main-menu" class="main-menu collapse navbar-collapse">
-      <ul class="nav navbar-nav">
-        <li
-          v-for="link in links"
-          :key="link.to"
-          :class="{ 'selected-menu': isActive(link.to) }"
+  <nav class="flex h-full flex-col py-4">
+    <ul class="m-0 flex list-none flex-col p-0">
+      <li v-for="link in links" :key="link.to">
+        <NuxtLink
+          :to="link.to"
+          class="flex items-center gap-3 px-6 py-4 text-[15px] no-underline transition-colors"
+          :class="isActive(link.to) ? 'bg-[#f5f7fa] font-semibold text-[#111]' : 'text-[#607080] hover:bg-[#f8f9fb] hover:text-[#111]'"
         >
-          <NuxtLink :to="link.to">
-            <i class="menu-icon" :class="link.icon" />{{ link.label }}
-          </NuxtLink>
-        </li>
+          <Icon :name="link.icon" class="text-lg" aria-hidden="true" />
+          <span>{{ link.label }}</span>
+        </NuxtLink>
+      </li>
 
-        <li class="logout-btn">
-          <button type="button" class="logout-link" @click="logout">
-            <i class="menu-icon ti-arrow-circle-right" />Logout
-          </button>
-        </li>
-      </ul>
-    </div>
+      <li class="mt-2">
+        <button
+          type="button"
+          class="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-6 py-4 text-left text-[15px] text-[orangered]"
+          @click="logout"
+        >
+          <Icon name="lucide:log-out" class="text-lg" aria-hidden="true" />
+          <span>Logout</span>
+        </button>
+      </li>
+    </ul>
   </nav>
 </template>
-
-<style scoped>
-.logout-link {
-  display: block;
-  padding: 1rem 1.5rem;
-  color: orangered;
-  background: transparent;
-  border: 0;
-  text-align: left;
-  width: 100%;
-}
-
-.logout-link i {
-  color: orangered;
-}
-</style>

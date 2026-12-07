@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import type { GalleryImage } from "#shared/types";
 
 defineProps<{ image: GalleryImage }>();
@@ -9,32 +9,10 @@ const emit = defineEmits<{ open: [image: GalleryImage] }>();
 <template>
   <button
     type="button"
-    class="gallery-tile"
+    class="group cursor-pointer overflow-hidden border-0 bg-transparent p-0 leading-none"
     :aria-label="`Preview ${image.name}`"
     @click="emit('open', image)"
   >
-    <img loading="lazy" :src="image.img_url" :alt="image.name.toLowerCase()">
+    <img loading="lazy" :src="image.img_url" :alt="image.name.toLowerCase()" class="h-full w-full object-cover transition-transform duration-[350ms] ease-in-out group-hover:scale-[1.06]">
   </button>
 </template>
-
-<style scoped>
-.gallery-tile {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  cursor: pointer;
-  overflow: hidden;
-  line-height: 0;
-}
-
-.gallery-tile img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.35s ease;
-}
-
-.gallery-tile:hover img {
-  transform: scale(1.06);
-}
-</style>

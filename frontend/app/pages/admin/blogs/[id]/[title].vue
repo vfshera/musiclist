@@ -77,9 +77,9 @@ async function remove() {
 </script>
 
 <template>
-  <div class="blog-post p-4">
-    <div v-if="pending" class="page-loading">
-      <div class="lds-dual-ring" />
+  <div class="flex w-full flex-col rounded-[15px] p-4">
+    <div v-if="pending">
+      <LoadingSpinner />
     </div>
 
     <EmptyState
@@ -87,50 +87,54 @@ async function remove() {
       title="Blog not found"
       message="It may have been deleted."
     >
-      <NuxtLink to="/admin/blogs" class="btn btn-primary">Back to blogs</NuxtLink>
+      <NuxtLink to="/admin/blogs" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white">Back to blogs</NuxtLink>
     </EmptyState>
 
     <template v-else>
       <div
-        class="blog-header"
+        class="flex h-[35vh] w-full flex-col justify-between rounded-t-[15px] bg-cover bg-center"
         :style="{ backgroundImage: `url(${blog.image})` }"
       >
-        <div class="blog-actions">
-          <button class="back-btn" aria-label="Go back" @click="router.back()">
-            <i class="ti-arrow-left" aria-hidden="true" />
+        <div class="mx-[15px] mt-5 flex justify-between">
+          <button
+            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[#111111cc] text-white transition duration-300 hover:scale-110 hover:bg-[#cccccc99] hover:text-[#111111]"
+            aria-label="Go back"
+            @click="router.back()"
+          >
+            <Icon name="lucide:arrow-left" aria-hidden="true" />
           </button>
-          <div class="updates">
+          <div class="flex gap-2">
             <button
-              class="edit-blog"
+              class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[#007bff] text-white transition duration-300 hover:scale-110"
               aria-label="Edit blog"
               @click="editOpen = true"
             >
-              <i class="ti-pencil" aria-hidden="true" />
+              <Icon name="lucide:pencil" aria-hidden="true" />
             </button>
             <button
-              class="delete-blog"
+              class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[orangered] text-white transition duration-300 hover:scale-110"
               aria-label="Delete blog"
               @click="remove"
             >
-              <i class="ti-trash" aria-hidden="true" />
+              <Icon name="lucide:trash-2" aria-hidden="true" />
             </button>
           </div>
         </div>
-        <h3 class="title text-white">{{ blog.title }}</h3>
+        <h3 class="m-0 rounded-b-[15px] bg-[linear-gradient(0deg,#11111156,transparent)] p-[15px] text-[1.75rem] font-medium text-white">{{ blog.title }}</h3>
       </div>
 
-      <div class="blog-content">
-        <span class="badge badge-light badge-pill">
-          <a :href="blog.reflink" target="_blank" rel="noopener noreferrer">
+      <div class="flex min-h-[50vh] flex-col rounded-b-[15px] bg-[linear-gradient(0deg,#11111111,#ffffff77)] p-[15px]">
+        <span class="inline-flex w-fit rounded-full bg-[#f8f9fa] px-3 py-1 text-sm">
+          <a :href="blog.reflink" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[#333]">
             {{
               blog.reflink.length > 30
                 ? `${blog.reflink.slice(0, 30)}........`
                 : blog.reflink
             }}
-            <i class="ti-world" aria-hidden="true" />
+            <Icon name="lucide:globe" aria-hidden="true" />
           </a>
         </span>
-        <div class="blog-body" v-html="blog.content" />
+        <div class="blog-body mt-[15px] min-h-[42vh] rounded-[15px] bg-white p-[15px] text-black text-sm" v-html="blog.content" />
       </div>
     </template>
 
@@ -143,10 +147,10 @@ async function remove() {
         @submit="update"
       >
         <template #actions="{ submitting: busy }">
-          <button type="button" class="btn btn-secondary" @click="editOpen = false">
+          <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white" @click="editOpen = false">
             Cancel
           </button>
-          <button type="submit" class="btn btn-primary" :disabled="busy">
+          <button type="submit" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white" :disabled="busy">
             {{ busy ? 'Posting...' : 'Update' }}
           </button>
         </template>
@@ -156,127 +160,79 @@ async function remove() {
 </template>
 
 <style scoped>
-.page-loading {
-  display: flex;
-  justify-content: center;
-  padding: 4rem;
+/* scoped-exception: v-html blog prose */
+.blog-body :deep(img) {
+  max-width: 100%;
+  height: auto;
 }
 
-.blog-post {
-  width: 81.4vw;
-  min-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  border-radius: 15px;
+.blog-body :deep(p) {
+  margin: 0 0 1rem;
+  line-height: 1.7;
 }
 
-.blog-header {
-  height: 35vh;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  border-radius: 15px 15px 0 0;
-  background-position: center;
-  background-size: cover;
+.blog-body :deep(h1),
+.blog-body :deep(h2),
+.blog-body :deep(h3),
+.blog-body :deep(h4) {
+  margin: 1.25rem 0 0.75rem;
+  line-height: 1.2;
+  font-weight: 700;
 }
 
-.blog-actions {
-  margin: 20px 15px 0;
-  display: flex;
-  justify-content: space-between;
+.blog-body :deep(h1) {
+  font-size: 2rem;
 }
 
-.back-btn {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 25px;
-  background-color: #111111cc;
-  color: white;
-  transition: 0.4s ease-in-out;
+.blog-body :deep(h2) {
+  font-size: 1.75rem;
 }
 
-.back-btn:hover {
-  background-color: #cccccc99;
-  color: #111111;
-  transform: scale(1.1);
+.blog-body :deep(h3) {
+  font-size: 1.5rem;
 }
 
-.updates {
-  display: flex;
-  gap: 0.5rem;
+.blog-body :deep(h4) {
+  font-size: 1.25rem;
 }
 
-.edit-blog,
-.delete-blog {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 25px;
-  color: white;
-  transition: 0.4s ease-in-out;
+.blog-body :deep(a) {
+  color: var(--color-brand-blue);
+  text-decoration: underline;
 }
 
-.edit-blog {
-  background-color: #007bff;
+.blog-body :deep(ul),
+.blog-body :deep(ol) {
+  margin: 0 0 1rem;
+  padding-left: 1.5rem;
 }
 
-.delete-blog {
-  background-color: orangered;
+.blog-body :deep(ul) {
+  list-style: disc;
 }
 
-.edit-blog:hover,
-.delete-blog:hover {
-  transform: scale(1.1);
+.blog-body :deep(ol) {
+  list-style: decimal;
 }
 
-.title {
-  padding: 15px;
-  background-image: linear-gradient(0deg, #11111156, transparent);
-  margin: 0;
-  border-radius: 0 0 15px 15px;
+.blog-body :deep(li) {
+  margin: 0.25rem 0;
+  line-height: 1.7;
 }
 
-.blog-content {
-  display: flex;
-  flex-direction: column;
-  padding: 15px;
-  min-height: 50vh;
-  background-image: linear-gradient(0deg, #11111111, #ffffff77);
-  border-radius: 0 0 15px 15px;
+.blog-body :deep(blockquote) {
+  margin: 0 0 1rem;
+  padding-left: 1rem;
+  border-left: 4px solid var(--color-accent);
+  color: var(--color-ink-soft);
 }
 
-.blog-body {
-  margin-top: 15px;
-  background-color: #ffffff;
-  min-height: 42vh;
-  border-radius: 15px;
-  padding: 15px;
-  color: black;
-}
-
-.lds-dual-ring {
-  display: inline-block;
-  width: 80px;
-  height: 80px;
-}
-
-.lds-dual-ring::after {
-  content: ' ';
-  display: block;
-  width: 64px;
-  height: 64px;
-  margin: 8px;
-  border-radius: 50%;
-  border: 6px solid orangered;
-  border-color: orangered transparent orangered transparent;
-  animation: lds-dual-ring 1.2s linear infinite;
-}
-
-@keyframes lds-dual-ring {
-  100% {
-    transform: rotate(360deg);
-  }
+.blog-body :deep(pre) {
+  overflow-x: auto;
+  margin: 0 0 1rem;
+  border-radius: 8px;
+  background: var(--color-ink);
+  padding: 1rem;
+  color: #fff;
 }
 </style>

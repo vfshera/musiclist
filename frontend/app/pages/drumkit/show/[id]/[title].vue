@@ -93,9 +93,9 @@ function confirmAction() {
 </script>
 
 <template>
-  <div class="drumkit container">
-    <div v-if="pending" class="page-loading">
-      <div class="lds-dual-ring" />
+  <div class="mx-auto mt-[60px] min-h-[80vh] w-full px-[15px] py-8 bs-sm:max-w-[540px] md:max-w-[720px] bs-lg:max-w-[960px] bs-xl:max-w-[1140px]">
+    <div v-if="pending" class="flex justify-center p-16">
+      <div class="h-16 w-16 animate-spin rounded-full border-[6px] border-accent border-y-transparent" aria-label="Loading" />
     </div>
 
     <EmptyState
@@ -103,105 +103,137 @@ function confirmAction() {
       title="Drumkit not found"
       message="This drumkit may have been removed."
     >
-      <NuxtLink to="/soundkits" class="btn btn-primary">Browse drumkits</NuxtLink>
+      <NuxtLink to="/soundkits" class="inline-block rounded bg-[#007bff] px-4 py-2 text-white no-underline hover:bg-[#0069d9]">Browse drumkits</NuxtLink>
     </EmptyState>
 
     <template v-else>
-      <div class="drumkit-outer">
-        <button class="back-btn p-2" aria-label="Go back" @click="router.back()">
-          <i class="ti-arrow-left" aria-hidden="true" />
+      <!-- Desktop -->
+      <div class="hidden md:block">
+        <button
+          class="mb-4 inline-flex cursor-pointer items-center gap-2 rounded border-0 bg-transparent p-2 text-body hover:text-accent"
+          aria-label="Go back"
+          @click="router.back()"
+        >
+          <Icon name="lucide:arrow-left" aria-hidden="true" />
         </button>
 
-        <div class="drumkit-inner">
-          <div class="kit-sample-img col-md-5">
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="w-full md:w-5/12">
             <div
-              class="drumkit-header mt-5"
+              class="mt-5 h-[420px] w-full rounded-lg bg-[#cccccc33] bg-cover bg-center"
               :style="{ backgroundImage: `url(${drumkit.image})` }"
               role="img"
               :aria-label="`${drumkit.title} cover`"
             />
           </div>
 
-          <div class="drumkit-info col-md-6">
-            <h3 class="drumkit-title">
+          <div class="w-full md:w-6/12">
+            <h3 class="mb-4 flex flex-wrap items-center gap-3 text-[2rem] font-bold text-body">
               {{ drumkit.title }}
-              <span :class="drumkit.isFree ? 'price-tag-free' : 'price-tag-paid'">
+              <span
+                class="rounded-[5px] px-2.5 py-[3px] text-[1.1rem] font-bold"
+                :class="drumkit.isFree ? 'bg-[#11111177] text-white' : 'bg-[orangered] text-white'"
+              >
                 {{ drumkit.dprice }}
               </span>
             </h3>
-            <p v-html="drumkit.about" />
-            <button type="button" class="play-kit" @click="playKit(drumkit)">
-              <i class="ti-control-play" aria-hidden="true" /> Preview kit
+            <div class="drumkit-about text-[1.05rem] leading-7 text-body" v-html="drumkit.about" />
+            <button
+              type="button"
+              class="mt-5 inline-flex cursor-pointer items-center gap-2 rounded border border-[#11111133] bg-white px-4 py-2 font-semibold text-body transition hover:bg-[#111111] hover:text-white"
+              @click="playKit(drumkit)"
+            >
+              <Icon name="lucide:play" aria-hidden="true" /> Preview kit
             </button>
           </div>
         </div>
 
-        <div class="updates p-2">
+        <div class="mt-4 flex justify-end gap-2 p-2">
           <button
-            class="download-drumkit"
-            :class="drumkit.isFree ? 'bg-primary' : 'bg-success'"
+            class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 text-white transition hover:scale-110"
+            :class="drumkit.isFree ? 'bg-[#007bff]' : 'bg-[#28a745]'"
             :aria-label="drumkit.isFree ? 'Download drumkit' : 'Add drumkit to cart'"
             @click="downloadOpen = true"
           >
-            <i :class="drumkit.isFree ? 'ti-download' : 'fa fa-usd'" aria-hidden="true" />
+            <Icon :name="drumkit.isFree ? 'lucide:download' : 'lucide:dollar-sign'" aria-hidden="true" />
           </button>
 
           <button
-            class="share-drumkit"
+            class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[#6c757d] text-white transition hover:scale-110"
             aria-label="Share drumkit"
             @click="shareOpen = true"
           >
-            <i class="ti-sharethis" aria-hidden="true" />
+            <Icon name="lucide:share-2" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <div class="m-kit">
-        <div class="m-kit-sample-img">
+      <!-- Mobile -->
+      <div class="flex flex-col md:hidden">
+        <div class="mb-2.5 h-[35vh] bg-[#cccccc33]">
           <div
-            class="m-kit-header"
+            class="flex h-full w-full flex-col justify-end bg-cover bg-center"
             :style="{ backgroundImage: `url(${drumkit.image})` }"
             role="img"
             :aria-label="`${drumkit.title} cover`"
           >
-            <div class="updates p-2">
-              <div :class="drumkit.isFree ? 'price-tag-free' : 'price-tag-paid'">
+            <div class="flex items-center justify-end gap-2 p-2">
+              <div
+                class="rounded-[5px] px-2.5 py-[3px] text-[1.1rem] font-bold"
+                :class="drumkit.isFree ? 'bg-white text-black' : 'bg-[orangered] text-white'"
+              >
                 {{ drumkit.dprice }}
               </div>
               <button
-                class="download-drumkit"
-                :class="drumkit.isFree ? 'bg-primary' : 'bg-success'"
+                class="inline-flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-full border-0 p-[5px] text-white"
+                :class="drumkit.isFree ? 'bg-[#007bff]' : 'bg-[#28a745]'"
                 aria-label="Download or add to cart"
                 @click="downloadOpen = true"
               >
-                <i :class="drumkit.isFree ? 'ti-download' : 'fa fa-usd'" aria-hidden="true" />
+                <Icon :name="drumkit.isFree ? 'lucide:download' : 'lucide:dollar-sign'" size="16" aria-hidden="true" />
               </button>
               <button
-                class="share-drumkit"
+                class="inline-flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-full border-0 bg-[#6c757d] p-[5px] text-white"
                 aria-label="Share drumkit"
                 @click="shareOpen = true"
               >
-                <i class="ti-sharethis" aria-hidden="true" />
+                <Icon name="lucide:share-2" size="16" aria-hidden="true" />
               </button>
             </div>
           </div>
         </div>
-        <div class="m-kit-info">
-          <h3 class="drumkit-title">{{ drumkit.title }}</h3>
-          <p v-html="drumkit.about" />
+        <div class="px-1">
+          <h3 class="m-0 text-[1.3rem] font-bold text-body">{{ drumkit.title }}</h3>
+          <div class="drumkit-about mt-2.5 text-body" v-html="drumkit.about" />
+          <button
+            type="button"
+            class="mt-4 inline-flex cursor-pointer items-center gap-2 rounded border border-[#11111133] bg-white px-4 py-2 font-semibold text-body"
+            @click="playKit(drumkit)"
+          >
+            <Icon name="lucide:play" aria-hidden="true" /> Preview kit
+          </button>
         </div>
       </div>
 
       <BaseModal v-model:open="downloadOpen" title="Confirm">
-        <div class="drumkit-modal">
-          <p class="drumkit-question text-center text-black">
+        <div class="p-2">
+          <p class="m-0 text-center text-black">
             {{ isFree ? 'Download This Drumkit?' : `Purchase This Drumkit at ${dprice}?` }}
           </p>
-          <div class="drumkit-action">
-            <button class="btn-proceed" :disabled="downloading" @click="confirmAction">
+          <div class="mt-5 flex justify-around gap-3">
+            <button
+              class="cursor-pointer rounded-[15px] border-0 bg-[#007bff] px-[30px] py-2.5 text-white disabled:opacity-60"
+              :disabled="downloading"
+              @click="confirmAction"
+            >
               {{ downloading ? 'Downloading...' : isFree ? 'Yes' : 'Yes, Add To Cart!' }}
             </button>
-            <button class="btn-cancel" @click="downloadOpen = false">No</button>
+            <button
+              class="cursor-pointer rounded-[15px] border border-[#ccc] bg-white px-[30px] py-2.5 text-body"
+              @click="downloadOpen = false"
+            >
+              No
+            </button>
           </div>
         </div>
       </BaseModal>
@@ -218,208 +250,13 @@ function confirmAction() {
 </template>
 
 <style scoped>
-.drumkit {
-  margin-top: 60px;
-  min-height: 80vh;
-  padding: 2rem 15px;
+/* scoped-exception: v-html drumkit description */
+.drumkit-about :deep(p) {
+  margin: 0 0 0.75rem;
 }
 
-.page-loading {
-  display: flex;
-  justify-content: center;
-  padding: 4rem;
-}
-
-.price-tag-paid,
-.price-tag-free {
-  border-radius: 5px !important;
-  padding: 3px 10px !important;
-  font-weight: bold !important;
-  font-size: 1.1rem;
-}
-
-.price-tag-free {
-  background: white !important;
-  color: black !important;
-}
-
-h3 .price-tag-free {
-  background: #11111177 !important;
-  color: white !important;
-}
-
-.price-tag-paid {
-  background: orangered !important;
-  color: white !important;
-}
-
-.drumkit-action {
-  margin-top: 20px;
-  display: flex;
-  justify-content: space-around;
-}
-
-.btn-proceed {
-  background-color: #0f6674;
-  padding: 10px 50px;
-  color: white;
-  font-weight: bolder;
-  border: 0;
-  border-radius: 15px;
-}
-
-.btn-cancel {
-  background-color: orangered;
-  padding: 10px 50px;
-  color: white;
-  font-weight: bolder;
-  border: 0;
-  border-radius: 15px;
-}
-
-.drumkit-question {
-  font-size: 1.4rem;
-}
-
-.lds-dual-ring {
-  display: inline-block;
-  width: 80px;
-  height: 80px;
-}
-
-.lds-dual-ring::after {
-  position: absolute;
-  top: 50%;
-  left: 47%;
-  content: ' ';
-  display: block;
-  width: 64px;
-  height: 64px;
-  margin: auto;
-  border-radius: 50%;
-  border: 6px solid orangered;
-  border-color: orangered transparent orangered transparent;
-  animation: lds-dual-ring 1.2s linear infinite;
-}
-
-@keyframes lds-dual-ring {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-.kit-sample-img {
-  display: flex;
-  flex-direction: column;
-}
-
-.drumkit-outer {
-  margin: 50px auto 0;
-  display: flex;
-  justify-content: space-around;
-  width: 78vw;
-  padding: 10px;
-  background-color: white;
-  border-radius: 10px;
-  position: relative;
-}
-
-.drumkit-inner {
-  display: flex;
-  gap: 2rem;
-  width: 100%;
-  padding: 1rem;
-}
-
-.drumkit-header {
-  height: 320px;
-  background-size: cover;
-  background-position: center;
-  border-radius: 8px;
-}
-
-.drumkit-info {
-  padding-top: 2rem;
-}
-
-.drumkit-info p {
-  color: #333;
-}
-
-.play-kit {
-  border: 1px solid orangered;
-  background: #fff;
-  color: orangered;
-  border-radius: 20px;
-  padding: 0.4rem 1rem;
-  margin-top: 0.5rem;
-  cursor: pointer;
-}
-
-.updates {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.75rem;
-  position: absolute;
-  right: 1.5rem;
-  top: 1.5rem;
-}
-
-.download-drumkit,
-.share-drumkit {
-  height: 44px;
-  width: 44px;
-  border: 0;
-  border-radius: 50%;
-  color: #fff;
-  cursor: pointer;
-}
-
-.share-drumkit {
-  background: #111;
-}
-
-.m-kit {
-  display: none;
-}
-
-@media (max-width: 1024px) {
-  .drumkit-outer {
-    width: 92vw;
-  }
-}
-
-@media (max-width: 760px) {
-  .drumkit-outer {
-    display: none;
-  }
-
-  .m-kit {
-    display: block;
-    margin-top: 2rem;
-  }
-
-  .m-kit-header {
-    height: 300px;
-    background-size: cover;
-    background-position: center;
-    border-radius: 8px;
-    position: relative;
-  }
-
-  .m-kit-info {
-    padding: 1rem 0.5rem;
-  }
-
-  .updates {
-    position: static;
-    flex-direction: row;
-    justify-content: flex-end;
-    padding: 1rem;
-  }
+.drumkit-about :deep(ul),
+.drumkit-about :deep(ol) {
+  margin: 0 0 0.75rem 1.25rem;
 }
 </style>

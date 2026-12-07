@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import type { Drumkit, Paginated } from "#shared/types";
 
 definePageMeta({
@@ -49,22 +49,19 @@ function viewDrumkit(kit: Drumkit) {
 </script>
 
 <template>
-  <div class="front-drumkits">
-    <div class="frontkits-container">
-      <div class="drumkit-menu px-3 py-3">
-        <h3>Drumkits</h3>
+  <div class="mt-[60px] flex min-h-[83vh] w-full items-start justify-center py-4 max-[761px]:mt-[56px]">
+    <div class="flex min-h-[80vh] w-3/4 flex-col rounded-[10px] bg-white max-[1024px]:w-[92%] max-[761px]:w-[96%]">
+      <div class="flex items-center justify-between gap-4 border-b-[3px] border-[#11111155] px-3 py-3 max-[761px]:flex-col max-[761px]:items-stretch">
+        <h3 class="m-0 text-[1.75rem] font-medium">Drumkits</h3>
         <SearchInput v-model="search" placeholder="Search Drumkit ..." />
       </div>
 
       <div
-        class="px-3 pt-3 frontkits"
-        :class="{
-          'd-flex justify-content-between': drumkits.length > 2,
-          'd-flex justify-content-center': drumkits.length === 1,
-        }"
+        class="flex flex-1 flex-wrap px-3 pt-3"
+        :class="drumkits.length === 1 ? 'justify-center' : 'justify-between'"
       >
-        <div v-if="pending" class="page-loading">
-          <div class="lds-dual-ring" />
+        <div v-if="pending" class="flex w-full justify-center p-12">
+          <div class="h-16 w-16 animate-spin rounded-full border-[6px] border-accent border-y-transparent" aria-label="Loading" />
         </div>
 
         <EmptyState
@@ -74,41 +71,26 @@ function viewDrumkit(kit: Drumkit) {
         />
 
         <template v-else>
-          <a
+          <DrumkitCard
             v-for="kit in searchableDrumkits"
             :key="kit.id"
-            href="#"
-            class="mobile-kit"
-            :class="{ 'm-2': drumkits.length === 2 }"
-            @click.prevent="viewDrumkit(kit)"
-          >
-            <figure
-              class="col-xs-12"
-              :style="{ backgroundImage: `url(${kit.image})` }"
-            >
-              <div :class="kit.isFree ? 'free' : 'date'">
-                <span class="card-date-day">{{ kit.dprice }}</span>
-              </div>
-              <figcaption>
-                <h4><span>{{ kit.title }}</span></h4>
-                <p>{{ kit.type }}</p>
-              </figcaption>
-            </figure>
-          </a>
+            :kit="kit"
+            @view="viewDrumkit"
+          />
 
           <EmptyState
             v-if="!searchableDrumkits.length"
             title="No drumkits found"
             :message="
               search
-                ? `Nothing matches “${search}”.`
+                ? `Nothing matches &quot;${search}&quot;.`
                 : 'There are no drumkits yet.'
             "
           />
         </template>
       </div>
 
-      <div class="drumkit-controls px-4">
+      <div class="flex justify-end px-4 pb-2">
         <PaginationControls
           v-if="meta"
           :current-page="meta.current_page"
@@ -120,110 +102,3 @@ function viewDrumkit(kit: Drumkit) {
     </div>
   </div>
 </template>
-
-<style scoped>
-.front-drumkits {
-  margin-top: 60px;
-  width: 99.5vw;
-  min-height: 83vh;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 1rem 0;
-}
-
-.frontkits-container {
-  display: flex;
-  flex-direction: column;
-  border-radius: 10px;
-  width: 75%;
-  min-height: 80vh;
-  background-color: #ffffff;
-  box-shadow: #11111122;
-}
-
-.drumkit-menu {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  border-bottom: 3px #11111155 solid;
-}
-
-.drumkit-menu h3 {
-  margin: 0;
-}
-
-.frontkits {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  flex: 1;
-}
-
-.frontkits .mobile-kit {
-  text-decoration: none;
-}
-
-.drumkit-controls {
-  display: flex;
-  justify-content: flex-end;
-  padding-bottom: 0.5rem;
-}
-
-.page-loading {
-  display: flex;
-  justify-content: center;
-  padding: 3rem;
-  width: 100%;
-}
-
-.lds-dual-ring {
-  display: inline-block;
-  width: 80px;
-  height: 80px;
-}
-
-.lds-dual-ring::after {
-  content: ' ';
-  display: block;
-  width: 64px;
-  height: 64px;
-  margin: 8px;
-  border-radius: 50%;
-  border: 6px solid orangered;
-  border-color: orangered transparent orangered transparent;
-  animation: lds-dual-ring 1.2s linear infinite;
-}
-
-@keyframes lds-dual-ring {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@media (max-width: 1024px) {
-  .frontkits-container {
-    width: 92%;
-  }
-}
-
-@media (max-width: 760px) {
-  .front-drumkits {
-    margin-top: 56px;
-  }
-
-  .frontkits-container {
-    width: 96%;
-  }
-
-  .drumkit-menu {
-    flex-direction: column;
-    align-items: stretch;
-  }
-}
-</style>

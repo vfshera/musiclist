@@ -64,9 +64,9 @@ function submit() {
 </script>
 
 <template>
-  <form class="blog-form" @submit.prevent="submit">
-    <div class="row">
-      <div class="col-md-5">
+  <form class="p-1" @submit.prevent="submit">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div>
         <FileInput
           v-model="image"
           label="Choose Image"
@@ -75,12 +75,12 @@ function submit() {
           hint="6000px by 4000px"
         />
 
-        <div class="form-group">
-          <label for="blog-category">Category</label>
+        <div class="mb-4">
+          <label for="blog-category" class="mb-1 block text-sm font-medium text-body">Category</label>
           <select
             id="blog-category"
             v-model="category"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             required
           >
             <option value="" disabled>Choose Category</option>
@@ -95,70 +95,44 @@ function submit() {
         </div>
       </div>
 
-      <div class="col-md-7">
-        <div class="form-group">
-          <label for="blog-title">Blog Title</label>
+      <div>
+        <div class="mb-4">
+          <label for="blog-title" class="mb-1 block text-sm font-medium text-body">Blog Title</label>
           <input
             id="blog-title"
             v-model="title"
             required
             type="text"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             placeholder="Blog title goes here ...."
           >
         </div>
 
-        <div class="form-group">
-          <label for="blog-link">
-            Link <i class="ti-link" aria-hidden="true" />
-            <span class="badge badge-info">(optional)</span>
+        <div class="mb-4">
+          <label for="blog-link" class="mb-1 block text-sm font-medium text-body">
+            Link <Icon name="lucide:link" class="inline h-4 w-4" aria-hidden="true" />
+            <span class="ml-1 rounded bg-[#e8f4fd] px-1.5 py-0.5 text-[11px] text-[#31708f]">(optional)</span>
           </label>
           <input
             id="blog-link"
             v-model="reflink"
             type="text"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             placeholder="Link to more resources eg Fb link, Youtube etc ...."
           >
         </div>
       </div>
     </div>
 
-    <div class="blog-content">
+    <div class="mt-4">
       <RichTextEditor v-model="content" />
-      <div class="typing-progress">
+      <div class="mt-1.5 flex items-center justify-center text-[0.8rem] text-[#777]">
         <span>{{ characterCount }} / 982 Characters</span>
       </div>
     </div>
 
-    <div class="blog-form__actions">
+    <div class="mt-4 flex justify-end gap-2">
       <slot name="actions" :submitting="submitting" />
     </div>
   </form>
 </template>
-
-<style scoped>
-.blog-form {
-  padding: 0.25rem;
-}
-
-.blog-content {
-  margin-top: 1rem;
-}
-
-.typing-progress {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 0.35rem;
-  color: #777;
-  font-size: 0.8rem;
-}
-
-.blog-form__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-</style>

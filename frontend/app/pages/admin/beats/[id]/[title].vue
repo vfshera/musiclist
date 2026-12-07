@@ -75,9 +75,9 @@ async function remove() {
 </script>
 
 <template>
-  <div class="beat-container p-2">
-    <div v-if="pending" class="page-loading">
-      <div class="lds-dual-ring" />
+  <div class="p-2">
+    <div v-if="pending">
+      <LoadingSpinner />
     </div>
 
     <EmptyState
@@ -85,72 +85,76 @@ async function remove() {
       title="Beat not found"
       message="It may have been deleted."
     >
-      <NuxtLink to="/admin/beats" class="btn btn-primary">Back to beats</NuxtLink>
+      <NuxtLink to="/admin/beats" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white">Back to beats</NuxtLink>
     </EmptyState>
 
-    <div v-else class="beat">
-      <div class="beat-header">
-        <button class="back-btn" aria-label="Go back" @click="router.back()">
-          <i class="ti-arrow-left" aria-hidden="true" />
+    <div v-else class="min-h-[70vh] rounded-[10px] bg-white pb-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 p-4">
+        <button
+          class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[#111111cc] text-white transition duration-300 hover:scale-110 hover:bg-[#cccccc99] hover:text-[#111111]"
+          aria-label="Go back"
+          @click="router.back()"
+        >
+          <Icon name="lucide:arrow-left" aria-hidden="true" />
         </button>
 
-        <div class="beat-title">
+        <div class="min-w-0 flex-1">
           <SimplePlayer
             :music="{ title: beat.title, cover: beat.cover, sample: beat.sample }"
           />
         </div>
 
-        <div class="updates p-2">
+        <div class="flex gap-2 p-2">
           <button
-            class="edit-beat"
+            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[#007bff] text-white transition duration-300 hover:scale-110"
             aria-label="Edit beat"
             @click="editOpen = true"
           >
-            <i class="ti-pencil" aria-hidden="true" />
+            <Icon name="lucide:pencil" aria-hidden="true" />
           </button>
           <button
-            class="delete-beat"
+            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[orangered] text-white transition duration-300 hover:scale-110"
             aria-label="Delete beat"
             @click="remove"
           >
-            <i class="ti-trash" aria-hidden="true" />
+            <Icon name="lucide:trash-2" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <div class="beat-cover-info pt-2 px-3">
-        <div class="beat-cover">
-          <img :src="beat.cover" :alt="beat.title" height="300">
+      <div class="flex flex-col items-center gap-8 px-3 pt-2 md:flex-row md:items-start">
+        <div class="w-full max-w-[320px]">
+          <img class="w-full rounded-lg object-cover" :src="beat.cover" :alt="beat.title" height="300">
         </div>
 
-        <div class="beat-info">
-          <h3>Details</h3>
-          <div class="d-flex pt-3">
-            <span class="font-weight-bold">TAGS :</span>
-            <div class="beat-tags d-flex flex-wrap">
+        <div class="flex-1 pt-4">
+          <h3 class="mb-2 text-[1.75rem] font-medium leading-tight">Details</h3>
+          <div class="flex pt-3">
+            <span class="font-bold">TAGS :</span>
+            <div class="flex flex-wrap">
               <span
                 v-for="tag in beat.tags.split(',')"
                 :key="tag"
-                class="mx-1 badge badge-dark py-1 px-3"
+                class="mx-1 inline-flex rounded bg-[#343a40] px-3 py-1 text-xs text-white"
               >
                 #{{ tag }}
               </span>
             </div>
           </div>
 
-          <div class="beat-about pt-2">
-            <span class="font-weight-bold">BPM &amp; KEY : </span>{{ beat.bpmkey }}
+          <div class="pt-2">
+            <span class="font-bold">BPM &amp; KEY : </span>{{ beat.bpmkey }}
           </div>
 
           <div class="pt-2">
-            <span class="font-weight-bold">{{ beat.title }}</span> is
+            <span class="font-bold">{{ beat.title }}</span> is
             {{ beat.isPaid ? 'For Sale' : 'Not For Sale' }}.
-            <div class="pt-2 font-weight-bold">Pick Your Package Below :</div>
-            <div class="beat-license">
+            <div class="pt-2 font-bold">Pick Your Package Below :</div>
+            <div class="mt-4 flex flex-wrap gap-4">
               <button
                 v-for="license in licenses"
                 :key="license.label"
-                :class="license.label.toLowerCase()"
+                class="cursor-pointer rounded-lg border-0 px-5 py-3 font-semibold text-[#111]"
                 :disabled="!license.price"
               >
                 {{ license.label }}
@@ -171,10 +175,10 @@ async function remove() {
         @submit="update"
       >
         <template #actions="{ submitting: busy }">
-          <button type="button" class="btn btn-secondary" @click="editOpen = false">
+          <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white" @click="editOpen = false">
             Cancel
           </button>
-          <button type="submit" class="btn btn-primary" :disabled="busy">
+          <button type="submit" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white" :disabled="busy">
             {{ busy ? 'Posting...' : 'Update' }}
           </button>
         </template>
@@ -182,154 +186,3 @@ async function remove() {
     </BaseModal>
   </div>
 </template>
-
-<style scoped>
-.page-loading {
-  display: flex;
-  justify-content: center;
-  padding: 4rem;
-}
-
-.beat {
-  background: #fff;
-  border-radius: 10px;
-  min-height: 70vh;
-  padding-bottom: 1.5rem;
-}
-
-.beat-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem;
-}
-
-.back-btn {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 25px;
-  background-color: #111111cc;
-  color: white;
-  transition: 0.4s ease-in-out;
-}
-
-.back-btn:hover {
-  background-color: #cccccc99;
-  color: #111111;
-  transform: scale(1.1);
-}
-
-.beat-title {
-  flex: 1;
-}
-
-.updates {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.edit-beat,
-.delete-beat {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 25px;
-  color: white;
-  transition: 0.4s ease-in-out;
-}
-
-.edit-beat {
-  background-color: #007bff;
-}
-
-.delete-beat {
-  background-color: orangered;
-}
-
-.edit-beat:hover,
-.delete-beat:hover {
-  transform: scale(1.1);
-}
-
-.beat-cover-info {
-  display: flex;
-  gap: 2rem;
-  align-items: flex-start;
-}
-
-.beat-cover img {
-  width: 100%;
-  max-width: 320px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-.beat-info {
-  flex: 1;
-  padding-top: 1rem;
-}
-
-.beat-license {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
-  flex-wrap: wrap;
-}
-
-.beat-license button {
-  border: 0;
-  border-radius: 8px;
-  padding: 0.75rem 1.25rem;
-  color: #111;
-  font-weight: 600;
-}
-
-.bronze {
-  background: #cd7f32;
-}
-
-.silver {
-  background: #c0c0c0;
-}
-
-.gold {
-  background: #ffd700;
-}
-
-.lds-dual-ring {
-  display: inline-block;
-  width: 80px;
-  height: 80px;
-}
-
-.lds-dual-ring::after {
-  content: ' ';
-  display: block;
-  width: 64px;
-  height: 64px;
-  margin: 8px;
-  border-radius: 50%;
-  border: 6px solid orangered;
-  border-color: orangered transparent orangered transparent;
-  animation: lds-dual-ring 1.2s linear infinite;
-}
-
-@keyframes lds-dual-ring {
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@media (max-width: 760px) {
-  .beat-cover-info {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .beat-header {
-    flex-wrap: wrap;
-  }
-}
-</style>

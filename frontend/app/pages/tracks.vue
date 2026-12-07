@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import type { Beat, Paginated } from "#shared/types";
 
 definePageMeta({
@@ -67,16 +67,16 @@ function viewBeat(track: Beat) {
 </script>
 
 <template>
-  <div class="front-beats">
-    <div class="front-beats-container">
-      <div class="beat-menu px-3 py-3">
-        <h3>Beats</h3>
+  <div class="mt-[60px] flex min-h-[83vh] items-start justify-center py-8 max-[761px]:mt-[56px]">
+    <div class="flex min-h-[70vh] w-3/4 flex-col rounded-[10px] max-[1024px]:w-[90%] max-[761px]:w-[96%]">
+      <div class="flex items-center justify-between gap-4 border-b-[3px] border-[#11111155] px-3 py-3 max-[761px]:flex-col max-[761px]:items-stretch">
+        <h3 class="m-0 text-[1.75rem] font-medium">Beats</h3>
         <SearchInput v-model="search" placeholder="Search Beats ..." />
       </div>
 
-      <div class="front-beat-cards px-2 pt-2">
-        <div v-if="pending" class="page-loading">
-          <div class="lds-dual-ring" />
+      <div class="flex flex-col bg-[#ebecf111] px-2 pt-2">
+        <div v-if="pending" class="flex justify-center p-12">
+          <div class="h-16 w-16 animate-spin rounded-full border-[6px] border-[#111] border-t-transparent" aria-label="Loading" />
         </div>
 
         <EmptyState
@@ -86,12 +86,12 @@ function viewBeat(track: Beat) {
         />
 
         <template v-else>
-          <div id="labels" class="track-labels row">
-            <div id="cover" class="col-md-1">COVER</div>
-            <div id="title" class="col-md-4">TITLE</div>
-            <div id="bpm" class="col-md-2">BPM &amp; KEY</div>
-            <div id="actions" class="col-md-4">TAGS</div>
-            <div id="price" class="col-md-1 text-center">LICENSE</div>
+          <div class="my-[2px] flex items-center rounded-[3px] bg-[#c6c8ca22] p-[3px] font-bold max-[761px]:hidden">
+            <div class="w-[8.333%]">COVER</div>
+            <div class="w-[33.333%]">TITLE</div>
+            <div class="w-[16.666%]">BPM &amp; KEY</div>
+            <div class="w-[33.333%]">TAGS</div>
+            <div class="w-[8.333%] text-center">LICENSE</div>
           </div>
 
           <TrackCard
@@ -108,12 +108,12 @@ function viewBeat(track: Beat) {
           <EmptyState
             v-if="!searchableBeats.length"
             title="No beats found"
-            :message="search ? `Nothing matches “${search}”.` : 'There are no beats yet.'"
+            :message="search ? `Nothing matches &quot;${search}&quot;.` : 'There are no beats yet.'"
           />
         </template>
       </div>
 
-      <div class="beat-controls px-4">
+      <div class="flex justify-end px-4">
         <PaginationControls
           v-if="meta"
           :current-page="meta.current_page"
@@ -125,86 +125,3 @@ function viewBeat(track: Beat) {
     </div>
   </div>
 </template>
-
-<style scoped>
-.front-beats {
-  margin-top: 60px;
-  min-height: 83vh;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 2rem 0;
-}
-
-.front-beats-container {
-  display: flex;
-  flex-direction: column;
-  border-radius: 10px;
-  width: 75%;
-  min-height: 70vh;
-}
-
-.beat-menu {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 3px #11111155 solid;
-  gap: 1rem;
-}
-
-.beat-menu h3 {
-  margin: 0;
-}
-
-.front-beat-cards {
-  display: flex;
-  flex-direction: column;
-  background-color: #ebecf111;
-}
-
-.track-labels {
-  background-color: #c6c8ca22;
-  margin: 2px 0;
-  padding: 3px;
-  display: flex;
-  align-items: center;
-  border-radius: 3px;
-  font-weight: bold;
-}
-
-.beat-controls {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.page-loading {
-  display: flex;
-  justify-content: center;
-  padding: 3rem;
-}
-
-@media (max-width: 1024px) {
-  .front-beats-container {
-    width: 90%;
-  }
-}
-
-@media (max-width: 760px) {
-  .front-beats {
-    margin-top: 56px;
-  }
-
-  .front-beats-container {
-    width: 96%;
-  }
-
-  .beat-menu {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .track-labels {
-    display: none;
-  }
-}
-</style>

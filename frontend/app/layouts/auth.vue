@@ -8,34 +8,12 @@ useHead({
 </script>
 
 <template>
-  <div class="auth-shell">
-    <NuxtLink to="/" class="auth-shell__brand">
-      <img :src="site.logo" :alt="`${site.name} logo`">
+  <div class="flex min-h-screen flex-col items-center justify-center bg-[#111] p-8">
+    <NuxtLink to="/" class="mb-8">
+      <img class="h-20" :src="site.logo" :alt="`${site.name} logo`">
     </NuxtLink>
-    <main class="auth-shell__main">
+    <main class="w-full max-w-[420px]">
       <slot />
     </main>
   </div>
 </template>
-
-<style scoped>
-.auth-shell {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  background: #111;
-}
-
-.auth-shell__brand img {
-  height: 80px;
-  margin-bottom: 2rem;
-}
-
-.auth-shell__main {
-  width: 100%;
-  max-width: 420px;
-}
-</style>

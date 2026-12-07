@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 const open = defineModel<boolean>("open", { required: true });
 
 const cart = useCartStore();
@@ -18,40 +18,40 @@ function checkout() {
 
 <template>
   <BaseModal v-model:open="open" title="Cart" size="lg">
-    <div class="mini-cart">
-      <div v-if="cart.beats.length" class="beat-cart pb-2">
-        <h5 class="row ml-1 font-weight-bold">Beats ( {{ cart.beats.length }} )</h5>
-        <hr>
+    <div>
+      <div v-if="cart.beats.length" class="pb-2">
+        <h5 class="ml-1 text-[1.25rem] font-bold text-body">Beats ( {{ cart.beats.length }} )</h5>
+        <hr class="my-3 border-0 border-t border-[#dee2e6]">
         <div
           v-for="beat in cart.beats"
           :key="`beat-${beat.id}`"
-          class="cart-item d-flex justify-content-center align-items-center mb-2"
+          class="mb-2 flex items-center justify-center gap-2 max-[767px]:flex-wrap"
         >
-          <div class="cart-item-image col-md-2">
+          <div class="w-[16.666%] max-[767px]:w-auto">
             <img
-              style="height: 60px; width: 60px"
+              class="h-[60px] w-[60px] object-cover"
               :src="beat.cover"
               :alt="`${beat.title} Beat Cover`"
             >
           </div>
-          <div class="cart-item-title col-md-4">{{ beat.title }}</div>
-          <div class="cart-item-price col-md-3">
+          <div class="w-[33.333%] max-[767px]:w-auto max-[767px]:flex-1">{{ beat.title }}</div>
+          <div class="w-[25%] max-[767px]:w-full">
             <label class="sr-only" :for="`license-${beat.id}`">License</label>
             <select
               :id="`license-${beat.id}`"
-              class="form-control"
+              class="block w-full rounded border border-[#ced4da] bg-white px-3 py-[0.375rem] text-base leading-normal text-[#495057] outline-none focus:border-[#80bdff]"
               :value="beat.Purchase"
               @change="cart.setLicense(beat.id, ($event.target as HTMLSelectElement).value as 'BSC' | 'PRE' | 'UNL')"
             >
               <option v-for="license in licenses" :key="license.code" :value="license.code">
-                {{ license.code }} — {{ license.label }}
+                {{ license.code }} - {{ license.label }}
               </option>
             </select>
           </div>
-          <div class="remove-cart-item col-md-1">
+          <div class="flex w-[8.333%] justify-center max-[767px]:w-auto">
             <button
               type="button"
-              class="remove-cart-item__btn"
+              class="cursor-pointer rounded-full border-0 bg-transparent px-2 py-[2px] text-[1.25rem] leading-none text-accent transition-transform duration-75 hover:scale-125 hover:bg-[#8c8c8c11]"
               :aria-label="`Remove ${beat.title} from cart`"
               @click="cart.removeBeat(beat.id)"
             >
@@ -61,27 +61,27 @@ function checkout() {
         </div>
       </div>
 
-      <div v-if="cart.kits.length" class="kit-cart px-2">
-        <h5 class="row ml-1 font-weight-bold">Drumkits ( {{ cart.kits.length }} )</h5>
-        <hr>
+      <div v-if="cart.kits.length" class="px-2">
+        <h5 class="ml-1 text-[1.25rem] font-bold text-body">Drumkits ( {{ cart.kits.length }} )</h5>
+        <hr class="my-3 border-0 border-t border-[#dee2e6]">
         <div
           v-for="kit in cart.kits"
           :key="`kit-${kit.id}`"
-          class="cart-item d-flex justify-content-center align-items-center mb-2"
+          class="mb-2 flex items-center justify-center gap-2 max-[767px]:flex-wrap"
         >
-          <div class="cart-item-image col-md-2">
+          <div class="w-[16.666%] max-[767px]:w-auto">
             <img
-              style="height: 60px; width: 60px"
+              class="h-[60px] w-[60px] object-cover"
               :src="kit.image"
               :alt="`${kit.title} Kit Cover`"
             >
           </div>
-          <div class="cart-item-title col-md-6">{{ kit.title }}</div>
-          <div class="cart-item-price col-md-3">$ {{ kit.price }}</div>
-          <div class="remove-cart-item col-md-1">
+          <div class="w-[50%] max-[767px]:w-auto max-[767px]:flex-1">{{ kit.title }}</div>
+          <div class="w-[25%] max-[767px]:w-auto">$ {{ kit.price }}</div>
+          <div class="flex w-[8.333%] justify-center max-[767px]:w-auto">
             <button
               type="button"
-              class="remove-cart-item__btn"
+              class="cursor-pointer rounded-full border-0 bg-transparent px-2 py-[2px] text-[1.25rem] leading-none text-accent transition-transform duration-75 hover:scale-125 hover:bg-[#8c8c8c11]"
               :aria-label="`Remove ${kit.title} from cart`"
               @click="cart.removeKit(kit.id)"
             >
@@ -91,16 +91,20 @@ function checkout() {
         </div>
       </div>
 
-      <p v-if="cart.isEmpty" class="text-center my-3">Your cart is empty.</p>
+      <p v-if="cart.isEmpty" class="my-3 text-center text-body">Your cart is empty.</p>
     </div>
 
     <template #footer>
-      <button type="button" class="btn btn-secondary" @click="open = false">
+      <button
+        type="button"
+        class="cursor-pointer rounded border border-[#6c757d] bg-[#6c757d] px-3 py-[0.375rem] text-base text-white transition-colors hover:bg-[#5a6268]"
+        @click="open = false"
+      >
         Continue Shopping
       </button>
       <button
         type="button"
-        class="btn btn-primary"
+        class="cursor-pointer rounded border border-[#007bff] bg-[#007bff] px-3 py-[0.375rem] text-base text-white transition-colors hover:bg-[#0069d9] disabled:cursor-not-allowed disabled:opacity-65"
         :disabled="cart.isEmpty"
         @click="checkout"
       >
@@ -109,30 +113,3 @@ function checkout() {
     </template>
   </BaseModal>
 </template>
-
-<style scoped>
-.remove-cart-item {
-  transform: scale(1.5);
-  color: orangered;
-  transition: 0.9ms ease-in-out;
-}
-
-.remove-cart-item:hover {
-  transform: scale(2);
-}
-
-.remove-cart-item__btn {
-  cursor: pointer;
-  padding: 2px 8px;
-  border: 0;
-  background: transparent;
-  border-radius: 50%;
-  color: orangered;
-  font-size: 1.25rem;
-  line-height: 1;
-}
-
-.remove-cart-item__btn:hover {
-  background-color: #8c8c8c11;
-}
-</style>

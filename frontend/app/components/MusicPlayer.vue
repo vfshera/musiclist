@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 const player = usePlayerStore();
 
 const progressBar = ref<HTMLElement | null>(null);
@@ -35,63 +35,62 @@ function volumeFromEvent(event: MouseEvent) {
 <template>
   <div
     v-show="player.isVisible && player.song"
-    class="music-player"
-    :class="{ 'player-full': player.isExpanded }"
+    class="z-[100] h-[60px] w-full bg-[#111]"
+    :class="player.isExpanded ? 'fixed bottom-0' : ''"
   >
-    <div class="player container">
-      <div class="song-cover">
+    <div class="mx-auto flex h-full w-full items-center justify-between px-[15px] text-white bs-sm:max-w-[540px] md:max-w-[720px] bs-lg:max-w-[960px] bs-xl:max-w-[1140px]">
+      <div class="hidden h-full w-[10%] flex-col justify-center min-[761px]:flex">
         <img
-          :class="{ 'music-fx': player.isPlaying }"
+          :class="player.isPlaying ? 'shadow-[1px_1px_orangered]' : ''"
+          class="h-[70%] w-1/2 rounded-[5px] object-cover"
           :src="player.song?.cover"
           :alt="`${player.song?.title ?? 'Song'} cover`"
         >
       </div>
 
-      <div class="player-controls">
-        <div class="player-btns">
+      <div class="flex w-full items-center justify-between min-[761px]:w-[90%]">
+        <div class="flex w-[20%] items-center justify-between min-[761px]:w-[12%]">
           <button
             type="button"
-            class="player-icon-btn prev"
+            class="flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-inherit"
             aria-label="Back 5 seconds"
             @click="player.skip(-5)"
           >
-            <span class="ti-control-skip-backward" aria-hidden="true" />
+            <Icon name="lucide:skip-back" class="size-[1.4em] cursor-pointer transition-colors duration-75 hover:text-accent" aria-hidden="true" />
           </button>
           <button
             type="button"
-            class="player-icon-btn play"
+            class="flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-inherit"
             :aria-label="player.isPlaying ? 'Pause' : 'Play'"
             @click="player.toggle()"
           >
-            <span
-              class="play-pause"
-              :class="{
-                'ti-control-play': !player.isPlaying,
-                'ti-control-pause playing': player.isPlaying,
-              }"
+            <Icon
+              :name="player.isPlaying ? 'lucide:pause' : 'lucide:play'"
+              class="size-[1.6em] cursor-pointer rounded-xl transition-[background-color,color,padding] duration-75 hover:bg-white/[0.08] hover:p-[10px] hover:text-accent"
+              :class="player.isPlaying ? 'rounded-xl border-2 border-solid border-accent bg-white/[0.08] p-[7px]' : ''"
               aria-hidden="true"
             />
           </button>
           <button
             type="button"
-            class="player-icon-btn next"
+            class="flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-inherit"
             aria-label="Forward 5 seconds"
             @click="player.skip(5)"
           >
-            <span class="ti-control-skip-forward" aria-hidden="true" />
+            <Icon name="lucide:skip-forward" class="size-[1.4em] cursor-pointer transition-colors duration-75 hover:text-accent" aria-hidden="true" />
           </button>
         </div>
 
-        <div class="player-info">
-          <div class="current-time">{{ player.formatTime(player.currentTime) }}</div>
-          <div class="about-song">
-            <div class="song-info" :class="{ 'name-playing': player.isPlaying }">
+        <div class="flex w-[73%] items-center justify-center">
+          <div class="text-[0.8rem] font-semibold min-[761px]:text-base">{{ player.formatTime(player.currentTime) }}</div>
+          <div class="flex w-[62%] flex-col items-center justify-center min-[761px]:w-[70%]">
+            <div class="font-bold" :class="{ 'name-playing': player.isPlaying }">
               {{ player.song?.title }}
             </div>
-            <div class="song-progress">
+            <div class="flex w-full items-center justify-center">
               <div
                 ref="progressBar"
-                class="song-progress-bar"
+                class="mt-[7px] h-[5px] w-[80%] cursor-pointer rounded-[10px] bg-white"
                 role="slider"
                 tabindex="0"
                 aria-label="Seek"
@@ -100,25 +99,29 @@ function volumeFromEvent(event: MouseEvent) {
                 :aria-valuenow="Math.round(player.currentTime)"
                 @click="seekFromEvent"
               >
-                <div class="seeker" :style="{ width: `${progress}%` }" />
+                <div class="h-full rounded-[7px] bg-accent" :style="{ width: `${progress}%` }" />
               </div>
             </div>
           </div>
-          <div class="end-time">{{ player.formatTime(player.duration) }}</div>
+          <div class="text-[0.8rem] font-semibold min-[761px]:text-base">{{ player.formatTime(player.duration) }}</div>
         </div>
 
-        <div class="right-controls">
+        <div class="relative flex w-[22%] items-center justify-between min-[761px]:w-[15%]">
           <button
             type="button"
-            class="player-icon-btn volume-btn"
+            class="flex w-[20%] cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-inherit"
             :aria-label="player.muted ? 'Unmute' : 'Mute'"
             @click="player.toggleMute()"
           >
-            <span id="vol-state" class="ti-volume" aria-hidden="true" />
+            <Icon
+              :name="player.muted ? 'lucide:volume-x' : 'lucide:volume-2'"
+              class="size-[1.4em] cursor-pointer transition-colors duration-75 hover:text-accent"
+              aria-hidden="true"
+            />
           </button>
           <div
             ref="volumeBar"
-            class="vol-bg"
+            class="h-[5px] w-[75%] cursor-pointer rounded-[5px] bg-white/[0.067]"
             role="slider"
             tabindex="0"
             aria-label="Volume"
@@ -127,19 +130,17 @@ function volumeFromEvent(event: MouseEvent) {
             :aria-valuenow="volumePercent"
             @click="volumeFromEvent"
           >
-            <div class="vol-seeker" :style="{ width: `${volumePercent}%` }" />
+            <div class="h-full rounded-[5px] bg-accent" :style="{ width: `${volumePercent}%` }" />
           </div>
           <button
             type="button"
-            class="mini-player"
+            class="absolute right-[5%] flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[20px] border-0 bg-transparent hover:border hover:border-solid hover:border-white/[0.133]"
             :aria-label="player.isExpanded ? 'Collapse player' : 'Expand player'"
             @click="player.toggleExpanded()"
           >
-            <span
-              :class="{
-                'ti-pin2': !player.isExpanded,
-                'ti-angle-down': player.isExpanded,
-              }"
+            <Icon
+              :name="player.isExpanded ? 'lucide:chevron-down' : 'lucide:pin'"
+              class="mini-player-icon size-5"
               aria-hidden="true"
             />
           </button>
@@ -150,15 +151,22 @@ function volumeFromEvent(event: MouseEvent) {
 </template>
 
 <style scoped>
-.ti-angle-down,
-.ti-pin2 {
-  font-size: 0.8em !important;
+/* scoped-exception: legacy mini-player pulse and animated gradient title */
+.mini-player-icon {
+  color: #ff4500;
+  animation: xbutton 1s linear infinite;
 }
 
-.song-info {
-  font-weight: bold;
+@keyframes xbutton {
+  0% {
+    color: #ff4500;
+  }
+  80% {
+    color: #ff4500cc;
+  }
 }
 
+/* scoped-exception: animated gradient title while playing */
 .name-playing {
   background: linear-gradient(
     90deg,
@@ -191,245 +199,6 @@ function volumeFromEvent(event: MouseEvent) {
   }
   100% {
     background-position: 1000%;
-  }
-}
-
-.mini-player {
-  position: absolute;
-  right: 5%;
-  height: 30px;
-  width: 30px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border: 0;
-  background: transparent;
-  border-radius: 20px;
-  cursor: pointer;
-}
-
-.mini-player:hover {
-  border: 1px #ffffff22 solid;
-}
-
-@keyframes xbutton {
-  0% {
-    color: #ff4500;
-  }
-  80% {
-    color: #ff4500cc;
-  }
-}
-
-.mini-player span {
-  color: #ff4500;
-  animation: xbutton 1s linear infinite;
-  font-size: 20px;
-  transform: scale(1.4);
-  transition: 10ms ease-in-out;
-}
-
-.mini-player span:hover {
-  font-size: 25px;
-  transform: scale(1.5);
-}
-
-.music-fx {
-  box-shadow: 1px 1px orangered;
-}
-
-.ti-control-skip-forward,
-.ti-control-skip-backward,
-.ti-control-play,
-.ti-control-pause,
-.ti-volume {
-  font-size: 1.4em;
-  transition: 5ms ease-in-out;
-  cursor: pointer;
-}
-
-.ti-control-play,
-.ti-control-pause {
-  font-size: 1.6em;
-}
-
-.player-icon-btn {
-  border: 0;
-  background: transparent;
-  color: inherit;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ti-control-skip-forward:hover,
-.ti-control-skip-backward:hover {
-  color: orangered;
-}
-
-.ti-control-pause:hover,
-.ti-control-play:hover {
-  background-color: #ffffff14;
-  padding: 10px;
-  border-radius: 12px;
-  color: orangered;
-}
-
-.playing {
-  background-color: #ffffff14;
-  padding: 7px;
-  border-radius: 12px;
-  border: 2px orangered solid;
-}
-
-.ti-volume:hover {
-  color: orangered;
-}
-
-.song-progress-bar {
-  margin-top: 7px;
-  background-color: #ffffff;
-  height: 5px;
-  border-radius: 10px;
-  width: 80%;
-  cursor: pointer;
-}
-
-.seeker {
-  background-color: orangered;
-  height: 100%;
-  border-radius: 7px;
-  width: 0;
-}
-
-.vol-bg {
-  background-color: #ffffff11;
-  height: 5px;
-  border-radius: 5px;
-  width: 75%;
-  cursor: pointer;
-}
-
-.vol-seeker {
-  background-color: orangered;
-  height: 100%;
-  border-radius: 5px;
-  width: 65%;
-}
-
-.volume-btn {
-  width: 20%;
-}
-
-.player-info {
-  width: 73%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.about-song {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 70%;
-}
-
-.player-btns {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 12%;
-}
-
-.music-player {
-  background-color: #111111;
-  height: 60px;
-  width: 100%;
-  z-index: 100;
-}
-
-.player-full {
-  position: fixed !important;
-  bottom: 0 !important;
-}
-
-.player {
-  color: #ffffff;
-  height: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.song-cover {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 10%;
-}
-
-.song-cover img {
-  height: 70%;
-  border-radius: 5px;
-  width: 50%;
-  object-fit: cover;
-}
-
-.player-controls {
-  width: 90%;
-  display: flex;
-  justify-content: space-between;
-}
-
-.right-controls {
-  width: 15%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  position: relative;
-}
-
-.current-time,
-.end-time {
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.song-progress {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-}
-
-@media (max-width: 760px) {
-  .song-cover {
-    display: none;
-  }
-
-  .player-controls {
-    width: 100%;
-  }
-
-  .player-btns {
-    width: 20%;
-  }
-
-  .right-controls {
-    width: 22%;
-  }
-
-  .about-song {
-    width: 62%;
-  }
-
-  .current-time,
-  .end-time {
-    font-size: 0.8rem;
   }
 }
 </style>

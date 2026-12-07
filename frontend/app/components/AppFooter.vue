@@ -6,82 +6,51 @@ const year = new Date().getFullYear();
 </script>
 
 <template>
-  <div class="footer-base">
-    <div class="container">
-      <footer>
-        <div class="info">
-          <p class="site-brand">{{ site.name }}</p>
-          <p>All Rights Reserved &copy; {{ year }}</p>
-          <a :href="`mailto:${site.email}`">{{ site.email }}</a>
+  <div class="max-[524px]:bg-[#111]">
+    <AppContainer>
+      <footer
+        class="mt-20 mb-5 flex items-center justify-between max-[761px]:flex-col max-[761px]:items-center max-[761px]:gap-6 max-[761px]:text-center max-[524px]:mt-0 max-[524px]:flex-col-reverse max-[524px]:text-white"
+      >
+        <div
+          class="text-lg font-bold text-black max-[524px]:mt-[30px] max-[524px]:flex max-[524px]:flex-col max-[524px]:items-center"
+        >
+          <p
+            class="m-0 text-sm leading-[1.7] text-black max-[524px]:mt-5 max-[524px]:text-[18px] max-[524px]:leading-[1.7] max-[524px]:text-white/[0.333]"
+          >
+            {{ site.name }}
+          </p>
+          <p
+            class="m-0 text-sm leading-[1.7] text-black max-[524px]:text-white/[0.333]"
+          >
+            All Rights Reserved &copy; {{ year }}
+          </p>
+          <a
+            :href="`mailto:${site.email}`"
+            class="text-sm leading-[1.7] text-black no-underline transition-colors duration-[400ms] hover:text-black"
+          >{{ site.email }}</a>
         </div>
 
-        <NuxtLink to="/terms-and-conditions" class="tnc">
+        <NuxtLink
+          to="/terms-and-conditions"
+          class="text-sm font-bold leading-[1.7] text-[#666] no-underline transition-colors duration-[400ms] hover:text-[#57b846]"
+        >
           Terms &amp; Conditions
         </NuxtLink>
       </footer>
-    </div>
+    </AppContainer>
 
-    <section :class="{ 'with-player': player.isVisible }">
-      <span class="dev-name">
-        <a style="text-decoration: none" href="mailto:fshera96@gmail.com">
+    <section
+      class="mt-5 flex h-10 items-center justify-center bg-[#111] text-white/40 hover:text-white"
+      :class="player.isVisible && 'mb-[60px]'"
+    >
+      <span>
+        <a
+          href="mailto:fshera96@gmail.com"
+          class="text-[10px] leading-[1.7] text-[#666] no-underline transition-colors duration-[400ms] hover:text-[#57b846] max-[524px]:text-[9px]"
+        >
           Developed by Franklin Shera
         </a>
       </span>
     </section>
   </div>
 </template>
-
-<style scoped>
-.tnc {
-  font-weight: bold;
-}
-
-.info {
-  font-size: 18px;
-  font-weight: bold;
-  color: black;
-}
-
-.info p {
-  color: black;
-}
-
-.info a {
-  color: black;
-}
-
-section {
-  margin-top: 20px;
-  height: 40px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: #111;
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.with-player {
-  margin-bottom: 60px !important;
-  background-color: #111;
-}
-
-section:hover {
-  color: white;
-}
-
-footer {
-  margin-top: 80px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-@media (max-width: 760px) {
-  footer {
-    flex-direction: column;
-    gap: 1.5rem;
-    text-align: center;
-  }
-}
-</style>

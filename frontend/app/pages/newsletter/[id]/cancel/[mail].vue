@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 definePageMeta({
   name: "newsletter-cancel",
   layout: "default",
@@ -38,28 +38,32 @@ function resend() {
 </script>
 
 <template>
-  <div class="cancel-news">
-    <div class="news-form">
-      <h2>Enter Email To Opt Out</h2>
+  <div class="flex min-h-screen items-center justify-center px-5 pt-[100px] pb-10">
+    <div class="flex w-full max-w-[560px] flex-col items-center justify-between max-[760px]:max-w-none">
+      <h2 class="text-center text-[2rem] font-bold text-body">Enter Email To Opt Out</h2>
 
-      <form class="mt-2" @submit.prevent="optOut">
-        <div class="form-group">
-          <label for="newsletter-email">Email</label>
+      <form class="mt-2 w-full" @submit.prevent="optOut">
+        <div class="mb-4">
+          <label for="newsletter-email" class="mb-2 block text-lg text-body">Email</label>
           <input
             id="newsletter-email"
             v-model="email"
             type="email"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-lg text-body outline-none focus:border-[#80bdff] focus:shadow-[0_0_0_0.2rem_rgba(0,123,255,0.25)]"
             required
           >
         </div>
 
-        <div class="form-group btns">
-          <button class="btn btn-primary resend" type="button" @click="resend">
+        <div class="flex justify-between gap-4">
+          <button
+            class="w-[40%] cursor-pointer rounded border-0 bg-[#007bff] px-0 py-2.5 text-lg font-bold text-white transition-colors hover:bg-[#0069d9] max-[760px]:w-[46%]"
+            type="button"
+            @click="resend"
+          >
             No Code?
           </button>
           <button
-            class="btn btn-success optout"
+            class="w-[40%] cursor-pointer rounded border-0 bg-[#28a745] px-0 py-2.5 text-lg font-bold text-white transition-colors hover:bg-[#218838] disabled:cursor-wait disabled:opacity-70 max-[760px]:w-[46%]"
             type="submit"
             :disabled="submitting"
           >
@@ -70,54 +74,3 @@ function resend() {
     </div>
   </div>
 </template>
-
-<style scoped>
-.cancel-news {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  padding: 100px 20px 40px;
-}
-
-.news-form {
-  width: 40%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-}
-
-form {
-  width: 100%;
-}
-
-label,
-input {
-  font-size: 18px;
-}
-
-.btns {
-  display: flex;
-  justify-content: space-between;
-}
-
-.resend,
-.optout {
-  width: 40%;
-  padding: 10px 0;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-@media (max-width: 760px) {
-  .news-form {
-    width: 92%;
-  }
-
-  .resend,
-  .optout {
-    width: 46%;
-  }
-}
-</style>

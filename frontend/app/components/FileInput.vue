@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 const model = defineModel<File | null>({ default: null });
 
 const props = withDefaults(
@@ -47,99 +47,50 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="file-input">
-    <label class="file-input__label">{{ label }}</label>
+  <div class="mb-4">
+    <label class="mb-[0.35rem] block font-semibold">{{ label }}</label>
 
-    <div class="file-input__row">
-      <div v-if="shownUrl && isImage" class="file-input__preview">
-        <img :src="shownUrl" :alt="`${label} preview`">
+    <div class="flex flex-wrap items-center gap-3">
+      <div v-if="shownUrl && isImage">
+        <img
+          class="h-16 w-16 rounded-md border border-[#e5e5e5] object-cover"
+          :src="shownUrl"
+          :alt="`${label} preview`"
+        >
       </div>
-      <div v-else-if="shownUrl" class="file-input__file">
-        <i class="ti-music-alt" aria-hidden="true" />
+      <div v-else-if="shownUrl" class="flex items-center gap-[0.4rem] text-[0.9rem] text-[#555]">
+        <Icon name="lucide:music" aria-hidden="true" />
         <span>{{ fileName || 'Current file' }}</span>
       </div>
 
-      <div class="file-input__actions">
-        <button type="button" class="btn btn-sm btn-outline-secondary" @click="pick">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          class="inline-flex cursor-pointer items-center rounded border border-[#6c757d] bg-transparent px-2 py-1 text-sm text-[#6c757d] hover:bg-[#6c757d] hover:text-white"
+          @click="pick"
+        >
           {{ shownUrl ? 'Replace' : 'Choose file' }}
         </button>
         <button
           v-if="model"
           type="button"
-          class="btn btn-sm btn-link text-danger"
+          class="cursor-pointer border-0 bg-transparent p-0 text-sm text-[#dc3545] underline"
           @click="reset"
         >
           Remove
         </button>
-        <span v-if="fileName" class="file-input__name">{{ fileName }}</span>
+        <span v-if="fileName" class="text-[0.85rem] text-[#777]">{{ fileName }}</span>
       </div>
     </div>
 
-    <p v-if="hint" class="file-input__hint">{{ hint }}</p>
+    <p v-if="hint" class="mt-[0.35rem] mb-0 text-[0.8rem] text-[#888]">{{ hint }}</p>
 
     <input
       ref="input"
-      class="file-input__native"
+      class="hidden"
       type="file"
       :accept="accept"
       @change="onChange"
     >
   </div>
 </template>
-
-<style scoped>
-.file-input {
-  margin-bottom: 1rem;
-}
-
-.file-input__label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: 0.35rem;
-}
-
-.file-input__row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.file-input__preview img {
-  height: 64px;
-  width: 64px;
-  object-fit: cover;
-  border-radius: 6px;
-  border: 1px solid #e5e5e5;
-}
-
-.file-input__file {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.9rem;
-  color: #555;
-}
-
-.file-input__actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.file-input__name {
-  font-size: 0.85rem;
-  color: #777;
-}
-
-.file-input__hint {
-  margin: 0.35rem 0 0;
-  font-size: 0.8rem;
-  color: #888;
-}
-
-.file-input__native {
-  display: none;
-}
-</style>

@@ -73,17 +73,17 @@ function submit() {
 </script>
 
 <template>
-  <form class="drumkit-form" @submit.prevent="submit">
-    <div class="row">
-      <div class="col-md-6">
-        <div class="form-group">
-          <label for="kit-title">Drumkit Title</label>
+  <form class="p-1" @submit.prevent="submit">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div>
+        <div class="mb-4">
+          <label for="kit-title" class="mb-1 block text-sm font-medium text-body">Drumkit Title</label>
           <input
             id="kit-title"
             v-model="title"
             required
             type="text"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             placeholder="Drumkit title goes here ...."
           >
         </div>
@@ -96,28 +96,28 @@ function submit() {
           hint="1000px by 1500px"
         />
 
-        <div class="form-group">
-          <label for="kit-link">Drumkit Link</label>
+        <div class="mb-4">
+          <label for="kit-link" class="mb-1 block text-sm font-medium text-body">Drumkit Link</label>
           <input
             id="kit-link"
             v-model="drumlink"
             required
             type="url"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             placeholder="Kit Link goes here ...."
           >
         </div>
       </div>
 
-      <div class="col-md-6">
-        <div class="form-group">
-          <label for="kit-type">Drumkit Type</label>
+      <div>
+        <div class="mb-4">
+          <label for="kit-type" class="mb-1 block text-sm font-medium text-body">Drumkit Type</label>
           <input
             id="kit-type"
             v-model="type"
             required
             type="text"
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             placeholder="Kit type goes here ...."
           >
         </div>
@@ -130,8 +130,8 @@ function submit() {
           hint="MUST be of type .mp3"
         />
 
-        <div class="form-group">
-          <label for="kit-price">Drumkit Price (0 = free)</label>
+        <div class="mb-4">
+          <label for="kit-price" class="mb-1 block text-sm font-medium text-body">Drumkit Price (0 = free)</label>
           <input
             id="kit-price"
             v-model.number="price"
@@ -139,48 +139,22 @@ function submit() {
             min="0"
             step="0.1"
             required
-            class="form-control"
+            class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             placeholder="Enter Kit Price ..."
           >
         </div>
       </div>
     </div>
 
-    <div class="drumkit-content">
+    <div class="mt-4">
       <RichTextEditor v-model="about" />
-      <div class="typing-progress">
+      <div class="mt-1.5 flex items-center justify-center text-[0.8rem] text-[#777]">
         <span>{{ characterCount }} / 982 Characters</span>
       </div>
     </div>
 
-    <div class="drumkit-form__actions">
+    <div class="mt-4 flex justify-end gap-2">
       <slot name="actions" :submitting="submitting" />
     </div>
   </form>
 </template>
-
-<style scoped>
-.drumkit-form {
-  padding: 0.25rem;
-}
-
-.drumkit-content {
-  margin-top: 1rem;
-}
-
-.typing-progress {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 0.35rem;
-  color: #777;
-  font-size: 0.8rem;
-}
-
-.drumkit-form__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-</style>

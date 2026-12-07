@@ -17,6 +17,7 @@
     "mock:media:force": "node scripts/generate-mock-media.mjs --force"
   },
   "dependencies": {
+    "@nuxt/icon": "^2.6.5",
     "@pinia/nuxt": "1.0.3",
     "@tiptap/starter-kit": "3.35.1",
     "@tiptap/vue-3": "3.35.1",
@@ -28,9 +29,13 @@
     "vue-router": "5.5.3"
   },
   "devDependencies": {
+    "@iconify-json/lucide": "^1.2.164",
+    "@iconify-json/mdi": "^1.2.3",
     "@nuxt/eslint": "1.17.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.10.0",
     "eslint": "^10.16.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "5.9.3",
     "vue-tsc": "3.3.14"
   }

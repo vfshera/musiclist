@@ -89,35 +89,35 @@ async function savePrice(id: number) {
 </script>
 
 <template>
-  <div class="beats">
-    <div class="beats-container">
-      <div class="beat-menu px-3 py-3">
-        <h3>Beats</h3>
+  <div class="flex w-full justify-center py-4">
+    <div class="flex min-h-[80vh] w-[98%] flex-col rounded-[10px] bg-white">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b-[3px] border-[#11111155] px-3 py-3">
+        <h3 class="mb-2 text-[1.75rem] font-medium leading-tight">Beats</h3>
         <SearchInput v-model="search" placeholder="Search Beats ..." />
-        <div class="btns">
+        <div class="flex gap-2">
           <button
-            class="btn btn-primary rounded-pill new-btn"
+            class="inline-flex cursor-pointer items-center rounded-full border-0 bg-[#007bff] px-4 py-2 text-sm font-semibold text-white"
             @click="addOpen = true"
           >
-            <span class="ti-pencil-alt mr-2" />NEW
+            <Icon name="lucide:pencil" class="mr-2" aria-hidden="true" />NEW
           </button>
           <button
-            class="btn btn-success rounded-pill price-btn"
+            class="inline-flex cursor-pointer items-center rounded-full border-0 bg-[#28a745] px-4 py-2 text-sm font-semibold text-white"
             aria-label="Edit license prices"
             @click="licenseOpen = true"
           >
-            <span class="ti-money mr-2" />
+            <Icon name="lucide:dollar-sign" class="mr-2" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <div class="beat-cards px-3 pt-3">
-        <div id="labels" class="track-labels row">
-          <div id="cover" class="col-md-1">COVER</div>
-          <div id="title" class="col-md-4">TITLE</div>
-          <div id="bpm" class="col-md-2">BPM &amp; KEY</div>
-          <div id="actions" class="col-md-4 text-center">TAGS</div>
-          <div id="price" class="col-md-1 text-center">LICENSE</div>
+      <div class="flex flex-1 flex-col bg-[#ebecf1] px-3 pt-3">
+        <div id="labels" class="my-[2px] hidden rounded-[3px] bg-[#c6c8ca22] p-[3px] font-bold md:flex md:flex-wrap">
+          <div id="cover" class="w-full md:w-1/12">COVER</div>
+          <div id="title" class="w-full md:w-4/12">TITLE</div>
+          <div id="bpm" class="w-full md:w-2/12">BPM &amp; KEY</div>
+          <div id="actions" class="w-full md:w-4/12 text-center">TAGS</div>
+          <div id="price" class="w-full md:w-1/12 text-center">LICENSE</div>
         </div>
 
         <LoadingSkeleton v-if="pending" :rows="6" />
@@ -127,36 +127,40 @@ async function savePrice(id: number) {
             v-for="track in searchableBeats"
             :key="track.id"
             type="button"
-            class="track beat row"
+            class="my-[2px] flex w-full cursor-pointer flex-wrap items-center rounded-[3px] border-0 bg-white p-[3px] text-left hover:bg-linear-to-br hover:from-[#ffffffaa] hover:to-[#ffffffee] hover:shadow-[3px_3px_5px_#ebecf2,-3px_-3px_5px_#ebecf2]"
             @click="viewBeat(track)"
           >
-            <div class="col-md-1">
+            <div class="w-full md:w-1/12">
               <img
-                class="cover"
+                class="h-[50px] w-[50px] object-cover"
                 :src="track.cover"
                 :alt="track.title"
                 height="50"
                 width="50"
               >
             </div>
-            <div class="col-md-4 title-container">
-              <span class="title">{{ track.title }}</span>
+            <div class="w-full md:w-4/12">
+              <span>{{ track.title }}</span>
             </div>
-            <div class="col-md-2">
-              <span class="bpm">{{ track.bpmkey }}</span>
+            <div class="w-full md:w-2/12">
+              <span>{{ track.bpmkey }}</span>
             </div>
-            <div class="col-md-4 text-center track-tags">
-              <span v-for="tag in track.tags.split(',')" :key="tag">
+            <div class="w-full text-center text-xs max-md:hidden md:w-4/12">
+              <span
+                v-for="tag in track.tags.split(',')"
+                :key="tag"
+                class="mx-[3px] inline-block rounded-[5px] bg-[#908887] px-[7px] py-[3px] text-white"
+              >
                 #{{ tag }}
               </span>
             </div>
-            <div class="col-md-1 text-center">
-              <p v-if="!track.isPaid" class="free-price">
-                <span class="price-amount">FREE</span>
+            <div class="w-full text-center md:w-1/12">
+              <p v-if="!track.isPaid" class="m-0 h-[20%] text-center text-[13px]">
+                <span class="text-xl">FREE</span>
               </p>
-              <p v-else class="price">
-                <i class="ti-lock" aria-hidden="true" />
-                <span class="price-amount">
+              <p v-else class="m-0 h-[20%] text-center text-[13px] text-[#111]">
+                <Icon name="lucide:lock" aria-hidden="true" />
+                <span class="text-xl">
                   ${{ catalog.basicPrice?.amount ?? '—' }}
                 </span>
               </p>
@@ -171,7 +175,7 @@ async function savePrice(id: number) {
         </template>
       </div>
 
-      <div class="beat-controls px-4">
+      <div class="flex justify-end px-4 pb-2">
         <PaginationControls
           v-if="meta"
           :current-page="meta.current_page"
@@ -186,21 +190,21 @@ async function savePrice(id: number) {
       <div
         v-for="price in catalog.prices"
         :key="price.id"
-        class="license-row row align-items-center mb-2"
+        class="m-0 mb-2 flex flex-wrap items-center"
       >
-        <span class="name col-md-4">{{ price.name }}</span>
-        <span class="amount col-md-2">${{ price.amount }}</span>
+        <span class="w-full md:w-4/12">{{ price.name }}</span>
+        <span class="w-full md:w-2/12">${{ price.amount }}</span>
         <label class="sr-only" :for="`price-${price.id}`">New price</label>
         <input
           :id="`price-${price.id}`"
           v-model="newPriceAmount"
           type="text"
-          class="form-control col-md-4"
+          class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff] md:w-4/12"
           placeholder="Enter Price"
         >
         <button
           type="button"
-          class="license-save col-md-2"
+          class="w-full cursor-pointer border-0 bg-transparent text-[1.4rem] md:w-2/12"
           :aria-label="`Save ${price.name} price`"
           @click="savePrice(price.id)"
         >
@@ -216,10 +220,10 @@ async function savePrice(id: number) {
         @submit="createNew"
       >
         <template #actions="{ submitting: busy }">
-          <button type="button" class="btn btn-secondary" @click="addOpen = false">
+          <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white" @click="addOpen = false">
             Cancel
           </button>
-          <button type="submit" class="btn btn-primary" :disabled="busy">
+          <button type="submit" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white" :disabled="busy">
             {{ busy ? 'Posting...' : 'Post' }}
           </button>
         </template>
@@ -227,156 +231,3 @@ async function savePrice(id: number) {
     </BaseModal>
   </div>
 </template>
-
-<style scoped>
-.beats {
-  width: 80.5vw;
-  min-height: 83vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 1rem 0;
-}
-
-.beats-container {
-  display: flex;
-  flex-direction: column;
-  border-radius: 10px;
-  width: 98%;
-  min-height: 80vh;
-  background-color: #ffffff;
-}
-
-.beat-menu {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  border-bottom: 3px #11111155 solid;
-}
-
-.btns {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.new-btn {
-  width: 100px;
-}
-
-.new-btn:hover {
-  font-weight: bold;
-}
-
-.price-btn {
-  width: 40px;
-}
-
-.beat-cards {
-  display: flex;
-  flex-direction: column;
-  background-color: #ebecf1;
-  flex: 1;
-}
-
-.track-labels {
-  background-color: #c6c8ca22;
-  margin: 2px 0;
-  padding: 3px;
-  border-radius: 3px;
-  font-weight: bold;
-}
-
-.beat {
-  background-color: white;
-  margin: 2px 0;
-  padding: 3px;
-  border: 0;
-  width: 100%;
-  text-align: left;
-  display: flex;
-  align-items: center;
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.beat:hover {
-  background: linear-gradient(145deg, #ffffffaa, #ffffffee);
-  box-shadow: 3px 3px 5px #ebecf2, -3px -3px 5px #ebecf2;
-}
-
-.cover {
-  height: 50px;
-  width: 50px;
-  object-fit: cover;
-}
-
-.track-tags {
-  font-size: 0.75rem;
-}
-
-.track-tags span {
-  color: white;
-  background-color: #908887;
-  padding: 3px 7px;
-  margin: 0 3px;
-  border-radius: 5px;
-  display: inline-block;
-}
-
-.price {
-  height: 20%;
-  font-size: 13px;
-  text-align: center;
-  margin: 0;
-  color: #111;
-}
-
-.free-price {
-  height: 20%;
-  font-size: 13px;
-  text-align: center;
-  margin: 0;
-}
-
-.price-amount {
-  font-size: 20px;
-}
-
-.beat-controls {
-  display: flex;
-  justify-content: flex-end;
-  padding-bottom: 0.5rem;
-}
-
-.license-row {
-  margin: 0;
-}
-
-.license-save {
-  border: 0;
-  background: transparent;
-  font-size: 1.4rem;
-  cursor: pointer;
-}
-
-@media (max-width: 1024px) {
-  .beats {
-    width: 92vw;
-  }
-}
-
-@media (max-width: 760px) {
-  .beat-menu {
-    flex-wrap: wrap;
-  }
-
-  .track-labels {
-    display: none;
-  }
-
-  .track-tags {
-    display: none;
-  }
-}
-</style>

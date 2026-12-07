@@ -103,20 +103,20 @@ async function removeImage() {
 </script>
 
 <template>
-  <div class="gallery">
-    <div class="gallery-container">
-      <div class="gallery-menu px-3 py-3">
-        <h3>Gallery</h3>
+  <div class="flex w-full justify-center py-4">
+    <div class="flex min-h-[80vh] w-[98%] flex-col rounded-[10px] bg-white">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b-[3px] border-[#11111155] px-3 py-3">
+        <h3 class="mb-2 text-[1.75rem] font-medium leading-tight">Gallery</h3>
         <SearchInput v-model="search" placeholder="Search gallery ..." />
         <button
-          class="btn btn-primary rounded-pill new-btn"
+          class="inline-flex cursor-pointer items-center rounded-full border-0 bg-[#007bff] px-4 py-2 text-sm font-semibold text-white"
           @click="addOpen = true"
         >
-          <span class="ti-pencil-alt mr-2" />NEW
+          <Icon name="lucide:pencil" class="mr-2" aria-hidden="true" />NEW
         </button>
       </div>
 
-      <div class="gallery-cards px-3 pt-3">
+      <div class="grid flex-1 auto-rows-min grid-cols-2 gap-4 px-3 pt-3 md:grid-cols-3 xl:grid-cols-4">
         <LoadingSkeleton v-if="pending" :rows="3" />
 
         <template v-else>
@@ -124,11 +124,11 @@ async function removeImage() {
             v-for="item in searchableGallery"
             :key="item.id"
             type="button"
-            class="gallery-card mx-1 mb-3"
+            class="relative cursor-pointer overflow-hidden rounded-[10px] border-0 bg-white p-0 leading-none shadow-[0_4px_8px_0_rgba(0,0,0,0.1),0_6px_20px_0_rgba(0,0,0,0.1)] transition-transform duration-100 hover:scale-[1.02]"
             @click="viewImage(item)"
           >
-            <img :src="item.img_url" :alt="item.name">
-            <span class="gimg-name">{{ item.name.slice(0, 3) }}</span>
+            <img class="h-[160px] w-full object-cover" :src="item.img_url" :alt="item.name">
+            <span class="absolute bottom-0 left-0 z-[2] bg-white px-[18px] py-[6px] text-xs text-[#111111]">{{ item.name.slice(0, 3) }}</span>
           </button>
 
           <EmptyState
@@ -139,7 +139,7 @@ async function removeImage() {
         </template>
       </div>
 
-      <div class="gallery-controls px-4">
+      <div class="flex justify-end px-4 pb-2">
         <PaginationControls
           v-if="meta"
           :current-page="meta.current_page"
@@ -159,12 +159,12 @@ async function removeImage() {
       />
 
       <template #footer>
-        <button type="button" class="btn btn-secondary" @click="addOpen = false">
+        <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white" @click="addOpen = false">
           Cancel
         </button>
         <button
           type="button"
-          class="btn btn-primary"
+          class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white"
           :disabled="submitting"
           @click="createNew"
         >
@@ -180,130 +180,19 @@ async function removeImage() {
     >
       <img
         v-if="current"
-        class="gallery-preview"
+        class="max-h-[70vh] w-full object-contain"
         :src="current.img_url"
         :alt="current.name"
       >
 
       <template #footer>
-        <button type="button" class="btn btn-secondary" @click="viewOpen = false">
+        <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white" @click="viewOpen = false">
           Cancel
         </button>
-        <button type="button" class="btn btn-primary" @click="removeImage">
+        <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white" @click="removeImage">
           Delete
         </button>
       </template>
     </BaseModal>
   </div>
 </template>
-
-<style scoped>
-.gallery {
-  width: 80.5vw;
-  min-height: 83vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 1rem 0;
-}
-
-.gallery-container {
-  display: flex;
-  flex-direction: column;
-  border-radius: 10px;
-  width: 98%;
-  min-height: 80vh;
-  background-color: #ffffff;
-}
-
-.gallery-menu {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  border-bottom: 3px #11111155 solid;
-}
-
-.new-btn {
-  width: 100px;
-}
-
-.new-btn:hover {
-  font-weight: bold;
-}
-
-.gallery-cards {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  flex: 1;
-}
-
-.gallery-card {
-  position: relative;
-  width: calc(25% - 1rem);
-  min-width: 160px;
-  border: 0;
-  padding: 0;
-  background: #fff;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.1), 0 6px 20px 0 rgba(0, 0, 0, 0.1);
-  transition: 0.1s ease-in-out;
-  cursor: pointer;
-  line-height: 0;
-}
-
-.gallery-card:hover {
-  transform: scale(1.02);
-}
-
-.gallery-card img {
-  width: 100%;
-  height: 160px;
-  object-fit: cover;
-}
-
-.gimg-name {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  z-index: 2;
-  background: white;
-  color: #111111;
-  padding: 6px 18px;
-  font-size: 0.75rem;
-}
-
-.gallery-controls {
-  display: flex;
-  justify-content: flex-end;
-  padding-bottom: 0.5rem;
-}
-
-.gallery-preview {
-  width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-}
-
-@media (max-width: 1024px) {
-  .gallery {
-    width: 92vw;
-  }
-
-  .gallery-card {
-    width: calc(33% - 1rem);
-  }
-}
-
-@media (max-width: 760px) {
-  .gallery-menu {
-    flex-wrap: wrap;
-  }
-
-  .gallery-card {
-    width: calc(50% - 1rem);
-  }
-}
-</style>

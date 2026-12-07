@@ -71,20 +71,20 @@ async function createNew(payload: DrumkitFormPayload) {
 </script>
 
 <template>
-  <div class="drumkits">
-    <div class="drumkits-container">
-      <div class="drumkit-menu px-3 py-3">
-        <h3>Drumkits</h3>
+  <div class="flex w-full justify-center py-4">
+    <div class="flex min-h-[80vh] w-[98%] flex-col rounded-[10px] bg-white">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b-[3px] border-[#11111155] px-3 py-3">
+        <h3 class="mb-2 text-[1.75rem] font-medium leading-tight">Drumkits</h3>
         <SearchInput v-model="search" placeholder="Search Drumkit ..." />
         <button
-          class="btn btn-primary rounded-pill new-btn"
+          class="inline-flex cursor-pointer items-center rounded-full border-0 bg-[#007bff] px-4 py-2 text-sm font-semibold text-white"
           @click="addOpen = true"
         >
-          <span class="ti-pencil-alt mr-2" />NEW
+          <Icon name="lucide:pencil" class="mr-2" aria-hidden="true" />NEW
         </button>
       </div>
 
-      <div class="drumkit-cards px-3 pt-3">
+      <div class="grid flex-1 grid-cols-2 gap-4 px-3 pt-3 md:grid-cols-3 xl:grid-cols-4">
         <LoadingSkeleton v-if="pending" :rows="4" />
 
         <template v-else>
@@ -92,14 +92,17 @@ async function createNew(payload: DrumkitFormPayload) {
             v-for="kit in searchableDrumkits"
             :key="kit.id"
             type="button"
-            class="drumkit-card mx-1 mb-3"
+            class="relative cursor-pointer overflow-hidden rounded-[10px] border-0 bg-white p-0 pb-6 shadow-[0_4px_8px_0_rgba(0,0,0,0.1),0_6px_20px_0_rgba(0,0,0,0.1)] transition-transform duration-100 hover:scale-[1.02] hover:shadow-[0_4px_10px_0_#007bff45,0_6px_22px_0_#007bff45]"
             @click="viewDrumkit(kit)"
           >
-            <img :src="kit.image" :alt="kit.title">
-            <div class="caption px-1">
+            <img class="block h-[160px] w-full object-cover" :src="kit.image" :alt="kit.title">
+            <div class="px-1 pt-2 text-center text-[13px]">
               {{ kit.title }}
             </div>
-            <span class="kit-price" :class="{ free: kit.isFree }">
+            <span
+              class="absolute top-2 right-2 rounded-md px-2 py-[0.15rem] text-xs text-white"
+              :class="kit.isFree ? 'bg-[mediumseagreen]' : 'bg-[#111]'"
+            >
               {{ kit.dprice }}
             </span>
           </button>
@@ -112,7 +115,7 @@ async function createNew(payload: DrumkitFormPayload) {
         </template>
       </div>
 
-      <div class="drumkit-controls px-4">
+      <div class="flex justify-end px-4 pb-2">
         <PaginationControls
           v-if="meta"
           :current-page="meta.current_page"
@@ -126,10 +129,10 @@ async function createNew(payload: DrumkitFormPayload) {
     <BaseModal v-model:open="addOpen" title="Add Drumkit" size="lg">
       <DrumkitForm :submitting="submitting" @submit="createNew">
         <template #actions="{ submitting: busy }">
-          <button type="button" class="btn btn-secondary" @click="addOpen = false">
+          <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white" @click="addOpen = false">
             Cancel
           </button>
-          <button type="submit" class="btn btn-primary" :disabled="busy">
+          <button type="submit" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white" :disabled="busy">
             {{ busy ? 'Posting...' : 'Post' }}
           </button>
         </template>
@@ -137,119 +140,3 @@ async function createNew(payload: DrumkitFormPayload) {
     </BaseModal>
   </div>
 </template>
-
-<style scoped>
-.drumkits {
-  width: 80.5vw;
-  min-height: 83vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 1rem 0;
-}
-
-.drumkits-container {
-  display: flex;
-  flex-direction: column;
-  border-radius: 10px;
-  width: 98%;
-  min-height: 80vh;
-  background-color: #ffffff;
-}
-
-.drumkit-menu {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  border-bottom: 3px #11111155 solid;
-}
-
-.new-btn {
-  width: 100px;
-}
-
-.new-btn:hover {
-  font-weight: bold;
-}
-
-.drumkit-cards {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  flex: 1;
-}
-
-.drumkit-card {
-  position: relative;
-  width: calc(25% - 1rem);
-  min-width: 180px;
-  border: 0;
-  padding: 0 0 1.5rem;
-  background: #fff;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.1), 0 6px 20px 0 rgba(0, 0, 0, 0.1);
-  transition: 0.1s ease-in-out;
-  cursor: pointer;
-}
-
-.drumkit-card:hover {
-  transform: scale(1.02);
-  box-shadow: 0 4px 10px 0 #007bff45, 0 6px 22px 0 #007bff45;
-}
-
-.drumkit-card img {
-  width: 100%;
-  height: 160px;
-  object-fit: cover;
-  display: block;
-}
-
-.caption {
-  font-size: 13px;
-  text-align: center;
-  padding-top: 0.5rem;
-}
-
-.kit-price {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  background: #111;
-  color: #fff;
-  border-radius: 6px;
-  padding: 0.15rem 0.5rem;
-  font-size: 0.75rem;
-}
-
-.kit-price.free {
-  background: mediumseagreen;
-}
-
-.drumkit-controls {
-  display: flex;
-  justify-content: flex-end;
-  padding-bottom: 0.5rem;
-}
-
-@media (max-width: 1024px) {
-  .drumkits {
-    width: 92vw;
-  }
-
-  .drumkit-card {
-    width: calc(33% - 1rem);
-  }
-}
-
-@media (max-width: 760px) {
-  .drumkit-menu {
-    flex-wrap: wrap;
-  }
-
-  .drumkit-card {
-    width: calc(50% - 1rem);
-  }
-}
-</style>

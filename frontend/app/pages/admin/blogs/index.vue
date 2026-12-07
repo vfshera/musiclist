@@ -141,29 +141,29 @@ async function restoreCategories() {
 </script>
 
 <template>
-  <div class="blogs">
-    <div class="blogs-container">
-      <div class="blog-menu px-3 py-3">
-        <h3>Blogs</h3>
+  <div class="flex w-full justify-center py-4">
+    <div class="flex min-h-[80vh] w-[98%] flex-col rounded-[10px] bg-white">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b-[3px] border-[#11111155] px-3 py-3">
+        <h3 class="mb-2 text-[1.75rem] font-medium leading-tight">Blogs</h3>
         <SearchInput v-model="search" placeholder="Search Blog ..." />
-        <div class="btns">
+        <div class="flex gap-2">
           <button
-            class="btn btn-primary rounded-pill new-btn"
+            class="inline-flex cursor-pointer items-center rounded-full border-0 bg-[#007bff] px-4 py-2 text-sm font-semibold text-white"
             @click="addOpen = true"
           >
-            <span class="ti-pencil-alt mr-2" />NEW
+            <Icon name="lucide:pencil" class="mr-2" aria-hidden="true" />NEW
           </button>
           <button
-            class="btn btn-success rounded-pill price-btn"
+            class="inline-flex cursor-pointer items-center rounded-full border-0 bg-[#28a745] px-4 py-2 text-sm font-semibold text-white"
             aria-label="Manage categories"
             @click="categoryOpen = true"
           >
-            <span class="ti-tag" />
+            <Icon name="lucide:tag" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <div class="blog-cards px-3 pt-3">
+      <div class="grid flex-1 grid-cols-2 gap-4 px-3 pt-3 md:grid-cols-3 xl:grid-cols-5">
         <LoadingSkeleton v-if="pending" :rows="4" />
 
         <template v-else>
@@ -171,14 +171,14 @@ async function restoreCategories() {
             v-for="blog in searchableBlogs"
             :key="blog.id"
             type="button"
-            class="blog-card mx-1 mb-3"
+            class="relative cursor-pointer overflow-hidden rounded-[10px] border-0 bg-white p-0 pb-8 shadow-[0_4px_8px_0_rgba(0,0,0,0.1),0_6px_20px_0_rgba(0,0,0,0.1)] transition-transform duration-100 hover:scale-[1.02] hover:border-2 hover:border-[#007bff33] hover:shadow-[0_4px_10px_0_#007bff45,0_6px_22px_0_#007bff45]"
             @click="viewBlog(blog)"
           >
-            <img :src="blog.image" :alt="blog.title">
-            <div class="caption px-1">
+            <img class="block h-[140px] w-full object-cover" :src="blog.image" :alt="blog.title">
+            <div class="px-1 pt-2 text-center text-[13px]">
               {{ blog.title.length > 45 ? `${blog.title.slice(0, 45)}...` : blog.title }}
             </div>
-            <span class="blog-category">{{ blog.category }}</span>
+            <span class="absolute bottom-[0.4rem] left-1/2 -translate-x-1/2 text-[0.65rem] tracking-[1px] text-[#868686] uppercase">{{ blog.category }}</span>
           </button>
 
           <EmptyState
@@ -189,7 +189,7 @@ async function restoreCategories() {
         </template>
       </div>
 
-      <div class="blog-controls px-4">
+      <div class="flex justify-end px-4 pb-2">
         <PaginationControls
           v-if="meta"
           :current-page="meta.current_page"
@@ -201,19 +201,19 @@ async function restoreCategories() {
     </div>
 
     <BaseModal v-model:open="categoryOpen" title="Categories">
-      <div class="category-add mb-3">
+      <div class="mb-3 flex items-center gap-2">
         <label for="new-category" class="sr-only">New category</label>
         <input
           id="new-category"
           v-model="newCategory"
           type="text"
-          class="form-control"
+          class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
           placeholder="Enter Category Name..."
           @keydown.enter.prevent="addCategory"
         >
         <button
           type="button"
-          class="category-check"
+          class="cursor-pointer border-0 bg-transparent text-[1.4rem]"
           aria-label="Add category"
           @click="addCategory"
         >
@@ -224,23 +224,23 @@ async function restoreCategories() {
       <div
         v-for="category in categoryList"
         :key="category.id"
-        class="category-row mb-2"
+        class="mb-2 flex items-center justify-between"
       >
-        <span class="name">{{ category.name }}</span>
+        <span>{{ category.name }}</span>
         <button
           type="button"
-          class="category-delete"
+          class="cursor-pointer border-0 bg-transparent text-red-600"
           :aria-label="`Delete ${category.name}`"
           @click="removeCategory(category.id)"
         >
-          <i class="fa fa-trash" aria-hidden="true" />
+          <Icon name="lucide:trash-2" aria-hidden="true" />
         </button>
       </div>
 
       <button
         v-if="!categoryList.length"
         type="button"
-        class="btn-restore-cat"
+        class="mt-2 cursor-pointer rounded-[20px] border-0 bg-[#111] px-4 py-[0.4rem] text-white"
         @click="restoreCategories"
       >
         RESTORE CATEGORIES
@@ -254,10 +254,10 @@ async function restoreCategories() {
         @submit="createNew"
       >
         <template #actions="{ submitting: busy }">
-          <button type="button" class="btn btn-secondary" @click="addOpen = false">
+          <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white" @click="addOpen = false">
             Cancel
           </button>
-          <button type="submit" class="btn btn-primary" :disabled="busy">
+          <button type="submit" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white" :disabled="busy">
             {{ busy ? 'Posting...' : 'Post' }}
           </button>
         </template>
@@ -265,160 +265,3 @@ async function restoreCategories() {
     </BaseModal>
   </div>
 </template>
-
-<style scoped>
-.blogs {
-  width: 80.5vw;
-  min-height: 83vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 1rem 0;
-}
-
-.blogs-container {
-  display: flex;
-  flex-direction: column;
-  border-radius: 10px;
-  width: 98%;
-  min-height: 80vh;
-  background-color: #ffffff;
-}
-
-.blog-menu {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  border-bottom: 3px #11111155 solid;
-}
-
-.btns {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.new-btn {
-  width: 100px;
-}
-
-.new-btn:hover {
-  font-weight: bold;
-}
-
-.price-btn {
-  width: 40px;
-}
-
-.blog-cards {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  flex: 1;
-}
-
-.blog-card {
-  position: relative;
-  width: calc(20% - 1rem);
-  min-width: 160px;
-  border: 0;
-  background: #fff;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.1), 0 6px 20px 0 rgba(0, 0, 0, 0.1);
-  transition: 0.1s ease-in-out;
-  cursor: pointer;
-  padding: 0 0 2rem;
-}
-
-.blog-card:hover {
-  transform: scale(1.02);
-  border: 2px #007bff33 solid;
-  box-shadow: 0 4px 10px 0 #007bff45, 0 6px 22px 0 #007bff45;
-}
-
-.blog-card img {
-  width: 100%;
-  height: 140px;
-  object-fit: cover;
-  display: block;
-}
-
-.caption {
-  font-size: 13px;
-  text-align: center;
-  padding-top: 0.5rem;
-}
-
-.blog-category {
-  position: absolute;
-  bottom: 0.4rem;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.65rem;
-  letter-spacing: 1px;
-  color: #868686;
-  text-transform: uppercase;
-}
-
-.blog-controls {
-  display: flex;
-  justify-content: flex-end;
-  padding-bottom: 0.5rem;
-}
-
-.category-add {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.category-check {
-  border: 0;
-  background: transparent;
-  font-size: 1.4rem;
-  cursor: pointer;
-}
-
-.category-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.category-delete {
-  border: 0;
-  background: transparent;
-  color: red;
-  cursor: pointer;
-}
-
-.btn-restore-cat {
-  border: 0;
-  background: #111;
-  color: #fff;
-  border-radius: 20px;
-  padding: 0.4rem 1rem;
-  margin-top: 0.5rem;
-}
-
-@media (max-width: 1024px) {
-  .blogs {
-    width: 92vw;
-  }
-
-  .blog-card {
-    width: calc(28% - 1rem);
-  }
-}
-
-@media (max-width: 760px) {
-  .blog-menu {
-    flex-wrap: wrap;
-  }
-
-  .blog-card {
-    width: calc(44% - 1rem);
-  }
-}
-</style>

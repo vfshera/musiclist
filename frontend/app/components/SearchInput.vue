@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 const model = defineModel<string>({ default: "" });
 
 withDefaults(
@@ -20,21 +20,25 @@ function clear() {
 </script>
 
 <template>
-  <div class="search-input">
+  <div class="relative w-full max-w-[360px]">
     <label :for="id" class="sr-only">{{ label }}</label>
-    <i class="ti-search search-input__icon" aria-hidden="true" />
+    <Icon
+      name="lucide:search"
+      class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base text-[#868686]"
+      aria-hidden="true"
+    />
     <input
       :id="id"
       v-model="model"
       type="search"
-      class="form-control search-input__field"
+      class="block w-full rounded border border-[#ced4da] bg-white py-[0.375rem] pr-[34px] pl-9 text-base leading-normal text-[#495057] outline-none transition-[border-color,box-shadow] duration-150 focus:border-[#80bdff] focus:shadow-[0_0_0_0.2rem_rgba(0,123,255,0.25)]"
       :placeholder="placeholder"
       autocomplete="off"
     >
     <button
       v-if="model"
       type="button"
-      class="search-input__clear"
+      class="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer border-0 bg-transparent p-0 text-[1.25rem] leading-none text-[#868686]"
       aria-label="Clear search"
       @click="clear"
     >
@@ -42,38 +46,3 @@ function clear() {
     </button>
   </div>
 </template>
-
-<style scoped>
-.search-input {
-  position: relative;
-  max-width: 360px;
-  width: 100%;
-}
-
-.search-input__icon {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #868686;
-  pointer-events: none;
-}
-
-.search-input__field {
-  padding-left: 36px;
-  padding-right: 34px;
-}
-
-.search-input__clear {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  border: 0;
-  background: transparent;
-  font-size: 1.25rem;
-  line-height: 1;
-  color: #868686;
-  cursor: pointer;
-}
-</style>

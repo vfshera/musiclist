@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 const props = withDefaults(
   defineProps<{
     currentPage: number;
@@ -29,12 +29,13 @@ function go(page: number) {
 </script>
 
 <template>
-  <nav v-if="lastPage > 1" class="pagination-wrap" aria-label="Pagination">
-    <ul class="pagination justify-content-center">
-      <li class="page-item" :class="{ disabled: currentPage <= 1 || disabled }">
+  <nav v-if="lastPage > 1" class="mt-6" aria-label="Pagination">
+    <ul class="flex list-none flex-wrap justify-center gap-1 p-0">
+      <li>
         <button
           type="button"
-          class="page-link"
+          class="min-w-9 cursor-pointer rounded border border-[#dee2e6] bg-white px-3 py-1.5 text-[#007bff] disabled:cursor-not-allowed disabled:text-[#999]"
+          :disabled="currentPage <= 1 || disabled"
           aria-label="Previous page"
           @click="go(currentPage - 1)"
         >
@@ -42,46 +43,38 @@ function go(page: number) {
         </button>
       </li>
 
-      <li v-if="pages[0] !== undefined && pages[0] > 1" class="page-item">
-        <button type="button" class="page-link" @click="go(1)">1</button>
+      <li v-if="pages[0] !== undefined && pages[0] > 1">
+        <button type="button" class="min-w-9 cursor-pointer rounded border border-[#dee2e6] bg-white px-3 py-1.5 text-[#007bff]" @click="go(1)">1</button>
       </li>
-      <li v-if="pages[0] !== undefined && pages[0] > 2" class="page-item disabled">
-        <span class="page-link">&hellip;</span>
+      <li v-if="pages[0] !== undefined && pages[0] > 2">
+        <span class="inline-block min-w-9 rounded border border-[#dee2e6] bg-white px-3 py-1.5 text-[#666]">&hellip;</span>
       </li>
 
-      <li
-        v-for="page in pages"
-        :key="page"
-        class="page-item"
-        :class="{ active: page === currentPage }"
-      >
-        <button type="button" class="page-link" @click="go(page)">
+      <li v-for="page in pages" :key="page">
+        <button
+          type="button"
+          class="min-w-9 cursor-pointer rounded border px-3 py-1.5"
+          :class="page === currentPage ? 'border-[#007bff] bg-[#007bff] text-white' : 'border-[#dee2e6] bg-white text-[#007bff]'"
+          @click="go(page)"
+        >
           {{ page }}
         </button>
       </li>
 
-      <li
-        v-if="(pages.at(-1) ?? 0) < lastPage - 1"
-        class="page-item disabled"
-      >
-        <span class="page-link">&hellip;</span>
+      <li v-if="(pages.at(-1) ?? 0) < lastPage - 1">
+        <span class="inline-block min-w-9 rounded border border-[#dee2e6] bg-white px-3 py-1.5 text-[#666]">&hellip;</span>
       </li>
-      <li
-        v-if="(pages.at(-1) ?? 0) < lastPage"
-        class="page-item"
-      >
-        <button type="button" class="page-link" @click="go(lastPage)">
+      <li v-if="(pages.at(-1) ?? 0) < lastPage">
+        <button type="button" class="min-w-9 cursor-pointer rounded border border-[#dee2e6] bg-white px-3 py-1.5 text-[#007bff]" @click="go(lastPage)">
           {{ lastPage }}
         </button>
       </li>
 
-      <li
-        class="page-item"
-        :class="{ disabled: currentPage >= lastPage || disabled }"
-      >
+      <li>
         <button
           type="button"
-          class="page-link"
+          class="min-w-9 cursor-pointer rounded border border-[#dee2e6] bg-white px-3 py-1.5 text-[#007bff] disabled:cursor-not-allowed disabled:text-[#999]"
+          :disabled="currentPage >= lastPage || disabled"
           aria-label="Next page"
           @click="go(currentPage + 1)"
         >
@@ -91,17 +84,3 @@ function go(page: number) {
     </ul>
   </nav>
 </template>
-
-<style scoped>
-.pagination-wrap {
-  margin-top: 1.5rem;
-}
-
-.page-link {
-  cursor: pointer;
-}
-
-.page-item.disabled .page-link {
-  cursor: not-allowed;
-}
-</style>

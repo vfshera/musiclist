@@ -77,14 +77,14 @@ const buttons = computed(() => {
 </script>
 
 <template>
-  <div class="rich-text-editor">
-    <div class="rich-text-editor__toolbar" role="toolbar" aria-label="Text formatting">
+  <div class="rounded border border-[#ced4da] bg-white">
+    <div class="flex flex-wrap gap-1 border-b border-[#e5e5e5] bg-[#fafafa] p-[0.4rem]" role="toolbar" aria-label="Text formatting">
       <button
         v-for="button in buttons"
         :key="button.title"
         type="button"
-        class="rich-text-editor__button"
-        :class="{ 'is-active': button.active }"
+        class="h-8 min-w-[34px] cursor-pointer rounded border border-transparent bg-transparent px-1 font-semibold hover:border-accent hover:bg-[#ffe6dc] hover:text-[#b33200]"
+        :class="{ 'border-accent bg-[#ffe6dc] text-[#b33200]': button.active }"
         :title="button.title"
         :aria-label="button.title"
         :aria-pressed="button.active"
@@ -94,7 +94,7 @@ const buttons = computed(() => {
       </button>
       <button
         type="button"
-        class="rich-text-editor__button"
+        class="h-8 min-w-[34px] cursor-pointer rounded border border-transparent bg-transparent px-1 font-semibold hover:border-accent hover:bg-[#ffe6dc] hover:text-[#b33200]"
         title="Clear formatting"
         aria-label="Clear formatting"
         @click="editor?.chain().focus().unsetAllMarks().clearNodes().run()"
@@ -103,61 +103,24 @@ const buttons = computed(() => {
       </button>
     </div>
 
-    <EditorContent :editor="editor" class="rich-text-editor__body" />
+    <EditorContent :editor="editor" class="min-h-[220px] max-h-[420px] overflow-y-auto" />
   </div>
 </template>
 
 <style scoped>
-.rich-text-editor {
-  border: 1px solid #ced4da;
-  border-radius: 4px;
-  background: #fff;
-}
-
-.rich-text-editor__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  padding: 0.4rem;
-  border-bottom: 1px solid #e5e5e5;
-  background: #fafafa;
-}
-
-.rich-text-editor__button {
-  border: 1px solid transparent;
-  background: transparent;
-  min-width: 34px;
-  height: 32px;
-  border-radius: 4px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.rich-text-editor__button:hover,
-.rich-text-editor__button.is-active {
-  background: #ffe6dc;
-  border-color: #ff4500;
-  color: #b33200;
-}
-
-.rich-text-editor__body {
-  min-height: 220px;
-  max-height: 420px;
-  overflow-y: auto;
-}
-
-.rich-text-editor__body :deep(.rich-text-editor__content) {
+/* scoped-exception: tiptap editor content */
+.rich-text-editor__content {
   min-height: 220px;
   padding: 0.75rem 1rem;
   outline: none;
 }
 
-.rich-text-editor__body :deep(.rich-text-editor__content p) {
+.rich-text-editor__content p {
   margin-bottom: 0.75rem;
 }
 
-.rich-text-editor__body :deep(.rich-text-editor__content blockquote) {
-  border-left: 3px solid #ff4500;
+.rich-text-editor__content blockquote {
+  border-left: 3px solid var(--color-accent);
   padding-left: 1rem;
   color: #555;
 }

@@ -68,9 +68,9 @@ async function remove() {
 </script>
 
 <template>
-  <div class="drumkit-post p-4">
-    <div v-if="pending" class="page-loading">
-      <div class="lds-dual-ring" />
+  <div class="p-4">
+    <div v-if="pending">
+      <LoadingSpinner />
     </div>
 
     <EmptyState
@@ -78,16 +78,20 @@ async function remove() {
       title="Drumkit not found"
       message="It may have been deleted."
     >
-      <NuxtLink to="/admin/drumkits" class="btn btn-primary">Back to drumkits</NuxtLink>
+      <NuxtLink to="/admin/drumkits" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white">Back to drumkits</NuxtLink>
     </EmptyState>
 
-    <div v-else class="drumkit-outer">
-      <div class="kit-header">
-        <button class="back-btn" aria-label="Go back" @click="router.back()">
-          <i class="ti-arrow-left" aria-hidden="true" />
+    <div v-else class="min-h-[70vh] rounded-[10px] bg-white p-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <button
+          class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[#111111cc] text-white transition duration-300 hover:scale-110 hover:bg-[#cccccc99] hover:text-[#111111]"
+          aria-label="Go back"
+          @click="router.back()"
+        >
+          <Icon name="lucide:arrow-left" aria-hidden="true" />
         </button>
 
-        <div class="kit-player">
+        <div class="min-w-0 flex-1">
           <SimplePlayer
             :music="{
               title: `${drumkit.type} - ${drumkit.title}`,
@@ -97,48 +101,48 @@ async function remove() {
           />
         </div>
 
-        <div class="updates p-2">
+        <div class="flex gap-2 p-2">
           <button
-            class="edit-drumkit"
+            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[#007bff] text-white transition duration-300 hover:scale-110"
             aria-label="Edit drumkit"
             @click="editOpen = true"
           >
-            <i class="ti-pencil" aria-hidden="true" />
+            <Icon name="lucide:pencil" aria-hidden="true" />
           </button>
           <button
-            class="delete-drumkit"
+            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[orangered] text-white transition duration-300 hover:scale-110"
             aria-label="Delete drumkit"
             @click="remove"
           >
-            <i class="ti-trash" aria-hidden="true" />
+            <Icon name="lucide:trash-2" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <div class="drumkit-inner">
-        <div class="kit-sample-img col-md-5">
+      <div class="flex w-full flex-col gap-8 p-4 md:flex-row">
+        <div class="w-full md:w-5/12">
           <div
-            class="kit-image mt-5"
+            class="mt-5 h-[320px] rounded-lg bg-cover bg-center"
             :style="{ backgroundImage: `url(${drumkit.image})` }"
             role="img"
             :aria-label="`${drumkit.title} cover`"
           />
         </div>
 
-        <div class="drumkit-info col-md-6">
-          <h3 class="title">
+        <div class="w-full pt-8 md:w-6/12">
+          <h3 class="mb-2 text-[1.75rem] font-medium leading-tight">
             {{ drumkit.title }}
             <span
-              class="price-tag"
-              :class="drumkit.isFree ? 'price-tag-free' : 'price-tag-paid'"
+              class="rounded-[5px] px-[10px] py-[3px] text-[1.1rem] font-bold text-white"
+              :class="drumkit.isFree ? 'bg-[mediumseagreen]' : 'bg-[orangered]'"
             >
               {{ drumkit.dprice }}
             </span>
           </h3>
-          <div v-html="drumkit.about" />
-          <p class="download-link">
-            <span class="font-weight-bold">Download :</span>
-            <a :href="drumkit.drumlink" target="_blank" rel="noopener noreferrer">
+          <div class="drumkit-about text-sm" v-html="drumkit.about" />
+          <p class="mt-4 break-all text-sm">
+            <span class="font-bold">Download :</span>
+            <a class="text-[#666] hover:text-[#57b846]" :href="drumkit.drumlink" target="_blank" rel="noopener noreferrer">
               {{ drumkit.drumlink }}
             </a>
           </p>
@@ -154,10 +158,10 @@ async function remove() {
         @submit="update"
       >
         <template #actions="{ submitting: busy }">
-          <button type="button" class="btn btn-secondary" @click="editOpen = false">
+          <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white" @click="editOpen = false">
             Cancel
           </button>
-          <button type="submit" class="btn btn-primary" :disabled="busy">
+          <button type="submit" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white" :disabled="busy">
             {{ busy ? 'Posting...' : 'Update' }}
           </button>
         </template>
@@ -167,145 +171,38 @@ async function remove() {
 </template>
 
 <style scoped>
-.page-loading {
-  display: flex;
-  justify-content: center;
-  padding: 4rem;
+/* scoped-exception: v-html drumkit description */
+.drumkit-about :deep(p) {
+  margin: 0 0 1rem;
+  line-height: 1.7;
 }
 
-.drumkit-outer {
-  background: #fff;
-  border-radius: 10px;
-  padding: 1rem;
-  min-height: 70vh;
+.drumkit-about :deep(ul),
+.drumkit-about :deep(ol) {
+  margin: 0 0 1rem;
+  padding-left: 1.5rem;
 }
 
-.kit-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+.drumkit-about :deep(ul) {
+  list-style: disc;
 }
 
-.back-btn {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 25px;
-  background-color: #111111cc;
-  color: white;
-  transition: 0.4s ease-in-out;
+.drumkit-about :deep(ol) {
+  list-style: decimal;
 }
 
-.back-btn:hover {
-  background-color: #cccccc99;
-  color: #111111;
-  transform: scale(1.1);
+.drumkit-about :deep(li) {
+  margin: 0.25rem 0;
+  line-height: 1.7;
 }
 
-.kit-player {
-  flex: 1;
+.drumkit-about :deep(a) {
+  color: var(--color-brand-blue);
+  text-decoration: underline;
 }
 
-.updates {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.edit-drumkit,
-.delete-drumkit {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 25px;
-  color: white;
-  transition: 0.4s ease-in-out;
-}
-
-.edit-drumkit {
-  background-color: #007bff;
-}
-
-.delete-drumkit {
-  background-color: orangered;
-}
-
-.edit-drumkit:hover,
-.delete-drumkit:hover {
-  transform: scale(1.1);
-}
-
-.drumkit-inner {
-  display: flex;
-  gap: 2rem;
-  width: 100%;
-  padding: 1rem;
-}
-
-.kit-image {
-  height: 320px;
-  background-size: cover;
-  background-position: center;
-  border-radius: 8px;
-}
-
-.drumkit-info {
-  padding-top: 2rem;
-}
-
-.price-tag {
-  border-radius: 5px;
-  padding: 3px 10px;
-  font-size: 1.1rem;
-  font-weight: bold;
-}
-
-.price-tag-free {
-  background: mediumseagreen;
-  color: #fff;
-}
-
-.price-tag-paid {
-  background: orangered;
-  color: #fff;
-}
-
-.download-link {
-  margin-top: 1rem;
-  word-break: break-all;
-}
-
-.lds-dual-ring {
-  display: inline-block;
-  width: 80px;
-  height: 80px;
-}
-
-.lds-dual-ring::after {
-  content: ' ';
-  display: block;
-  width: 64px;
-  height: 64px;
-  margin: 8px;
-  border-radius: 50%;
-  border: 6px solid orangered;
-  border-color: orangered transparent orangered transparent;
-  animation: lds-dual-ring 1.2s linear infinite;
-}
-
-@keyframes lds-dual-ring {
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@media (max-width: 760px) {
-  .drumkit-inner {
-    flex-direction: column;
-  }
-
-  .kit-header {
-    flex-wrap: wrap;
-  }
+.drumkit-about :deep(img) {
+  max-width: 100%;
+  height: auto;
 }
 </style>

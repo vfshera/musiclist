@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import type { Beat, Blog, Drumkit, GalleryImage } from "#shared/types";
 
 definePageMeta({
@@ -122,12 +122,13 @@ async function sendMsg() {
 
 <template>
   <div id="home">
-    <div v-if="pending" class="home-loading">
-      <div class="lds-dual-ring" />
+    <div v-if="pending" class="flex justify-center p-8">
+      <div class="h-16 w-16 animate-spin rounded-full border-[6px] border-accent border-y-transparent" aria-label="Loading" />
     </div>
 
     <div
       id="hero"
+      class="flex min-h-[420px] flex-col px-4 pt-4"
       :style="{
         background: promo
           ? `linear-gradient(rgba(17, 17, 17, 0.55), rgba(17, 17, 17, 0.55)), url(${promo.image})`
@@ -138,149 +139,149 @@ async function sendMsg() {
         backdropFilter: 'blur(28px)',
       }"
     >
-      <span class="whatsnew">Whats New?</span>
+      <span class="mt-[15px] flex text-[1.5rem] font-light italic text-white">Whats New?</span>
 
-      <div v-if="promo" class="promo">
-        <div class="promo-img">
+      <div v-if="promo" class="flex h-full items-center justify-between px-[200px] py-10 max-[1200px]:px-16 max-[761px]:flex-col max-[761px]:gap-6 max-[761px]:px-4">
+        <div class="h-full w-1/2 max-[761px]:w-full">
           <img
-            class="promo-cover"
+            class="w-full rounded-[15px] object-cover"
             height="350"
             :src="promo.image"
             :alt="promo.title.toLowerCase().replace(' ', '-')"
           >
         </div>
-        <div class="promo-about">
-          <div class="promo-title">{{ promo.title }}</div>
-          <div class="promo-category">
-            <span>{{ promo.category }}</span>
+        <div class="flex h-full w-1/2 flex-col px-[30px] py-[5px] max-[761px]:w-full max-[761px]:px-0">
+          <div class="text-[2.6rem] leading-none text-white max-[761px]:text-[2rem]">{{ promo.title }}</div>
+          <div class="mt-2">
+            <span class="mt-10 inline-block min-w-[40%] bg-[#908887aa] px-[15px] py-[5px] text-[0.7rem] text-white">{{ promo.category }}</span>
           </div>
-          <div class="promo-content">{{ promoExcerpt }}</div>
-          <div class="promo-cta">
-            <div class="read-promo">
-              <button class="btn-read" @click.prevent="viewBlog(promo)">READ</button>
+          <div class="mt-[30px] text-[0.8rem] text-white">{{ promoExcerpt }}</div>
+          <div class="mt-[25px] flex items-center justify-center text-white">
+            <div class="w-full">
+              <button class="ml-auto block w-2/5 cursor-pointer border-0 bg-white px-[25px] py-[10px] font-extrabold text-[#111] max-[761px]:w-full" @click.prevent="viewBlog(promo)">READ</button>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div id="beats" class="my-5">
-      <h2 class="text-center">BEATS</h2>
+    <div id="beats" class="my-12">
+      <h2 class="text-center text-[2rem] font-bold tracking-[0.04em]">BEATS</h2>
 
-      <div v-for="track in beats" :key="`m-${track.id}`" class="mobile-track d-none">
-        <div class="m-cover-container" @click="playTrack(track)">
-          <img
-            class="m-cover"
-            :src="track.cover"
-            :alt="`${track.title.slice(0, 10)} Beat Cover`"
-          >
-        </div>
-        <div class="m-title-container" @click="playTrack(track)">
-          <span class="m-title">{{ track.title }}</span>
-        </div>
-        <div class="text-center">
-          <p v-if="!track.isPaid" class="m-free-price">
-            <span class="m-price-amount">FREE</span>
-          </p>
-          <p v-if="track.isPaid" class="m-price" @click="addBeat(track)">
-            <i class="ti-shopping-cart" aria-hidden="true" />
-            <span class="m-price-amount">{{ basicPrice ? `$${basicPrice}` : 'ADD' }}</span>
-          </p>
-        </div>
-      </div>
-
-      <div id="beatList" class="blist container my-4">
-        <div id="labels" class="row">
-          <div id="cover" class="col-md-1">COVER</div>
-          <div id="title" class="col-md-4">TITLE</div>
-          <div id="bpm" class="col-md-2">BPM &amp; KEY</div>
-          <div id="actions" class="col-md-3">TAGS</div>
-          <div id="price" class="col-md-2 text-center">LICENSE</div>
-        </div>
-
-        <div v-for="track in beats" :key="track.id" class="track row">
-          <div class="col-md-1">
+      <!-- Mobile rows -->
+      <div class="mx-auto mt-4 w-[94%] md:hidden">
+        <div
+          v-for="track in beats"
+          :key="`m-${track.id}`"
+          class="mt-[5px] flex h-[60px] items-center justify-between border-b-2 border-black/10"
+        >
+          <button type="button" class="shrink-0 cursor-pointer border-0 bg-transparent p-0" @click="playTrack(track)">
             <img
-              class="cover"
+              class="h-[50px] w-[50px] object-cover"
               :src="track.cover"
               :alt="`${track.title.slice(0, 10)} Beat Cover`"
-              @click="playTrack(track)"
             >
-          </div>
-          <div class="col-md-4 title-container">
-            <span class="title font-weight-bold" @click="playTrack(track)">
-              {{ track.title }}
-            </span>
-          </div>
-          <div class="col-md-2">
-            <span class="bpm font-italic">{{ track.bpmkey }}</span>
-          </div>
-          <div class="col-md-3 track-tags">
-            <span v-for="tag in track.tags.split(',')" :key="tag">#{{ tag }}</span>
-          </div>
-          <div class="col-md-2 text-center">
-            <p v-if="!track.isPaid" class="free-price">
-              <span class="price-amount">FREE</span>
+          </button>
+          <button type="button" class="min-w-0 flex-1 cursor-pointer border-0 bg-transparent px-[5px] text-left" @click="playTrack(track)">
+            <span class="block truncate text-[0.8rem] text-body">{{ track.title }}</span>
+          </button>
+          <div class="shrink-0 text-center">
+            <p v-if="!track.isPaid" class="m-auto flex h-5 w-[50px] items-center justify-center rounded-[10px] bg-[#f4f3f177] text-[14px] font-medium text-black">
+              FREE
             </p>
             <button
-              v-if="track.isPaid"
+              v-else
               type="button"
-              class="price"
-              :aria-label="`Add ${track.title} to cart`"
+              class="m-auto flex h-10 w-[70px] cursor-pointer items-center justify-center gap-1 rounded-[10px] border-0 bg-[orangered] text-[14px] font-light text-white"
               @click="addBeat(track)"
             >
-              <i class="ti-shopping-cart" aria-hidden="true" />
-              <span class="price-amount">{{ basicPrice ? `$${basicPrice}` : 'ADD' }}</span>
+              <Icon name="mdi:cart" aria-hidden="true" />
+              <span class="text-[14px]">{{ basicPrice ? `$${basicPrice}` : 'ADD' }}</span>
             </button>
           </div>
         </div>
       </div>
 
-      <div id="more-beats" class="mt-md-4 mt-sm-2 mt-xs-2 d-flex justify-content-center container">
-        <NuxtLink to="/tracks" class="btn btn-primary">BROWSE BEATS</NuxtLink>
+      <!-- Desktop rows -->
+      <div id="beatList" class="mx-auto my-4 hidden w-full px-[15px] md:block bs-sm:max-w-[540px] md:max-w-[720px] bs-lg:max-w-[960px] bs-xl:max-w-[1140px]">
+        <div class="mb-3 flex flex-wrap text-sm font-semibold tracking-[0.04em] text-body">
+          <div class="w-[8.333%]">COVER</div>
+          <div class="w-[33.333%]">TITLE</div>
+          <div class="w-[16.666%]">BPM &amp; KEY</div>
+          <div class="w-[25%]">TAGS</div>
+          <div class="w-[16.666%] text-center">LICENSE</div>
+        </div>
+
+        <div
+          v-for="track in beats"
+          :key="track.id"
+          class="mt-[5px] flex h-[60px] flex-wrap items-center border-b-2 border-black/10"
+        >
+          <div class="w-[8.333%]">
+            <button type="button" class="cursor-pointer border-0 bg-transparent p-0" @click="playTrack(track)">
+              <img
+                class="h-[50px] w-[50px] object-cover"
+                :src="track.cover"
+                :alt="`${track.title.slice(0, 10)} Beat Cover`"
+              >
+            </button>
+          </div>
+          <div class="w-[33.333%]">
+            <button type="button" class="cursor-pointer border-0 bg-transparent p-0 text-left font-bold text-body" @click="playTrack(track)">
+              {{ track.title }}
+            </button>
+          </div>
+          <div class="w-[16.666%]">
+            <span class="italic text-body">{{ track.bpmkey }}</span>
+          </div>
+          <div class="flex w-[25%] flex-wrap gap-x-1 text-sm text-[#666]">
+            <span v-for="tag in track.tags.split(',')" :key="tag">#{{ tag }}</span>
+          </div>
+          <div class="w-[16.666%] text-center">
+            <p v-if="!track.isPaid" class="m-auto flex h-10 w-[100px] items-center justify-center rounded-[10px] bg-[#f4f3f177] font-medium text-black">
+              FREE
+            </p>
+            <button
+              v-else
+              type="button"
+              class="m-auto flex h-10 w-[100px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-0 bg-[orangered] font-light text-white"
+              :aria-label="`Add ${track.title} to cart`"
+              @click="addBeat(track)"
+            >
+              <Icon name="mdi:cart" aria-hidden="true" />
+              <span class="text-[20px]">{{ basicPrice ? `$${basicPrice}` : 'ADD' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="more-beats" class="mx-auto mt-4 flex w-full justify-center px-[15px] bs-sm:max-w-[540px] md:max-w-[720px] bs-lg:max-w-[960px] bs-xl:max-w-[1140px]">
+        <NuxtLink to="/tracks" class="inline-block rounded bg-[#007bff] px-4 py-2 text-white no-underline hover:bg-[#0069d9]">BROWSE BEATS</NuxtLink>
       </div>
     </div>
 
-    <div id="drumkits" class="my-5">
-      <h2 class="text-center">DRUMKITS</h2>
+    <div id="drumkits" class="my-12">
+      <h2 class="text-center text-[2rem] font-bold tracking-[0.04em]">DRUMKITS</h2>
       <div
-        class="kits my-4"
-        :class="{
-          'd-flex justify-content-between': drumkits.length > 2,
-          'd-flex justify-content-center': drumkits.length === 1,
-        }"
+        class="mx-auto my-4 flex w-full max-w-[1200px] flex-wrap px-4"
+        :class="drumkits.length === 1 ? 'justify-center' : 'justify-center gap-2 md:justify-between'"
       >
-        <a
+        <DrumkitCard
           v-for="kit in drumkits"
           :key="kit.id"
-          href="#"
-          class="mobile-kit"
-          :class="{ 'm-2': drumkits.length === 2 }"
-          @click.prevent="viewDrumkit(kit)"
-        >
-          <figure
-            class="col-xs-12"
-            :style="{ backgroundImage: `url(${kit.image})` }"
-          >
-            <div :class="kit.isFree ? 'free' : 'date'">
-              <span class="card-date-day">{{ kit.dprice }}</span>
-            </div>
-            <figcaption>
-              <h4><span>{{ kit.title }}</span></h4>
-              <p>{{ kit.type }}</p>
-            </figcaption>
-          </figure>
-        </a>
+          :kit="kit"
+          @view="viewDrumkit"
+        />
       </div>
-      <div id="more-kits" class="d-flex justify-content-center container">
-        <NuxtLink to="/soundkits" class="btn btn-primary">ALL SOUND KITS</NuxtLink>
+      <div id="more-kits" class="mx-auto flex w-full justify-center px-[15px] bs-sm:max-w-[540px] md:max-w-[720px] bs-lg:max-w-[960px] bs-xl:max-w-[1140px]">
+        <NuxtLink to="/soundkits" class="inline-block rounded bg-[#007bff] px-4 py-2 text-white no-underline hover:bg-[#0069d9]">ALL SOUND KITS</NuxtLink>
       </div>
     </div>
 
-    <div id="front-blogs" class="my-5">
-      <h2 class="text-center">BLOG</h2>
+    <div id="front-blogs" class="my-12">
+      <h2 class="text-center text-[2rem] font-bold tracking-[0.04em]">BLOG</h2>
 
-      <section class="cards my-4">
+      <section class="mx-auto my-4 flex w-full max-w-[1200px] flex-wrap justify-center">
         <BlogCard
           v-for="blog in blogs"
           :key="blog.id"
@@ -289,22 +290,24 @@ async function sendMsg() {
         />
       </section>
 
-      <NuxtLink to="/blog-posts" class="btn btn-primary mt-md-4 mt-sm-3 mt-xs-3">
-        MORE STORIES
-      </NuxtLink>
+      <div class="flex justify-center">
+        <NuxtLink to="/blog-posts" class="inline-block rounded bg-[#007bff] px-4 py-2 text-white no-underline hover:bg-[#0069d9]">
+          MORE STORIES
+        </NuxtLink>
+      </div>
     </div>
 
-    <div id="gallery" class="my-5">
-      <h2 class="text-center">GALLERY</h2>
-      <div class="galleryHolder">
-        <div v-for="image in gallery" :key="image.id" class="box">
-          <img loading="lazy" :src="image.img_url" :alt="image.name.toLowerCase()">
+    <div id="gallery" class="my-12">
+      <h2 class="text-center text-[2rem] font-bold tracking-[0.04em]">GALLERY</h2>
+      <div class="mx-auto w-full max-w-[1200px] columns-1 gap-4 px-4 sm:columns-2 lg:columns-3">
+        <div v-for="image in gallery" :key="image.id" class="mb-4 break-inside-avoid overflow-hidden rounded-sm">
+          <img loading="lazy" :src="image.img_url" :alt="image.name.toLowerCase()" class="block h-auto w-full transition-transform duration-300 hover:scale-[1.03]">
         </div>
       </div>
     </div>
 
-    <div id="sign-up" class="my-5">
-      <h4 class="text-center">SIGN UP FOR OUR NEWSLETTER</h4>
+    <div id="sign-up" class="my-12 flex h-[200px] flex-col items-center justify-center bg-[#152238] text-white">
+      <h4 class="text-center text-[1.5rem] font-medium">SIGN UP FOR OUR NEWSLETTER</h4>
       <input id="checkbox" v-model="newsletterOpen" class="c-checkbox" type="checkbox">
       <div class="c-formContainer">
         <form class="c-form" @submit.prevent="subscribe">
@@ -324,69 +327,48 @@ async function sendMsg() {
       </div>
     </div>
 
-    <div id="contact" class="col-sm-11 col-xs-11 container my-5">
-      <h2 class="text-center">CONTACT</h2>
-      <form class="col-sm-11 col-xs-11 col-md-12" @submit.prevent="sendMsg">
-        <div class="form-group row">
-          <div class="col-sm-11 col-xs-11 form__group field col-md-12">
-            <input
-              id="name"
-              v-model="contact.name"
-              type="text"
-              pattern="[aA-zZ]{2,}"
-              title="The name MUST Contain Letters Only!"
-              class="form__field"
-              placeholder="Put Only Your First Name"
-              name="name"
-              required
-            >
-            <label for="name" class="form__label">First Name</label>
-          </div>
-        </div>
-        <div class="form-group row">
-          <div class="col-sm-11 col-xs-11 form__group field col-md-12">
-            <input
-              id="email"
-              v-model="contact.email"
-              type="email"
-              pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
-              title="The email must be Valid like abc@xyz.com"
-              class="form__field"
-              placeholder="Email"
-              name="email"
-              required
-            >
-            <label for="email" class="form__label">Email</label>
-          </div>
-        </div>
-        <div class="form-group row">
-          <div class="col-sm-11 col-xs-11 form__group field col-md-12">
-            <input
-              id="subject"
-              v-model="contact.subject"
-              type="text"
-              class="form__field"
-              placeholder="subject"
-              name="subject"
-              required
-            >
-            <label for="subject" class="form__label">Subject</label>
-          </div>
-        </div>
-        <div class="form-group row">
-          <div class="col-sm-11 col-xs-11 form__group field col-md-12">
-            <textarea
-              id="message"
-              v-model="contact.message"
-              class="form__field"
-              placeholder="message"
-              name="message"
-              required
-            />
-            <label for="message" class="form__label">Message</label>
-          </div>
-        </div>
-        <button class="pure-material-button-contained" type="submit" :disabled="contactPending">
+    <div id="contact" class="mx-auto my-12 w-full px-[15px] bs-sm:max-w-[540px] md:max-w-[720px] bs-lg:max-w-[960px] bs-xl:max-w-[1140px]">
+      <h2 class="text-center text-[2rem] font-bold tracking-[0.04em]">CONTACT</h2>
+      <form class="mx-auto flex w-full flex-col items-center justify-center" @submit.prevent="sendMsg">
+        <MaterialField
+          id="name"
+          v-model="contact.name"
+          label="First Name"
+          name="name"
+          placeholder="Put Only Your First Name"
+          pattern="[aA-zZ]{2,}"
+          title="The name MUST Contain Letters Only!"
+          required
+        />
+        <MaterialField
+          id="email"
+          v-model="contact.email"
+          label="Email"
+          type="email"
+          name="email"
+          placeholder="Email"
+          pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+          title="The email must be Valid like abc@xyz.com"
+          required
+        />
+        <MaterialField
+          id="subject"
+          v-model="contact.subject"
+          label="Subject"
+          name="subject"
+          placeholder="subject"
+          required
+        />
+        <MaterialField
+          id="message"
+          v-model="contact.message"
+          label="Message"
+          name="message"
+          placeholder="message"
+          multiline
+          required
+        />
+        <button class="cursor-pointer rounded border-0 bg-[#111] px-8 py-3 font-bold tracking-[0.08em] text-white transition-colors hover:bg-[#333] disabled:cursor-wait disabled:opacity-70" type="submit" :disabled="contactPending">
           {{ contactPending ? 'SENDING...' : 'SEND' }}
         </button>
       </form>
@@ -395,414 +377,7 @@ async function sendMsg() {
 </template>
 
 <style scoped>
-.home-loading {
-  display: flex;
-  justify-content: center;
-  padding: 2rem;
-}
-
-.whatsnew {
-  color: white;
-  display: flex;
-  align-content: center;
-  margin-top: 15px;
-  font-weight: lighter;
-  font-style: italic;
-  font-size: 1.5rem;
-}
-
-.promo {
-  display: flex;
-  height: 100%;
-  justify-content: space-between;
-  align-items: center;
-  padding: 40px 200px;
-}
-
-.promo-img {
-  height: 100%;
-  width: 50%;
-}
-
-.promo-img img {
-  width: 100%;
-  background-size: cover;
-  background-position: center;
-  border-radius: 15px;
-}
-
-.promo-about {
-  height: 100%;
-  width: 50%;
-  display: flex;
-  flex-direction: column;
-  padding: 5px 30px;
-}
-
-.promo-title {
-  color: white;
-  font-size: 2.6rem;
-  line-height: 1;
-}
-
-.promo-content {
-  margin-top: 30px;
-  color: white;
-  font-size: 0.8rem;
-}
-
-.promo-category span {
-  color: white;
-  font-size: 0.7rem;
-  padding: 5px 15px;
-  margin: 40px 0 0;
-  background: #908887aa;
-  min-width: 40%;
-}
-
-.promo-cta {
-  margin-top: 25px;
-  color: white;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.read-promo {
-  width: 100%;
-}
-
-.read-promo button {
-  padding: 10px 25px;
-  font-weight: bolder;
-}
-
-.read-promo .btn-read {
-  background: white;
-  color: #111111;
-  width: 40%;
-  margin-left: auto;
-}
-
-#beats h2,
-#bio h2,
-#drumkits h2,
-#front-blogs h2,
-#gallery h2 {
-  font-family: 'Poppins', 'Helvetica', sans-serif;
-  font-weight: 500 !important;
-}
-
-#bio {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.bio-info {
-  display: flex;
-  justify-content: space-between;
-  width: 80%;
-  padding: 2%;
-}
-
-.circle-img {
-  border-radius: 1000px;
-  border: rgba(189, 195, 199, 0.2) 10px solid;
-  box-shadow: 0 10px 30px 0 #11111144;
-  height: 300px;
-  width: 300px;
-  object-fit: cover;
-}
-
-.bio-img {
-  max-width: 35%;
-}
-
-.bio-text {
-  display: flex;
-  align-items: center;
-  max-width: 65%;
-  text-align: justify;
-  text-justify: inter-word;
-}
-
-.bio-text p {
-  font-size: 17px;
-  font-weight: 500;
-  color: #111111;
-  text-shadow: 1px 1px ghostwhite;
-}
-
-.cards {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  max-width: 1200px;
-  flex-wrap: wrap;
-}
-
-#contact form {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.price {
-  background-color: orangered;
-  height: 40px;
-  width: 100px;
-  border: 0;
-  border-radius: 10px;
-  margin: auto;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: white;
-  font-weight: 300;
-}
-
-.m-title {
-  font-size: 0.8rem;
-}
-
-.title-container {
-  cursor: pointer;
-}
-
-.m-title-container {
-  padding: 0 5px;
-}
-
-.m-price {
-  background-color: orangered;
-  height: 40px;
-  width: 70px;
-  border-radius: 10px;
-  margin: auto;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: white;
-  font-weight: 300;
-  font-size: 14px !important;
-}
-
-.free-price {
-  background-color: #f4f3f177;
-  height: 40px;
-  width: 100px;
-  border-radius: 10px;
-  margin: auto;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: black;
-  font-weight: 500;
-}
-
-.m-free-price {
-  background-color: #f4f3f177;
-  height: 20px;
-  width: 50px;
-  border-radius: 10px;
-  margin: auto;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: black;
-  font-weight: 500;
-}
-
-.mobile-track {
-  margin-top: 5px;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 2px solid rgba(0, 0, 0, 0.1);
-  height: 60px;
-  width: 94%;
-}
-
-.price-amount {
-  font-size: 20px;
-}
-
-#labels {
-  margin-bottom: 12px;
-}
-
-.track {
-  margin-top: 5px;
-  display: flex;
-  align-items: center;
-  border-bottom: 2px solid rgba(0, 0, 0, 0.1);
-  height: 60px;
-}
-
-.cover {
-  height: 50px;
-  width: 50px;
-  cursor: pointer;
-  object-fit: cover;
-}
-
-.m-cover {
-  height: 50px;
-  width: 50px;
-  object-fit: cover;
-}
-
-#hero {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  margin-top: 60px;
-  object-fit: contain;
-  background-size: cover;
-  background-position: center center;
-  height: 500px;
-  box-sizing: border-box;
-}
-
-#drumkits {
-  margin-top: 100px !important;
-  display: flex;
-  justify-content: space-between;
-  flex-direction: column;
-  align-items: center;
-}
-
-.kits {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  width: 100%;
-}
-
-#front-blogs {
-  margin-top: 100px !important;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-#gallery {
-  margin-top: 100px !important;
-}
-
-#sign-up {
-  height: 200px;
-  background-color: #152238;
-  color: white;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-#sign-up div {
-  display: flex;
-  justify-content: space-between;
-}
-
-#contact {
-  margin-top: 5px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.galleryHolder {
-  display: flex;
-  width: 100%;
-  padding: 2% 1%;
-  box-sizing: border-box;
-  height: 60vh;
-}
-
-.box {
-  flex: 1;
-  overflow: hidden;
-  transition: 0.5s;
-  margin: 0 2%;
-  box-shadow: 0 20px 30px rgba(0, 0, 0, 0.1);
-  line-height: 0;
-}
-
-.box > img {
-  width: 200%;
-  height: 100%;
-  object-fit: cover;
-  transition: 0.5s;
-}
-
-.box:hover {
-  flex: 1 1 35%;
-}
-
-.box:hover > img {
-  width: 100%;
-  height: 100%;
-}
-
-.pure-material-button-contained {
-  position: relative;
-  display: inline-block;
-  box-sizing: border-box;
-  border: none;
-  border-radius: 4px;
-  padding: 0 16px;
-  min-width: 84px;
-  height: 40px;
-  vertical-align: middle;
-  text-align: center;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  color: rgb(255, 255, 255);
-  background-color: orangered;
-  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14),
-    0 1px 5px 0 rgba(0, 0, 0, 0.12);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 36px;
-  overflow: hidden;
-  outline: none;
-  cursor: pointer;
-  transition: box-shadow 0.2s;
-}
-
-.pure-material-button-contained::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-color: rgb(255, 255, 255);
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.pure-material-button-contained:hover::before {
-  opacity: 0.08;
-}
-
-.pure-material-button-contained:focus::before {
-  opacity: 0.24;
-}
-
-.pure-material-button-contained:disabled {
-  color: rgba(0, 0, 0, 0.38);
-  background-color: rgba(0, 0, 0, 0.12);
-  box-shadow: none;
-  cursor: initial;
-}
-
-.c-formContainer {
-  margin-top: 10px;
-}
-
+/* scoped-exception: newsletter toggle checkbox and pseudo-element animation */
 .c-checkbox {
   display: none;
 }
@@ -834,6 +409,7 @@ async function sendMsg() {
 
 .c-formContainer {
   position: relative;
+  margin-top: 10px;
   font-weight: 700;
 }
 
@@ -913,58 +489,7 @@ async function sendMsg() {
   background-color: orangered;
 }
 
-@media (max-width: 1024px) {
-  .promo {
-    padding: 30px 60px;
-  }
-}
-
 @media (max-width: 760px) {
-  #hero {
-    height: auto;
-    min-height: 500px;
-    padding: 20px 0;
-  }
-
-  .promo {
-    flex-direction: column;
-    padding: 20px;
-    height: auto;
-  }
-
-  .promo-img,
-  .promo-about {
-    width: 100%;
-  }
-
-  .promo-title {
-    font-size: 2rem;
-  }
-
-  .bio-info {
-    flex-direction: column;
-    align-items: center;
-    width: 94%;
-    gap: 1.5rem;
-  }
-
-  .bio-img {
-    max-width: 100%;
-  }
-
-  .bio-text {
-    max-width: 100%;
-  }
-
-  .circle-img {
-    height: 220px;
-    width: 220px;
-  }
-
-  .galleryHolder {
-    height: 40vh;
-  }
-
   .c-formContainer,
   .c-form,
   .c-form__toggle {
@@ -977,32 +502,6 @@ async function sendMsg() {
 }
 
 @media (max-width: 523px) {
-  #hero {
-    height: auto;
-    min-height: 560px;
-  }
-
-  .promo-title {
-    font-size: 1.6rem;
-  }
-
-  .track-tags {
-    display: none;
-  }
-
-  .price,
-  .free-price {
-    width: 84px;
-  }
-
-  .price-amount {
-    font-size: 16px;
-  }
-
-  .galleryHolder {
-    height: 30vh;
-  }
-
   .c-form__input,
   .c-form__buttonLabel {
     font-size: 1.2em;

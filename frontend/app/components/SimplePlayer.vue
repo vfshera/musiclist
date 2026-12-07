@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import type { Song } from "#shared/types";
 
 const props = defineProps<{ music: Song }>();
@@ -49,37 +49,35 @@ function volumeFromEvent(event: MouseEvent) {
 </script>
 
 <template>
-  <div class="music-player player-full">
-    <div class="player container">
-      <div class="player-controls">
-        <div class="player-btns">
+  <div class="fixed bottom-0 z-[100] h-[60px] w-full bg-[#111]">
+    <div class="mx-auto flex h-full w-full items-center justify-between px-[15px] text-white bs-sm:max-w-[540px] md:max-w-[720px] bs-lg:max-w-[960px] bs-xl:max-w-[1140px]">
+      <div class="flex w-full items-center justify-between">
+        <div class="flex w-[8%] items-center max-[761px]:w-[12%]">
           <button
             type="button"
-            class="player-icon-btn play"
+            class="flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-inherit"
             :aria-label="isPlaying ? 'Pause' : 'Play'"
             @click="isCurrent ? player.toggle() : player.play(music)"
           >
-            <span
-              class="play-pause"
-              :class="{
-                'ti-control-play': !isPlaying,
-                'ti-control-pause playing': isPlaying,
-              }"
+            <Icon
+              :name="isPlaying ? 'lucide:pause' : 'lucide:play'"
+              class="size-[1.6em] cursor-pointer rounded-xl transition-[background-color,color,padding] duration-75 hover:bg-white/[0.08] hover:p-[10px] hover:text-accent"
+              :class="isPlaying ? 'rounded-xl border-2 border-solid border-accent bg-white/[0.08] p-[7px]' : ''"
               aria-hidden="true"
             />
           </button>
         </div>
 
-        <div class="player-info">
-          <div class="current-time">{{ player.formatTime(isCurrent ? player.currentTime : 0) }}</div>
-          <div class="about-song">
-            <div class="song-info" :class="{ 'beat-title-playing': isPlaying }">
+        <div class="flex w-[73%] items-center justify-center">
+          <div class="text-base font-semibold max-[761px]:text-[0.8rem]">{{ player.formatTime(isCurrent ? player.currentTime : 0) }}</div>
+          <div class="flex w-[70%] flex-col items-center justify-center max-[761px]:w-[62%]">
+            <div class="font-bold" :class="{ 'beat-title-playing': isPlaying }">
               {{ music.title }}
             </div>
-            <div class="song-progress">
+            <div class="flex w-full items-center justify-center">
               <div
                 ref="progressBar"
-                class="song-progress-bar"
+                class="mt-[7px] h-[5px] w-[80%] cursor-pointer rounded-[10px] bg-white"
                 role="slider"
                 tabindex="0"
                 aria-label="Seek"
@@ -88,25 +86,29 @@ function volumeFromEvent(event: MouseEvent) {
                 :aria-valuenow="Math.round(isCurrent ? player.currentTime : 0)"
                 @click="seekFromEvent"
               >
-                <div class="seeker" :style="{ width: `${isCurrent ? progress : 0}%` }" />
+                <div class="h-full rounded-[7px] bg-accent" :style="{ width: `${isCurrent ? progress : 0}%` }" />
               </div>
             </div>
           </div>
-          <div class="end-time">{{ player.formatTime(isCurrent ? player.duration : 0) }}</div>
+          <div class="text-base font-semibold max-[761px]:text-[0.8rem]">{{ player.formatTime(isCurrent ? player.duration : 0) }}</div>
         </div>
 
-        <div class="right-controls">
+        <div class="flex w-[15%] items-center justify-between max-[761px]:w-[22%]">
           <button
             type="button"
-            class="player-icon-btn volume-btn"
+            class="flex w-[20%] cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-inherit"
             :aria-label="player.muted ? 'Unmute' : 'Mute'"
             @click="player.toggleMute()"
           >
-            <span id="vol-state" class="ti-volume" aria-hidden="true" />
+            <Icon
+              :name="player.muted ? 'lucide:volume-x' : 'lucide:volume-2'"
+              class="size-[1.4em] cursor-pointer transition-colors duration-75 hover:text-accent"
+              aria-hidden="true"
+            />
           </button>
           <div
             ref="volumeBar"
-            class="vol-bg"
+            class="h-[5px] w-[75%] cursor-pointer rounded-[5px] bg-white/[0.067]"
             role="slider"
             tabindex="0"
             aria-label="Volume"
@@ -115,7 +117,7 @@ function volumeFromEvent(event: MouseEvent) {
             :aria-valuenow="volumePercent"
             @click="volumeFromEvent"
           >
-            <div class="vol-seeker" :style="{ width: `${volumePercent}%` }" />
+            <div class="h-full rounded-[5px] bg-accent" :style="{ width: `${volumePercent}%` }" />
           </div>
         </div>
       </div>
@@ -124,98 +126,7 @@ function volumeFromEvent(event: MouseEvent) {
 </template>
 
 <style scoped>
-.music-player {
-  background-color: #111111;
-  height: 60px;
-  width: 100%;
-  z-index: 100;
-}
-
-.player-full {
-  position: fixed !important;
-  bottom: 0 !important;
-}
-
-.player {
-  color: #ffffff;
-  height: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.player-controls {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-}
-
-.player-btns {
-  display: flex;
-  align-items: center;
-  width: 8%;
-}
-
-.player-icon-btn {
-  border: 0;
-  background: transparent;
-  color: inherit;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ti-control-play,
-.ti-control-pause,
-.ti-volume {
-  font-size: 1.4em;
-  cursor: pointer;
-}
-
-.ti-control-play,
-.ti-control-pause {
-  font-size: 1.6em;
-}
-
-.ti-control-pause:hover,
-.ti-control-play:hover {
-  background-color: #ffffff14;
-  padding: 10px;
-  border-radius: 12px;
-  color: orangered;
-}
-
-.playing {
-  background-color: #ffffff14;
-  padding: 7px;
-  border-radius: 12px;
-  border: 2px orangered solid;
-}
-
-.ti-volume:hover {
-  color: orangered;
-}
-
-.player-info {
-  width: 73%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.about-song {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 70%;
-}
-
-.song-info {
-  font-weight: bold;
-}
-
+/* scoped-exception: animated gradient title while playing */
 .beat-title-playing {
   background: linear-gradient(
     90deg,
@@ -248,80 +159,6 @@ function volumeFromEvent(event: MouseEvent) {
   }
   100% {
     background-position: 1000%;
-  }
-}
-
-.song-progress-bar {
-  margin-top: 7px;
-  background-color: #ffffff;
-  height: 5px;
-  border-radius: 10px;
-  width: 80%;
-  cursor: pointer;
-}
-
-.seeker {
-  background-color: orangered;
-  height: 100%;
-  border-radius: 7px;
-  width: 0;
-}
-
-.vol-bg {
-  background-color: #ffffff11;
-  height: 5px;
-  border-radius: 5px;
-  width: 75%;
-  cursor: pointer;
-}
-
-.vol-seeker {
-  background-color: orangered;
-  height: 100%;
-  border-radius: 5px;
-  width: 65%;
-}
-
-.volume-btn {
-  width: 20%;
-}
-
-.right-controls {
-  width: 15%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.current-time,
-.end-time {
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.song-progress {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-}
-
-@media (max-width: 760px) {
-  .player-btns {
-    width: 12%;
-  }
-
-  .right-controls {
-    width: 22%;
-  }
-
-  .about-song {
-    width: 62%;
-  }
-
-  .current-time,
-  .end-time {
-    font-size: 0.8rem;
   }
 }
 </style>
