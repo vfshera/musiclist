@@ -82,16 +82,14 @@ const { user } = useUserSession()
 useHead({
   title: 'Admin',
   meta: [{ name: 'robots', content: 'noindex, nofollow' }],
-  link: [
-    { rel: 'stylesheet', href: '/ElaAdmin/css/cs-skin-elastic.css' },
-    { rel: 'stylesheet', href: '/ElaAdmin/css/style.css' },
-  ],
 })
 </script>
 ```
 
 - The session user comes from `useUserSession()`; the layout passes
   `user?.name ?? 'Admin'` to `AdminNav`.
+- The layout is built with Tailwind utilities; no ElaAdmin stylesheet is
+  linked.
 - No CSRF meta, no localStorage writes; the `nuxt-auth-utils` cookie owns the
   session.
 - Prices use `useCatalog()` where needed, not a store loaded by the layout.

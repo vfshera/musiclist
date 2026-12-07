@@ -4,7 +4,7 @@ Status of the Laravel/Vue 2 to Nuxt 4 migration.
 
 - Branch: `next`
 - Reference commit: `13527be`
-- Last updated: 2026-12-04
+- Last updated: 2026-12-07
 
 Legend: `[x]` done, `[ ]` pending.
 
@@ -83,6 +83,18 @@ Legend: `[x]` done, `[ ]` pending.
 - [x] License and category modals.
 - [x] Search, pagination, and delete confirmations.
 
+### Tailwind styling foundation
+
+- [x] Audit the legacy stylesheet and component scoped CSS.
+- [x] Add Tailwind v4 through `@tailwindcss/vite`.
+- [x] Add design tokens in `@theme static`.
+- [x] Bridge the compiled `app.css` during the port, then remove it.
+- [x] Use a temporary `tw:` prefix during the port, then remove it.
+- [x] Convert `app/error.vue` to utilities and remove its legacy rules.
+- [x] Document the policy and workflow in `docs/STYLING.md`.
+- [x] Verify the error page at 1440 and 522 px, the home page, terms, login,
+  and mobile navigation.
+
 ### Verification
 
 - [x] `pnpm typecheck` passes.
@@ -116,10 +128,28 @@ Legend: `[x]` done, `[ ]` pending.
 - [ ] Replace mock media with real assets and remove generator output from production.
 - [ ] Verify server-side search, pagination, and ordering against the real API.
 
+### Tailwind styling port
+
+- [x] Convert the public shell: `AppNavbar`, `AppFooter`, `MusicPlayer`,
+  `SimplePlayer`, and shared modals.
+- [x] Convert public pages, from the simple routes through `index.vue`.
+- [x] Convert terms and blog content to scoped prose blocks.
+- [x] Replace Themify and Font Awesome icons with `@nuxt/icon`.
+- [x] Self-host Raleway and move the remaining web fonts to head links.
+- [x] Convert admin pages off ElaAdmin and Bootstrap.
+- [x] Rename the global stylesheet to `app/assets/css/app.css`.
+- [x] Restore the material floating-label form fields and the legacy
+  placeholder-gradient and mini-player pulse animations.
+- [x] Delete the compiled `app.css`, `legacy.css`, and the `tw:` prefix; enable
+  Preflight.
+- [ ] Tokenize the one-off legacy hex values still used in arbitrary utilities.
+- [ ] Add stylelint and CSS size guardrails.
+- [ ] Remove unused ElaAdmin and legacy font assets from `frontend/public`.
+
 ### Product and UX
 
 - [ ] Run admin CRUD end-to-end against the real API, including validation errors and upload failures.
-- [ ] Polish the admin layout for tablet and mobile; ElaAdmin is desktop-first.
+- [ ] Polish admin tables and forms for tablet and mobile.
 - [ ] Audit modals for focus trapping, Escape handling, and keyboard navigation.
 - [ ] Run a full accessibility pass (labels, contrast, landmarks, reduced motion).
 - [ ] Verify audio playback across Chrome, Firefox, Safari, and mobile browsers.

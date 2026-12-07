@@ -77,19 +77,9 @@ sets `robots: noindex, nofollow` and shows the session user's name.
 Used by `/admin`, `/admin/beats`, `/admin/beats/...`, `/admin/drumkits`,
 `/admin/drumkits/...`, `/admin/blogs`, `/admin/blogs/...`, and `/admin/gallery`.
 
-The ElaAdmin CSS is loaded here, not globally:
-
-```ts
-useHead({
-  link: [
-    { rel: 'stylesheet', href: '/ElaAdmin/css/cs-skin-elastic.css' },
-    { rel: 'stylesheet', href: '/ElaAdmin/css/style.css' },
-  ],
-})
-```
-
-`app.css` is global (see `NUXT-MIGRATION.md`). The order stays
-`app.css` → `cs-skin-elastic.css` → `style.css`.
+The shell is laid out with Tailwind utilities. The sidebar stacks above the
+content below the `lg` breakpoint. No ElaAdmin or legacy stylesheet is loaded;
+global styling lives in `app/assets/css/app.css` (see `STYLING.md`).
 
 ### `auth`
 

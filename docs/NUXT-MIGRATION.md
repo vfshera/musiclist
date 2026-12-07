@@ -12,7 +12,7 @@ an unauthenticated client.
 | Location | `frontend/` inside this repository |
 | Package manager | pnpm 12.14.0 (the Laravel root stays on npm) |
 | Rendering | SSR on for every route, including `/admin`, `/login`, and `/checkout` |
-| Styling | Keep the existing compiled CSS and ElaAdmin theme |
+| Styling | Tailwind CSS v4 utilities; tokens and document defaults in `app.css` |
 | Data | Mock Nitro BFF under `server/api`, backed by `shared/mocks` |
 | Backend later | Laravel remains the API; Nitro handlers are the swap point |
 | Vue | Vue 3.5 Composition API, `<script setup lang="ts">` everywhere |
@@ -63,9 +63,8 @@ frontend/
     types/                 # entity and envelope types
     mocks/                 # one file per entity, plus the mutable db
   public/
-    css/                   # copied compiled app.css
-    fonts/
-    ElaAdmin/
+    fonts/                 # self-hosted Raleway
+    ElaAdmin/              # old admin assets, no longer linked
     storage/               # mock media using the real /storage/... paths
   scripts/
     generate-mock-media.mjs
@@ -111,25 +110,26 @@ handling requires a running server.
 
 ## Styling
 
-The current styles are compiled. Do not rebuild them with Tailwind or a new
-design system.
+The app is styled with Tailwind CSS v4. See `docs/STYLING.md` for the policy
+and conventions.
 
-- Copy `public/css/app.css` to `frontend/public/css/app.css`.
-- Copy `public/fonts` and `public/ElaAdmin` to `frontend/public/`.
-- Load `app.css` globally from `nuxt.config.ts` `app.head.link`.
-- Load `ElaAdmin/css/cs-skin-elastic.css` and `ElaAdmin/css/style.css` only in
-  `app/layouts/admin.vue` with `useHead`.
-- Keep the same link order as `layouts/master.blade.php`:
-  1. `css/app.css`
-  2. `ElaAdmin/css/cs-skin-elastic.css`
-  3. `ElaAdmin/css/style.css`
-- Keep component `<style scoped>` blocks. Convert `::v-deep` / `/deep/` to
-  `:deep()`.
-- Do not install jQuery or Bootstrap JS. Bootstrap 4 CSS is already in
-  `app.css`. Modals, dropdowns, and the mobile navbar are controlled by Vue
-  state.
-- Brand rules use the `site-*` class names (`#site-app`, `.site-name`,
-  `.site-brand`).
+- `app/assets/css/app.css` is the only global stylesheet. It loads Tailwind
+  theme, Preflight, and utilities in explicit cascade layers, then defines
+  project tokens, local Raleway `@font-face` rules, and document defaults in
+  `@layer base`.
+- `nuxt.config.ts` loads `app.css` through the `css` option and Google Fonts
+  through `app.head.link`.
+- There is no compiled legacy stylesheet, no `legacy` cascade layer, and no
+  `tw:` prefix.
+- Both the public shell and the admin shell use Tailwind utilities; ElaAdmin
+  CSS is no longer linked.
+
+Keep component `<style scoped>` blocks only for the exceptions listed in
+`docs/STYLING.md`. Convert `::v-deep` / `/deep/` to `:deep()`.
+
+Do not install jQuery or Bootstrap JS. Modals, dropdowns, and the mobile navbar
+are controlled by Vue state. Brand rules use the `site-*` class names
+(`#site-app`, `.site-name`, `.site-brand`).
 
 Mock media lives under `frontend/public/storage/...` and uses the same URL shape
 as Laravel's `asset('/storage/...')` output:
