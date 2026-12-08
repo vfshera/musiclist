@@ -84,57 +84,119 @@ function setPreview(id: number) {
 </script>
 
 <template>
-<div class="mx-auto flex min-h-[70vh] w-full flex-col items-center pt-20 pb-10">
-       <h2 class="text-[2rem] font-bold text-black">Terms & Conditions</h2>
-        <div v-show="previewStage != 0" class="my-[15px] flex w-[30%] items-center justify-between max-[800px]:w-[90%] max-[800px]:border-b max-[800px]:border-[#11111122]">
-            <span class="inline-flex cursor-pointer items-center gap-2 text-lg font-bold max-[800px]:text-sm" @click.prevent="setPreview(0)">
-                 <Icon name="lucide:arrow-left" aria-hidden="true" />
-                    Go Back
-            </span>
-            <span class="ml-5 text-2xl font-bold text-brand-blue max-[800px]:ml-[10px] max-[800px]:text-base">
-                {{ navName }}
-            </span>
+  <div class="min-h-screen bg-ink pb-20 pt-[60px] text-paper">
+    <StoreContainer class="py-10 md:py-16">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+        <NuxtLink to="/" class="transition-colors duration-150 hover:text-paper">Home</NuxtLink>
+        <span aria-hidden="true">/</span>
+        <span class="text-paper/70">Terms &amp; Conditions</span>
+      </nav>
+
+      <div class="mt-8 grid gap-8 border-b border-white/15 pb-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-16">
+        <div>
+          <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-accent">
+            The paperwork
+          </p>
+          <h1 class="mt-3 font-display text-[clamp(3rem,7vw,5.6rem)] uppercase leading-[0.88] text-paper">
+            Terms &amp;<br>
+            conditions.
+          </h1>
+        </div>
+        <p class="m-0 max-w-[44ch] text-sm leading-relaxed text-paper/65 lg:pb-1">
+          License packages and the full agreement text for beat usage. Read the license that matches your release before checkout.
+        </p>
+      </div>
+
+      <div v-show="previewStage != 0" class="mt-8 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5">
+        <button
+          type="button"
+          class="inline-flex h-11 items-center gap-2 border border-paper/30 px-4 font-mono text-[9px] uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
+          @click.prevent="setPreview(0)"
+        >
+          <Icon name="lucide:arrow-left" class="size-4" aria-hidden="true" />
+          Back to licenses
+        </button>
+        <p class="m-0 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
+          {{ navName }}
+        </p>
+      </div>
+
+      <div v-show="previewStage === 0" class="mt-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">01</p>
+            <h2 class="mt-2 font-display text-[2.2rem] uppercase leading-none text-paper md:text-[3rem]">Beat licenses</h2>
+          </div>
+          <p class="m-0 max-w-[40ch] text-sm leading-relaxed text-paper/60">
+            Package overview. Open a license to read the full agreement.
+          </p>
         </div>
 
-        <div v-show="previewStage === 0" class="mt-[30px] flex flex-col items-center">
-            <h4 class="text-2xl font-semibold">Beat Licenses</h4>
-
-            <div class="mt-10 flex min-h-[60vh] w-[75vw] flex-wrap justify-between max-[800px]:w-[90%]">
-                <div
-                  v-for="beatPack in packages"
-                  :key="beatPack.id"
-                  class="mb-[25px] flex w-[23%] flex-col items-center overflow-hidden rounded-[10px] transition-transform duration-200 max-[800px]:w-[45%]"
-                  :class="beatPack.popular ? 'scale-105 border-2 border-[#8c8c8cbb] hover:scale-[1.06]' : 'scale-[0.99] border border-[#8c8c8caa] hover:scale-[1.02]'"
-                >
-                    <div
-                      class="flex h-[20%] w-full flex-col items-center justify-center p-[2%]"
-                      :class="beatPack.popular ? 'bg-[#617999] text-white' : 'bg-[#dbf2ff] text-black'"
-                    >
-                        <span class="text-[32px] font-extrabold max-[800px]:text-2xl">{{ beatPack.name }}</span>
-                        <span class="text-2xl font-extrabold max-[800px]:text-lg">$ {{ beatPack.fee }}</span>
-                    </div>
-
-                    <div class="flex h-[60%] w-full flex-col items-center justify-center p-[2%]">
-                        <div class="my-[10px] text-center">{{ beatPack.filesType }}</div>
-                        <div class="my-[10px] text-center">{{ beatPack.use }}</div>
-                        <div class="my-[10px] text-center">{{ beatPack.streams }}</div>
-                        <div class="my-[10px] text-center">{{ beatPack.youtube }}</div>
-                        <div class="my-[10px] text-center">One signature tag</div>
-                    </div>
-                    <div class="flex h-[20%] w-full flex-col items-center justify-center p-[2%]">
-                        <button
-                          class="cursor-pointer px-[30px] py-[10px] font-extrabold"
-                          :class="beatPack.popular ? 'bg-[orangered] text-white' : 'bg-[#86aee1] text-black'"
-                          @click.prevent="setPreview(beatPack.id)"
-                        >
-                          Read License
-                        </button>
-                    </div>
-                </div>
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <article
+            v-for="beatPack in packages"
+            :key="beatPack.id"
+            class="flex min-h-full flex-col border bg-ink-2 p-5 transition-colors duration-150"
+            :class="beatPack.popular ? 'border-accent' : 'border-white/15 hover:border-white/35'"
+          >
+            <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
+              <div>
+                <p class="m-0 font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">License</p>
+                <h3 class="mt-2 font-display text-[2rem] uppercase leading-none text-paper">{{ beatPack.name }}</h3>
+              </div>
+              <span
+                v-if="beatPack.popular"
+                class="bg-accent px-2 py-1 font-mono text-[8px] font-semibold uppercase tracking-[0.1em] text-ink"
+              >
+                Popular
+              </span>
             </div>
+
+            <p class="mt-5 font-display text-[2.4rem] leading-none text-paper">
+              $ {{ beatPack.fee }}
+            </p>
+
+            <dl class="mt-5 flex-1 space-y-0 border-t border-white/10">
+              <div class="border-b border-white/10 py-3">
+                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Files</dt>
+                <dd class="m-0 mt-1 text-sm text-paper/80">{{ beatPack.filesType }}</dd>
+              </div>
+              <div class="border-b border-white/10 py-3">
+                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Use</dt>
+                <dd class="m-0 mt-1 text-sm text-paper/80">{{ beatPack.use }}</dd>
+              </div>
+              <div class="border-b border-white/10 py-3">
+                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Streams</dt>
+                <dd class="m-0 mt-1 text-sm text-paper/80">{{ beatPack.streams }}</dd>
+              </div>
+              <div class="border-b border-white/10 py-3">
+                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">YouTube</dt>
+                <dd class="m-0 mt-1 text-sm text-paper/80">{{ beatPack.youtube }}</dd>
+              </div>
+              <div class="py-3">
+                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Tag</dt>
+                <dd class="m-0 mt-1 text-sm text-paper/80">One signature tag</dd>
+              </div>
+            </dl>
+
+            <button
+              type="button"
+              class="mt-5 inline-flex h-11 items-center justify-center border px-4 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] transition-colors duration-150"
+              :class="beatPack.popular ? 'border-accent bg-accent text-ink hover:bg-paper' : 'border-paper/30 text-paper hover:border-accent hover:text-accent'"
+              @click.prevent="setPreview(beatPack.id)"
+            >
+              Read license
+            </button>
+          </article>
         </div>
 
-        <div v-show="previewStage === 1" class="basic-license mt-5 w-full max-w-[100ch]">
+        <p class="mt-6 max-w-[70ch] font-mono text-[8px] uppercase tracking-[0.1em] leading-relaxed text-smoke">
+          Note: package details shown here reflect the current terms page. Catalog/store pricing shown on beat pages is the active storefront price.
+        </p>
+      </div>
+
+      <div v-show="previewStage !== 0" class="terms-reading mt-8 border border-white/15 bg-paper p-5 text-ink md:p-8">
+        <div v-show="previewStage === 1" class="basic-license terms-prose mx-auto w-full max-w-[100ch]">
             <p class="intro">
                  This <span class="font-bold">Non-Exclusive  Basic Lease License Agreement</span> (the â€œAgreementâ€), having been made on and effective as of <span class="font-bold"> {{ effectiveDate }}</span> (the â€œEffective Dateâ€) by and between <span class="font-bold">Producer</span> p/k/a  <span class="font-bold">{{ producerName }}</span> (the â€œProducerâ€ or â€œLicensorâ€); and <span class="font-bold">Licensee</span> residing at [N/A] (â€œYouâ€ or â€œLicenseeâ€), sets forth the terms and conditions of the Licenseeâ€™s use, and the rights granted in, the Producerâ€™s instrumental music file entitled <span class="font-bold">The Beat Title (Contract Preview Only)</span> (the â€œBeatâ€) in consideration for Licenseeâ€™s payment of <span class="font-bold">$0.00</span> (the â€œLicense Feeâ€), on a so-called <span class="font-bold">â€œBasic Leaseâ€</span> basis.
                 This Agreement is issued solely in connection with and for Licensee's use of the Beat pursuant and subject to all terms and conditions set forth herein.
@@ -307,7 +369,7 @@ function setPreview(id: number) {
              </p>
 
         </div>
-        <div v-show="previewStage === 2" class="standard-license mt-5 w-full max-w-[100ch]">
+        <div v-show="previewStage === 2" class="standard-license terms-prose mx-auto w-full max-w-[100ch]">
             <p class="intro">
                  This <span class="font-bold">Non-Exclusive  Standard Lease License Agreement</span> (the â€œAgreementâ€), having been made on and effective as of <span class="font-bold"> {{ effectiveDate }}</span> (the â€œEffective Dateâ€) by and between <span class="font-bold">Producer</span> p/k/a  <span class="font-bold">{{ producerName }}</span> (the â€œProducerâ€ or â€œLicensorâ€); and <span class="font-bold">Licensee</span> residing at [N/A] (â€œYouâ€ or â€œLicenseeâ€), sets forth the terms and conditions of the Licenseeâ€™s use, and the rights granted in, the Producerâ€™s instrumental music file entitled <span class="font-bold">The Beat Title (Contract Preview Only)</span> (the â€œBeatâ€) in consideration for Licenseeâ€™s payment of <span class="font-bold">${{ basicPrice?.amount ?? '' }}</span> (the â€œLicense Feeâ€), on a so-called <span class="font-bold">â€œStandard Leaseâ€</span> basis.
                 This Agreement is issued solely in connection with and for Licensee's use of the Beat pursuant and subject to all terms and conditions set forth herein.
@@ -480,7 +542,7 @@ function setPreview(id: number) {
              </p>
 
         </div>
-        <div v-show="previewStage === 3" class="popular-premium-license mt-5 w-full max-w-[100ch]">
+        <div v-show="previewStage === 3" class="popular-premium-license terms-prose mx-auto w-full max-w-[100ch]">
             <p class="intro">
                  This <span class="font-bold">Non-Exclusive  Premium Stems License Agreement</span> (the â€œAgreementâ€), having been made on and effective as of <span class="font-bold"> {{ effectiveDate }}</span> (the â€œEffective Dateâ€) by and between <span class="font-bold">Producer</span> p/k/a  <span class="font-bold">{{ producerName }}</span> (the â€œProducerâ€ or â€œLicensorâ€); and <span class="font-bold">Licensee</span> residing at [N/A] (â€œYouâ€ or â€œLicenseeâ€), sets forth the terms and conditions of the Licenseeâ€™s use, and the rights granted in, the Producerâ€™s instrumental music file entitled <span class="font-bold">The Beat Title (Contract Preview Only)</span> (the â€œBeatâ€) in consideration for Licenseeâ€™s payment of <span class="font-bold">$99.95</span> (the â€œLicense Feeâ€), on a so-called <span class="font-bold">â€œPremium Stemsâ€</span> basis.
                 This Agreement is issued solely in connection with and for Licensee's use of the Beat pursuant and subject to all terms and conditions set forth herein.
@@ -653,7 +715,7 @@ function setPreview(id: number) {
              </p>
 
         </div>
-        <div v-show="previewStage === 4" class="unlimited-license mt-5 w-full max-w-[100ch]">
+        <div v-show="previewStage === 4" class="unlimited-license terms-prose mx-auto w-full max-w-[100ch]">
             <p class="intro">
                  This <span class="font-bold">Non-Exclusive  Unlimited License Agreement</span> (the â€œAgreementâ€), having been made on and effective as of <span class="font-bold"> {{ effectiveDate }}</span> (the â€œEffective Dateâ€) by and between <span class="font-bold">Producer</span> p/k/a  <span class="font-bold">{{ producerName }}</span> (the â€œProducerâ€ or â€œLicensorâ€); and <span class="font-bold">Licensee</span> residing at [N/A] (â€œYouâ€ or â€œLicenseeâ€), sets forth the terms and conditions of the Licenseeâ€™s use, and the rights granted in, the Producerâ€™s instrumental music file entitled <span class="font-bold">The Beat Title (Contract Preview Only)</span> (the â€œBeatâ€) in consideration for Licenseeâ€™s payment of <span class="font-bold">$199.95</span> (the â€œLicense Feeâ€), on a so-called <span class="font-bold">â€œUnlimitedâ€</span> basis.
                 This Agreement is issued solely in connection with and for Licensee's use of the Beat pursuant and subject to all terms and conditions set forth herein.
@@ -828,7 +890,9 @@ function setPreview(id: number) {
         </div>
 
 
-    </div>
+      </div>
+    </StoreContainer>
+  </div>
 </template>
 
 <style scoped>
@@ -848,13 +912,19 @@ function setPreview(id: number) {
 .intro {
   display: block;
   width: 100%;
-  color: var(--color-ink);
+  color: #1a1917;
   font-size: 15px;
-  line-height: 1.7;
+  line-height: 1.75;
+}
+
+.intro {
+  margin: 0 0 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.15);
 }
 
 .lic-item {
-  margin: 10px 0;
+  margin: 14px 0;
   counter-reset: point-counter;
 }
 
@@ -862,14 +932,16 @@ function setPreview(id: number) {
   counter-increment: item-lic-counter;
   content: counter(item-lic-counter) '.  ';
   position: absolute;
-  font-weight: bolder;
-  font-size: 19px;
+  font-weight: 700;
+  font-size: 17px;
+  color: #ff4500;
+  font-family: "Azeret Mono", ui-monospace, monospace;
 }
 
 .lic-item strong {
-  margin-left: 20px;
-  font-size: 18px;
-  color: var(--color-ink);
+  margin-left: 24px;
+  font-size: 16px;
+  color: #111111;
 }
 
 .item-points {
@@ -880,8 +952,9 @@ function setPreview(id: number) {
 .item-points::before {
   counter-increment: point-counter;
   content: '(' counter(point-counter, lower-alpha) ').   ';
-  font-weight: bolder;
-  font-size: 17px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #55524d;
 }
 
 .outlined-points {
@@ -891,7 +964,8 @@ function setPreview(id: number) {
 .outlined-points::before {
   counter-increment: outpoint-counter;
   content: '(' counter(outpoint-counter, lower-roman) '). ';
-  font-weight: bolder;
+  font-weight: 700;
+  color: #55524d;
 }
 
 .outlines-dash {
@@ -901,7 +975,8 @@ function setPreview(id: number) {
 .outlines-dash::before {
   counter-increment: bullet-counter;
   content: '\2013';
-  font-weight: bolder;
+  font-weight: 700;
+  color: #ff4500;
 }
 
 @media (max-width: 800px) {
