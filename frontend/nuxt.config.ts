@@ -27,12 +27,6 @@ export default defineNuxtConfig({
 
   css: ["~/assets/css/app.css"],
 
-  routeRules: {
-    "/tracks": { redirect: { to: "/beats", statusCode: 301 } },
-    "/soundkits": { redirect: { to: "/kits", statusCode: 301 } },
-    "/blog-posts": { redirect: { to: "/notes", statusCode: 301 } },
-  },
-
   compatibilityDate: "2026-12-03",
 
   vite: {
