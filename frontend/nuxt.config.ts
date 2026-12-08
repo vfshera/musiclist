@@ -9,7 +9,7 @@ export default defineNuxtConfig({
   imports: {
     dirs: ["api"],
   },
-  devtools: { enabled: true },
+  devtools: { enabled: false },
 
   app: {
     head: {
@@ -26,6 +26,12 @@ export default defineNuxtConfig({
   },
 
   css: ["~/assets/css/app.css"],
+
+  routeRules: {
+    "/tracks": { redirect: { to: "/beats", statusCode: 301 } },
+    "/soundkits": { redirect: { to: "/kits", statusCode: 301 } },
+    "/blog-posts": { redirect: { to: "/notes", statusCode: 301 } },
+  },
 
   compatibilityDate: "2026-12-03",
 
@@ -50,17 +56,25 @@ export default defineNuxtConfig({
   fonts: {
     families: [
       {
-        name: "Raleway",
+        name: "Anton",
         provider: "google",
-        weights: ["300 800"],
+        weights: [400],
         styles: ["normal"],
         subsets: ["latin"],
         preload: true,
       },
       {
-        name: "Roboto Slab",
+        name: "Archivo",
         provider: "google",
-        weights: [400],
+        weights: ["100 900"],
+        styles: ["normal"],
+        subsets: ["latin"],
+        preload: true,
+      },
+      {
+        name: "Azeret Mono",
+        provider: "google",
+        weights: ["400 700"],
         styles: ["normal"],
         subsets: ["latin"],
       },

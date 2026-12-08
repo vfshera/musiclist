@@ -1,14 +1,41 @@
 ﻿<script setup lang="ts">
+import type { Beat, LicenseCode } from "#shared/types";
+
 const open = defineModel<boolean>("open", { required: true });
 
 const cart = useCartStore();
+const catalog = useCatalog();
 const router = useRouter();
 
-const licenses = [
-  { code: "BSC", label: "Basic" },
-  { code: "PRE", label: "Premium" },
-  { code: "UNL", label: "Unlimited" },
-] as const;
+const licenses = computed(() => [
+  { code: "BSC" as const, label: "Basic", amount: catalog.priceFor("BSC")?.amount ?? null },
+  { code: "PRE" as const, label: "Premium", amount: catalog.priceFor("PRE")?.amount ?? null },
+  { code: "UNL" as const, label: "Unlimited", amount: catalog.priceFor("UNL")?.amount ?? null },
+]);
+
+function licenseLabel(code: LicenseCode) {
+  const license = licenses.value.find(item => item.code === code);
+  if (!license) return code;
+  return license.amount ? `${license.label} — $${license.amount}` : license.label;
+}
+
+function beatPrice(beat: Beat) {
+  if (!beat.isPaid) return "FREE";
+  const license = licenses.value.find(item => item.code === beat.Purchase);
+  return license?.amount ? `$${license.amount}` : "—";
+}
+
+const subtotal = computed(() => {
+  const beatTotal = cart.beats.reduce((total, beat) => {
+    if (!beat.isPaid) return total;
+    const amount = Number(catalog.priceFor(beat.Purchase)?.amount ?? 0);
+    return total + (Number.isFinite(amount) ? amount : 0);
+  }, 0);
+
+  return beatTotal + cart.kitTotal;
+});
+
+const subtotalLabel = computed(() => `$${subtotal.value.toFixed(2)}`);
 
 function checkout() {
   open.value = false;
@@ -17,94 +44,166 @@ function checkout() {
 </script>
 
 <template>
-  <BaseModal v-model:open="open" title="Cart" size="lg">
-    <div>
-      <div v-if="cart.beats.length" class="pb-2">
-        <h5 class="ml-1 text-[1.25rem] font-bold text-body">Beats ( {{ cart.beats.length }} )</h5>
-        <hr class="my-3 border-0 border-t border-[#dee2e6]">
-        <div
-          v-for="beat in cart.beats"
-          :key="`beat-${beat.id}`"
-          class="mb-2 flex items-center justify-center gap-2 max-[767px]:flex-wrap"
-        >
-          <div class="w-[16.666%] max-[767px]:w-auto">
+  <BaseModal v-model:open="open" title="Your crate" size="lg">
+    <div class="text-body">
+      <div v-if="cart.beats.length">
+        <div class="flex items-baseline justify-between gap-3">
+          <h3 class="m-0 font-display text-2xl uppercase leading-none text-ink">
+            Beats
+          </h3>
+          <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft">
+            {{ cart.beats.length }} {{ cart.beats.length === 1 ? "license" : "licenses" }}
+          </span>
+        </div>
+
+        <div class="mt-3 divide-y divide-ink/10 border-y border-ink/10">
+          <div
+            v-for="beat in cart.beats"
+            :key="`beat-${beat.id}`"
+            class="flex gap-3 py-3"
+          >
             <img
-              class="h-[60px] w-[60px] object-cover"
               :src="beat.cover"
-              :alt="`${beat.title} Beat Cover`"
+              :alt="`${beat.title} cover`"
+              width="56"
+              height="56"
+              class="h-14 w-14 shrink-0 border border-ink/15 object-cover"
             >
-          </div>
-          <div class="w-[33.333%] max-[767px]:w-auto max-[767px]:flex-1">{{ beat.title }}</div>
-          <div class="w-[25%] max-[767px]:w-full">
-            <label class="sr-only" :for="`license-${beat.id}`">License</label>
-            <select
-              :id="`license-${beat.id}`"
-              class="block w-full rounded border border-[#ced4da] bg-white px-3 py-[0.375rem] text-base leading-normal text-[#495057] outline-none focus:border-[#80bdff]"
-              :value="beat.Purchase"
-              @change="cart.setLicense(beat.id, ($event.target as HTMLSelectElement).value as 'BSC' | 'PRE' | 'UNL')"
-            >
-              <option v-for="license in licenses" :key="license.code" :value="license.code">
-                {{ license.code }} - {{ license.label }}
-              </option>
-            </select>
-          </div>
-          <div class="flex w-[8.333%] justify-center max-[767px]:w-auto">
+
+            <div class="min-w-0 flex-1">
+              <p class="m-0 font-semibold leading-tight text-ink">
+                {{ beat.title }}
+              </p>
+              <p class="m-0 mt-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-ink-soft">
+                {{ beat.bpmkey }}
+              </p>
+
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <label class="sr-only" :for="`license-${beat.id}`">License for {{ beat.title }}</label>
+                <select
+                  :id="`license-${beat.id}`"
+                  class="h-9 border border-ink/25 bg-white px-2 font-mono text-[10px] uppercase tracking-[0.06em] text-ink focus-visible:outline-accent"
+                  :value="beat.Purchase"
+                  @change="cart.setLicense(beat.id, ($event.target as HTMLSelectElement).value as 'BSC' | 'PRE' | 'UNL')"
+                >
+                  <option v-for="license in licenses" :key="license.code" :value="license.code">
+                    {{ licenseLabel(license.code) }}
+                  </option>
+                </select>
+                <span class="font-mono text-xs font-bold text-ink">{{ beatPrice(beat) }}</span>
+              </div>
+            </div>
+
             <button
               type="button"
-              class="cursor-pointer rounded-full border-0 bg-transparent px-2 py-[2px] text-[1.25rem] leading-none text-accent transition-transform duration-75 hover:scale-125 hover:bg-[#8c8c8c11]"
-              :aria-label="`Remove ${beat.title} from cart`"
+              class="flex h-9 w-9 shrink-0 items-center justify-center self-start border border-transparent text-ink-soft transition-colors duration-150 hover:border-ink/20 hover:text-ink"
+              :aria-label="`Remove ${beat.title} from crate`"
               @click="cart.removeBeat(beat.id)"
             >
-              &times;
+              <Icon name="lucide:x" class="size-4" aria-hidden="true" />
             </button>
           </div>
         </div>
       </div>
 
-      <div v-if="cart.kits.length" class="px-2">
-        <h5 class="ml-1 text-[1.25rem] font-bold text-body">Drumkits ( {{ cart.kits.length }} )</h5>
-        <hr class="my-3 border-0 border-t border-[#dee2e6]">
-        <div
-          v-for="kit in cart.kits"
-          :key="`kit-${kit.id}`"
-          class="mb-2 flex items-center justify-center gap-2 max-[767px]:flex-wrap"
-        >
-          <div class="w-[16.666%] max-[767px]:w-auto">
+      <div v-if="cart.kits.length" class="mt-6">
+        <div class="flex items-baseline justify-between gap-3">
+          <h3 class="m-0 font-display text-2xl uppercase leading-none text-ink">
+            Drumkits
+          </h3>
+          <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft">
+            {{ cart.kits.length }} {{ cart.kits.length === 1 ? "kit" : "kits" }}
+          </span>
+        </div>
+
+        <div class="mt-3 divide-y divide-ink/10 border-y border-ink/10">
+          <div
+            v-for="kit in cart.kits"
+            :key="`kit-${kit.id}`"
+            class="flex items-center gap-3 py-3"
+          >
             <img
-              class="h-[60px] w-[60px] object-cover"
               :src="kit.image"
-              :alt="`${kit.title} Kit Cover`"
+              :alt="`${kit.title} cover`"
+              width="56"
+              height="56"
+              class="h-14 w-14 shrink-0 border border-ink/15 object-cover"
             >
-          </div>
-          <div class="w-[50%] max-[767px]:w-auto max-[767px]:flex-1">{{ kit.title }}</div>
-          <div class="w-[25%] max-[767px]:w-auto">$ {{ kit.price }}</div>
-          <div class="flex w-[8.333%] justify-center max-[767px]:w-auto">
+            <div class="min-w-0 flex-1">
+              <p class="m-0 font-semibold leading-tight text-ink">
+                {{ kit.title }}
+              </p>
+              <p class="m-0 mt-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-ink-soft">
+                {{ kit.type }} kit
+              </p>
+            </div>
+            <span class="font-mono text-xs font-bold text-ink">{{ kit.dprice }}</span>
             <button
               type="button"
-              class="cursor-pointer rounded-full border-0 bg-transparent px-2 py-[2px] text-[1.25rem] leading-none text-accent transition-transform duration-75 hover:scale-125 hover:bg-[#8c8c8c11]"
-              :aria-label="`Remove ${kit.title} from cart`"
+              class="flex h-9 w-9 shrink-0 items-center justify-center border border-transparent text-ink-soft transition-colors duration-150 hover:border-ink/20 hover:text-ink"
+              :aria-label="`Remove ${kit.title} from crate`"
               @click="cart.removeKit(kit.id)"
             >
-              &times;
+              <Icon name="lucide:x" class="size-4" aria-hidden="true" />
             </button>
           </div>
         </div>
       </div>
 
-      <p v-if="cart.isEmpty" class="my-3 text-center text-body">Your cart is empty.</p>
+      <div v-if="cart.isEmpty" class="border-y border-ink/10 py-10 text-center">
+        <p class="m-0 font-display text-3xl uppercase leading-none text-ink">
+          The crate is empty.
+        </p>
+        <p class="mt-2 text-sm text-ink-soft">
+          Preview a beat and add the license you need.
+        </p>
+        <div class="mt-5 flex flex-wrap justify-center gap-2">
+          <NuxtLink
+            to="/beats"
+            class="inline-flex h-11 items-center border border-ink bg-ink px-4 font-mono text-[10px] uppercase tracking-[0.12em] text-paper"
+            @click="open = false"
+          >
+            Browse beats
+          </NuxtLink>
+          <NuxtLink
+            to="/kits"
+            class="inline-flex h-11 items-center border border-ink/30 px-4 font-mono text-[10px] uppercase tracking-[0.12em] text-ink"
+            @click="open = false"
+          >
+            Browse kits
+          </NuxtLink>
+        </div>
+      </div>
+
+      <div
+        v-if="!cart.isEmpty"
+        class="mt-5 flex items-end justify-between gap-4 border-t-2 border-ink/20 pt-4"
+      >
+        <div>
+          <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
+            Subtotal / USD
+          </p>
+          <p class="m-0 mt-1 font-mono text-[8px] uppercase tracking-[0.1em] text-ink-soft">
+            Beat licenses and kits carry through to checkout.
+          </p>
+        </div>
+        <p aria-live="polite" class="m-0 font-display text-[2.2rem] leading-none text-ink">
+          {{ subtotalLabel }}
+        </p>
+      </div>
     </div>
 
     <template #footer>
       <button
         type="button"
-        class="cursor-pointer rounded border border-[#6c757d] bg-[#6c757d] px-3 py-[0.375rem] text-base text-white transition-colors hover:bg-[#5a6268]"
+        class="h-11 cursor-pointer border border-ink/30 bg-white px-4 font-mono text-[10px] uppercase tracking-[0.12em] text-ink transition-colors duration-150 hover:border-ink"
         @click="open = false"
       >
-        Continue Shopping
+        Keep browsing
       </button>
       <button
         type="button"
-        class="cursor-pointer rounded border border-[#007bff] bg-[#007bff] px-3 py-[0.375rem] text-base text-white transition-colors hover:bg-[#0069d9] disabled:cursor-not-allowed disabled:opacity-65"
+        class="h-11 cursor-pointer border border-ink bg-ink px-4 font-mono text-[10px] uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:bg-accent hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
         :disabled="cart.isEmpty"
         @click="checkout"
       >

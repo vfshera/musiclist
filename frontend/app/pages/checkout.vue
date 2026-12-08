@@ -23,8 +23,8 @@ const mounted = useMounted();
       title="Your cart is empty"
       message="Add a beat or a drumkit to get started."
     >
-      <NuxtLink to="/tracks" class="mr-2 inline-block rounded bg-[#007bff] px-4 py-2 text-white no-underline hover:bg-[#0069d9]">Browse beats</NuxtLink>
-      <NuxtLink to="/soundkits" class="inline-block rounded border border-[#007bff] px-4 py-2 text-[#007bff] no-underline hover:bg-[#007bff] hover:text-white">
+      <NuxtLink to="/beats" class="mr-2 inline-block rounded bg-[#007bff] px-4 py-2 text-white no-underline hover:bg-[#0069d9]">Browse beats</NuxtLink>
+      <NuxtLink to="/kits" class="inline-block rounded border border-[#007bff] px-4 py-2 text-[#007bff] no-underline hover:bg-[#007bff] hover:text-white">
         Browse drumkits
       </NuxtLink>
     </EmptyState>
@@ -117,7 +117,7 @@ const mounted = useMounted();
         </div>
 
         <div class="flex gap-2">
-          <NuxtLink to="/tracks" class="inline-block rounded border border-[#6c757d] px-4 py-2 text-[#6c757d] no-underline hover:bg-[#6c757d] hover:text-white">
+          <NuxtLink to="/beats" class="inline-block rounded border border-[#6c757d] px-4 py-2 text-[#6c757d] no-underline hover:bg-[#6c757d] hover:text-white">
             Continue shopping
           </NuxtLink>
           <button type="button" class="cursor-not-allowed rounded border border-[#007bff] bg-[#007bff] px-4 py-2 text-white opacity-65" disabled>

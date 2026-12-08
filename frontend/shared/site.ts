@@ -2,7 +2,7 @@ export const site = {
   name: "Musiclist",
   tagline: "Beats, drumkits and stories",
   description:
-    "Musiclist is a producer template for beats, drumkits, blog posts and more.",
+    "Musiclist is an independent producer store for beats, drumkits, and studio notes. Preview every session, see the license at the price, and take it to the booth.",
   keywords:
     "Musiclist, Producer, Beat Maker, Beats, Drumkits, Afrobeats, Hip Hop, Music",
   email: "admin@musiclist.test",

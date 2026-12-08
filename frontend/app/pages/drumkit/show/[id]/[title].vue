@@ -42,10 +42,6 @@ useSeoMeta({
   ogImage: () => drumkit.value?.image,
 });
 
-onMounted(() => {
-  if (drumkit.value) playKit(drumkit.value);
-});
-
 function playKit(kit: Drumkit) {
   player.play({
     title: `${kit.type} - ${kit.title}`,

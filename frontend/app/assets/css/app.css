@@ -3,8 +3,13 @@
 @theme {
   --color-body: #212529;
   --color-ink: #111111;
+  --color-ink-2: #191817;
   --color-ink-soft: #666666;
   --color-accent: #ff4500;
+  --color-orange: #ff4500;
+  --color-paper: #f3ead8;
+  --color-paper-dim: #c9bda6;
+  --color-smoke: #8b867c;
   --color-surface: #f4f3f1;
   --color-surface-muted: #f1f1f1;
   --color-positive: #3cb371;
@@ -12,8 +17,9 @@
   --color-switch-off: #c6c6c6;
   --color-switch-on: #03a9f4;
 
-  --font-sans: "Raleway", sans-serif;
-  --font-display: "Roboto Slab", serif;
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anton", "Arial Narrow", sans-serif;
+  --font-mono: "Azeret Mono", ui-monospace, monospace;
 
   /*
    * Bootstrap container breakpoints. The shared shell keeps the legacy
@@ -22,6 +28,8 @@
   --breakpoint-bs-sm: 36rem;
   --breakpoint-bs-lg: 62rem;
   --breakpoint-bs-xl: 75rem;
+
+  --ease-out-strong: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -32,34 +40,62 @@
 
   html {
     --scrollbarBG: #111111;
-    --thumbBG: #ffffff;
+    --thumbBG: #ff4500;
     height: 100%;
+    background-color: #111111;
     scroll-behavior: smooth;
   }
 
   body {
     height: 100%;
-    background-color: #fff;
+    background-color: var(--color-ink);
     color: var(--color-body);
     font-family: var(--font-sans);
     font-size: 1rem;
     font-weight: 400;
     line-height: 1.5;
     text-align: left;
+    -webkit-font-smoothing: antialiased;
   }
 
   a {
-    transition: all 0.4s;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      opacity 160ms ease,
+      transform 160ms ease;
   }
 
-  :focus {
-    outline: none;
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .on-paper :focus-visible {
+    outline-color: var(--color-ink);
   }
 
   #site-app {
     display: flex;
     min-height: 100%;
     flex-direction: column;
+  }
+
+  .site-main {
+    /* Legacy catalog surfaces still paint on paper; dark surfaces cover this. */
+    flex: 1;
+    background-color: #fff;
+  }
+
+  section[id],
+  div[id="hero"] {
+    scroll-margin-top: 72px;
   }
 
   body::-webkit-scrollbar {
@@ -74,5 +110,43 @@
     background-color: var(--thumbBG);
     border: 3px solid var(--scrollbarBG);
     border-radius: 6px;
+  }
+}
+
+@utility skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2000;
+  transform: translateY(-160%);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding: 0.75rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 160ms ease;
+
+  &:focus-visible {
+    transform: translateY(0);
+    outline-color: var(--color-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

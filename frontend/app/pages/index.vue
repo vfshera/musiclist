@@ -1,18 +1,20 @@
 ﻿<script setup lang="ts">
-import type { Beat, Blog, Drumkit, GalleryImage } from "#shared/types";
+import type { Beat, Blog, Drumkit } from "#shared/types";
 
 definePageMeta({
   name: "index",
   layout: "default",
 });
 
-useSeo("Home");
+useSeo(
+  "Beats & Drumkits",
+  "Original beats and drumkits from one independent producer. Preview every session, see the license at the price, and take it to the booth.",
+);
 
 interface HomeData {
   beats: Beat[];
   drumkits: Drumkit[];
   blogs: Blog[];
-  gallery: GalleryImage[];
 }
 
 const cart = useCartStore();
@@ -25,24 +27,47 @@ const { data, pending } = await useFetch<HomeData>("/api/home", {
 });
 
 const beats = computed(() => data.value?.beats ?? []);
-const drumkits = computed(() => data.value?.drumkits ?? []);
+const drumkits = computed(() => (data.value?.drumkits ?? []).slice(0, 4));
 const blogs = computed(() => data.value?.blogs ?? []);
-const gallery = computed(() => data.value?.gallery ?? []);
-
-const promo = computed<Blog | null>(() => blogs.value[0] ?? null);
+const featured = computed(() => beats.value[0] ?? null);
+const note = computed(() => blogs.value[0] ?? null);
 const basicPrice = computed(() => catalog.basicPrice?.amount ?? null);
 
-const promoExcerpt = computed(() => {
-  if (!promo.value) return "";
-  const text = promo.value.content
+const featuredCurrent = computed(() =>
+  featured.value ? player.song?.sample === featured.value.sample : false,
+);
+const featuredPlaying = computed(() => featuredCurrent.value && player.isPlaying);
+const featuredAction = computed(() => {
+  if (!featuredCurrent.value) return "Play the latest";
+  return player.isPlaying ? "Pause the latest" : "Resume the latest";
+});
+
+const noteExcerpt = computed(() => {
+  if (!note.value) return "";
+  const text = note.value.content
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  return text.length > 290 ? `${text.slice(0, 290)}.......` : text;
+  return text.length > 280 ? `${text.slice(0, 280).trimEnd()}…` : text;
 });
 
+const noteDate = computed(() => {
+  if (!note.value) return "";
+  const date = new Date(note.value.created_at);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+});
+
+const notePath = computed(() =>
+  note.value ? `/notes/${note.value.id}` : "/notes",
+);
+
 const newsletterMail = ref("");
-const newsletterOpen = ref(false);
+const newsletterPending = ref(false);
 const contact = reactive({
   name: "",
   email: "",
@@ -51,53 +76,58 @@ const contact = reactive({
 });
 const contactPending = ref(false);
 
-function playTrack(track: Beat) {
-  player.play({ title: track.title, cover: track.cover, sample: track.sample });
+function toggleFeatured() {
+  if (!featured.value) return;
+
+  if (featuredCurrent.value) {
+    player.toggle();
+    return;
+  }
+
+  player.play({
+    title: featured.value.title,
+    cover: featured.value.cover,
+    sample: featured.value.sample,
+  });
 }
 
 function addBeat(track: Beat) {
   if (!cart.addBeat(track)) {
-    toast.error("Beat Already In Cart");
+    toast.info(`${track.title} is already in your crate.`);
     return;
   }
-  toast.success("Beat Added To Cart!");
+
+  toast.success(`${track.title} added with the Basic license.`);
 }
 
-function viewBlog(blog: Blog) {
-  const title = blog.title.toLowerCase().replace(/ /g, "-");
-  navigateTo(`/blogpost/${blog.id}/${title}`);
-}
-
-function viewDrumkit(kit: Drumkit) {
-  const title = kit.title.toLowerCase().replace(/ /g, "-");
-  navigateTo(`/drumkit/show/${kit.id}/${title}`);
+function viewKit(kit: Drumkit) {
+  navigateTo(`/kits/${kit.id}`);
 }
 
 async function subscribe() {
   if (!newsletterMail.value) {
-    toast.error("Enter A Valid Email");
+    toast.error("Enter a valid email.");
     return;
   }
+
+  newsletterPending.value = true;
 
   try {
     const message = await subscribeNewsletter(newsletterMail.value);
     toast.success(message);
     newsletterMail.value = "";
-    newsletterOpen.value = false;
   }
   catch {
-    toast.error("Please Try Subscribing Again!");
+    toast.error("That did not go through. Try again.");
+  }
+  finally {
+    newsletterPending.value = false;
   }
 }
 
 async function sendMsg() {
-  if (
-    !contact.name
-    || !contact.email
-    || !contact.subject
-    || !contact.message
-  ) {
-    toast.error("Check Your Fields");
+  if (!contact.name || !contact.email || !contact.subject || !contact.message) {
+    toast.error("Fill in every field.");
     return;
   }
 
@@ -112,7 +142,7 @@ async function sendMsg() {
     contact.message = "";
   }
   catch {
-    toast.error("Please Try Sending Again!");
+    toast.error("The brief did not send. Try again.");
   }
   finally {
     contactPending.value = false;
@@ -121,390 +151,416 @@ async function sendMsg() {
 </script>
 
 <template>
-  <div id="home">
-    <div v-if="pending" class="flex justify-center p-8">
-      <div class="h-16 w-16 animate-spin rounded-full border-[6px] border-accent border-y-transparent" aria-label="Loading" />
-    </div>
+  <div class="bg-ink text-paper">
+    <section id="hero" class="relative overflow-hidden border-b border-white/15 pt-[60px]">
+      <StoreContainer class="grid gap-12 py-10 md:grid-cols-[1.08fr_0.92fr] md:items-center md:py-14 lg:gap-16 lg:py-16">
+        <div>
+          <h1 class="reveal reveal-1 mt-0 font-display text-[clamp(3.15rem,7.6vw,6.6rem)] uppercase leading-[0.86] tracking-[0.005em] text-paper">
+            Hear it.<br>
+            <span class="text-accent">Cut it.</span><br>
+            Release it.
+          </h1>
 
-    <div
-      id="hero"
-      class="flex min-h-[420px] flex-col px-4 pt-4"
-      :style="{
-        background: promo
-          ? `linear-gradient(rgba(17, 17, 17, 0.55), rgba(17, 17, 17, 0.55)), url(${promo.image})`
-          : undefined,
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
-        backgroundSize: 'cover',
-        backdropFilter: 'blur(28px)',
-      }"
-    >
-      <span class="mt-[15px] flex text-[1.5rem] font-light italic text-white">Whats New?</span>
+          <p class="reveal reveal-2 mt-6 max-w-[48ch] text-[1rem] leading-relaxed text-paper/70 md:text-[1.1rem]">
+            Original beats and drumkits from one producer. Preview every session, see the license next to the price, and take the record straight to the booth.
+          </p>
 
-      <div v-if="promo" class="flex h-full items-center justify-between px-[200px] py-10 max-[1200px]:px-16 max-[761px]:flex-col max-[761px]:gap-6 max-[761px]:px-4">
-        <div class="h-full w-1/2 max-[761px]:w-full">
-          <img
-            class="w-full rounded-[15px] object-cover"
-            height="350"
-            :src="promo.image"
-            :alt="promo.title.toLowerCase().replace(' ', '-')"
-          >
-        </div>
-        <div class="flex h-full w-1/2 flex-col px-[30px] py-[5px] max-[761px]:w-full max-[761px]:px-0">
-          <div class="text-[2.6rem] leading-none text-white max-[761px]:text-[2rem]">{{ promo.title }}</div>
-          <div class="mt-2">
-            <span class="mt-10 inline-block min-w-[40%] bg-[#908887aa] px-[15px] py-[5px] text-[0.7rem] text-white">{{ promo.category }}</span>
+          <div class="reveal reveal-3 mt-8 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              class="flex h-12 items-center gap-2.5 bg-accent px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors duration-150 hover:bg-paper focus-visible:outline-paper"
+              @click="toggleFeatured"
+            >
+              <Icon :name="featuredPlaying ? 'lucide:pause' : 'lucide:play'" class="size-4" aria-hidden="true" />
+              {{ featuredAction }}
+            </button>
+
+            <a
+              href="#beats"
+              class="flex h-12 items-center gap-2.5 border border-paper/30 px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
+            >
+              Shop the crate
+              <Icon name="lucide:arrow-down" class="size-4" aria-hidden="true" />
+            </a>
           </div>
-          <div class="mt-[30px] text-[0.8rem] text-white">{{ promoExcerpt }}</div>
-          <div class="mt-[25px] flex items-center justify-center text-white">
-            <div class="w-full">
-              <button class="ml-auto block w-2/5 cursor-pointer border-0 bg-white px-[25px] py-[10px] font-extrabold text-[#111] max-[761px]:w-full" @click.prevent="viewBlog(promo)">READ</button>
+
+          <dl class="reveal reveal-4 mt-10 grid max-w-[430px] grid-cols-3 gap-4 border-t border-white/15 pt-5">
+            <div>
+              <dt class="font-mono text-[8px] uppercase tracking-[0.16em] text-smoke">In the crate</dt>
+              <dd class="mt-1 font-display text-3xl leading-none text-paper">
+                {{ String(beats.length).padStart(2, "0") }}
+              </dd>
+            </div>
+            <div>
+              <dt class="font-mono text-[8px] uppercase tracking-[0.16em] text-smoke">Kits</dt>
+              <dd class="mt-1 font-display text-3xl leading-none text-paper">
+                {{ String(drumkits.length).padStart(2, "0") }}
+              </dd>
+            </div>
+            <div>
+              <dt class="font-mono text-[8px] uppercase tracking-[0.16em] text-smoke">Basic license</dt>
+              <dd class="mt-1 font-display text-3xl leading-none text-paper">
+                {{ basicPrice ? `$${basicPrice}` : "—" }}
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div v-if="featured" class="reveal reveal-3 w-full max-w-[340px] justify-self-center md:max-w-[400px] md:justify-self-end">
+          <BeatSleeve :beat="featured" :price="basicPrice" eager />
+        </div>
+        <div
+          v-else
+          class="hidden aspect-[4/5] w-full max-w-[400px] animate-pulse border border-white/10 bg-white/[0.04] md:block md:justify-self-end"
+          aria-hidden="true"
+        />
+      </StoreContainer>
+
+      <div class="border-t border-white/10">
+        <StoreContainer class="flex flex-wrap items-center justify-between gap-3 py-3 font-mono text-[8px] uppercase tracking-[0.16em] text-smoke">
+          <span>Press play. The player stays with you.</span>
+          <span class="hidden sm:block">One producer / Direct / No middleman</span>
+          <a href="#beats" class="text-paper/60 transition-colors duration-150 hover:text-accent">
+            01 — The crate &darr;
+          </a>
+        </StoreContainer>
+      </div>
+    </section>
+
+    <section id="beats" aria-labelledby="crate-title" class="border-b border-white/15">
+      <StoreContainer class="py-14 md:py-20">
+        <div class="flex flex-col gap-6 border-b border-white/15 pb-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2 id="crate-title" class="mt-0 font-display text-[clamp(2.4rem,5.2vw,4.2rem)] uppercase leading-[0.9] text-paper">
+              Eight beats. No filler.
+            </h2>
+          </div>
+
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-8">
+            <p class="m-0 max-w-[32ch] text-sm leading-relaxed text-paper/60">
+              Press play on any row. Add a Basic license without leaving the crate.
+            </p>
+            <NuxtLink
+              to="/beats"
+              class="inline-flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:text-accent"
+            >
+              All beats
+              <Icon name="lucide:arrow-up-right" class="size-3" aria-hidden="true" />
+            </NuxtLink>
+          </div>
+        </div>
+
+        <div v-if="pending && !beats.length" class="py-16 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-smoke">
+          Loading the crate…
+        </div>
+
+        <div v-else class="mt-2">
+          <div class="hidden border-b border-white/10 pb-2 font-mono text-[8px] uppercase tracking-[0.18em] text-smoke md:grid md:grid-cols-[44px_52px_minmax(0,1fr)_150px_180px] md:gap-4 xl:grid-cols-[44px_52px_minmax(0,1fr)_150px_180px_180px]">
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+            <span>Title / Catalog</span>
+            <span>BPM / Key</span>
+            <span class="hidden xl:block">Tags</span>
+            <span class="text-right">License</span>
+          </div>
+
+          <CrateRow
+            v-for="(track, index) in beats"
+            :key="track.id"
+            :beat="track"
+            :index="index + 1"
+            :price="basicPrice"
+            @add="addBeat"
+          />
+        </div>
+
+        <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <NuxtLink
+            to="/beats"
+            class="inline-flex h-12 items-center justify-between gap-6 border border-paper/30 px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
+          >
+            Browse the full catalog
+            <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+          </NuxtLink>
+          <p class="m-0 font-mono text-[9px] uppercase tracking-[0.1em] text-smoke">
+            Basic licenses {{ basicPrice ? `from $${basicPrice}` : "available at checkout" }}
+          </p>
+        </div>
+      </StoreContainer>
+    </section>
+
+    <section id="drumkits" aria-labelledby="kits-title" class="border-b border-white/15">
+      <StoreContainer class="py-14 md:py-20">
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 id="kits-title" class="mt-0 font-display text-[clamp(2.4rem,5.2vw,4.2rem)] uppercase leading-[0.9] text-paper">
+              Kits for the next take.
+            </h2>
+          </div>
+
+          <NuxtLink
+            to="/kits"
+            class="inline-flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:text-accent"
+          >
+            All drumkits
+            <Icon name="lucide:arrow-up-right" class="size-3" aria-hidden="true" />
+          </NuxtLink>
+        </div>
+
+        <div class="mt-8 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          <KitCard
+            v-for="kit in drumkits"
+            :key="kit.id"
+            :kit="kit"
+            @view="viewKit"
+          />
+        </div>
+
+        <p class="mt-5 font-mono text-[9px] uppercase tracking-[0.1em] text-smoke">
+          Preview each kit in the same player. Paid and free packs marked clearly.
+        </p>
+      </StoreContainer>
+    </section>
+
+    <section id="front-blogs" aria-labelledby="notes-title" class="border-b border-white/15">
+      <StoreContainer class="py-14 md:py-20">
+        <div class="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-16">
+          <div v-if="note" class="relative">
+            <div class="relative overflow-hidden border border-white/15">
+              <img
+                :src="note.image"
+                :alt="`${note.title} artwork`"
+                class="aspect-[16/11] w-full object-cover"
+                loading="lazy"
+              >
+              <span class="absolute left-4 top-4 bg-paper px-2 py-1 font-mono text-[8px] font-semibold uppercase tracking-[0.14em] text-ink">
+                Note / {{ note.category }}
+              </span>
+              <span class="absolute bottom-4 right-4 font-mono text-[9px] uppercase tracking-[0.14em] text-paper/80">
+                {{ noteDate }}
+              </span>
             </div>
           </div>
+
+          <div>
+            <h2 id="notes-title" class="mt-0 font-display text-[clamp(2.4rem,5.2vw,4.2rem)] uppercase leading-[0.9] text-paper">
+              From the booth, on paper.
+            </h2>
+
+            <template v-if="note">
+              <div class="mt-7 border-t border-white/15 pt-6">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+                  <span>{{ note.category }}</span>
+                  <span aria-hidden="true">/</span>
+                  <span>{{ noteDate }}</span>
+                </div>
+                <h3 class="mt-2 text-[1.45rem] font-semibold leading-tight text-paper md:text-[1.7rem]">
+                  {{ note.title }}
+                </h3>
+                <p class="mt-3 max-w-[58ch] text-sm leading-relaxed text-paper/65">
+                  {{ noteExcerpt }}
+                </p>
+                <NuxtLink
+                  :to="notePath"
+                  class="mt-6 inline-flex h-12 items-center gap-2 border border-paper/30 px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
+                >
+                  Read the note
+                  <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+                </NuxtLink>
+              </div>
+            </template>
+          </div>
         </div>
-      </div>
-    </div>
+      </StoreContainer>
+    </section>
 
-    <div id="beats" class="my-12">
-      <h2 class="text-center text-[2rem] font-bold tracking-[0.04em]">BEATS</h2>
+    <section id="contact" aria-labelledby="close-title" class="on-paper bg-paper text-ink">
+      <StoreContainer class="py-14 md:py-20">
+        <div class="flex flex-col gap-5 border-b border-ink/20 pb-8 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2 id="close-title" class="mt-0 max-w-[13ch] font-display text-[clamp(2.5rem,5.6vw,4.8rem)] uppercase leading-[0.88] text-ink">
+              Get on the list. Or send a brief.
+            </h2>
+          </div>
+          <p class="m-0 max-w-[38ch] text-sm leading-relaxed text-ink/65">
+            New drops when they land, and a direct line when you need a license cleared or a custom session.
+          </p>
+        </div>
 
-      <!-- Mobile rows -->
-      <div class="mx-auto mt-4 w-[94%] md:hidden">
-        <div
-          v-for="track in beats"
-          :key="`m-${track.id}`"
-          class="mt-[5px] flex h-[60px] items-center justify-between border-b-2 border-black/10"
-        >
-          <button type="button" class="shrink-0 cursor-pointer border-0 bg-transparent p-0" @click="playTrack(track)">
-            <img
-              class="h-[50px] w-[50px] object-cover"
-              :src="track.cover"
-              :alt="`${track.title.slice(0, 10)} Beat Cover`"
-            >
-          </button>
-          <button type="button" class="min-w-0 flex-1 cursor-pointer border-0 bg-transparent px-[5px] text-left" @click="playTrack(track)">
-            <span class="block truncate text-[0.8rem] text-body">{{ track.title }}</span>
-          </button>
-          <div class="shrink-0 text-center">
-            <p v-if="!track.isPaid" class="m-auto flex h-5 w-[50px] items-center justify-center rounded-[10px] bg-[#f4f3f177] text-[14px] font-medium text-black">
-              FREE
+        <div class="mt-10 grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          <div class="flex flex-col border border-ink/20 bg-[#eadfc7] p-5 md:p-6">
+            <h3 class="mt-0 font-display text-[2rem] uppercase leading-none text-ink">
+              New drops, no noise.
+            </h3>
+            <p class="mt-3 max-w-[34ch] text-sm leading-relaxed text-ink/65">
+              Beats, kits, and studio notes. Sent when there is something worth hearing.
             </p>
-            <button
-              v-else
-              type="button"
-              class="m-auto flex h-10 w-[70px] cursor-pointer items-center justify-center gap-1 rounded-[10px] border-0 bg-[orangered] text-[14px] font-light text-white"
-              @click="addBeat(track)"
-            >
-              <Icon name="mdi:cart" aria-hidden="true" />
-              <span class="text-[14px]">{{ basicPrice ? `$${basicPrice}` : 'ADD' }}</span>
-            </button>
+
+            <div class="mt-6 border-t border-ink/25">
+              <p class="mt-3 font-mono text-[8px] uppercase tracking-[0.14em] text-ink/55">
+                Inside the list
+              </p>
+              <ul class="m-0 mt-2 list-none space-y-0 p-0">
+                <li
+                  v-for="item in ['New beats, first listen', 'Drumkits when they land', 'Studio notes, no schedule']"
+                  :key="item"
+                  class="flex items-center gap-2.5 border-b border-ink/15 py-2.5 text-[0.8rem] leading-snug text-ink/70"
+                >
+                  <span class="h-1.5 w-1.5 shrink-0 bg-accent" aria-hidden="true" />
+                  {{ item }}
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-auto pt-7">
+              <form class="flex flex-col gap-2 sm:flex-row" @submit.prevent="subscribe">
+                <label for="newsletter-email" class="sr-only">Email address</label>
+                <input
+                  id="newsletter-email"
+                  v-model="newsletterMail"
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  required
+                  placeholder="you@studio.com"
+                  class="h-12 min-w-0 flex-1 border border-ink/45 bg-paper px-3 text-sm text-ink placeholder:text-ink/60 focus-visible:outline-ink"
+                >
+                <button
+                  type="submit"
+                  class="h-12 shrink-0 bg-accent px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors duration-150 hover:bg-ink hover:text-paper disabled:cursor-wait disabled:opacity-60"
+                  :disabled="newsletterPending"
+                >
+                  {{ newsletterPending ? "Joining…" : "Join the list" }}
+                </button>
+              </form>
+
+              <p class="mt-4 font-mono text-[8px] uppercase tracking-[0.12em] text-ink/60">
+                No resale. Unsubscribe any time.
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span class="h-2.5 w-2.5 bg-ink" aria-hidden="true" />
+              <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-ink/65">
+                Direct line
+              </p>
+            </div>
+
+            <h3 class="mt-4 font-display text-[2rem] uppercase leading-none text-ink">
+              Send a brief.
+            </h3>
+
+            <form class="mt-6 grid gap-5 sm:grid-cols-2" @submit.prevent="sendMsg">
+              <div>
+                <label for="contact-name" class="mb-1.5 block font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/65">
+                  Name
+                </label>
+                <input
+                  id="contact-name"
+                  v-model="contact.name"
+                  name="name"
+                  autocomplete="given-name"
+                  required
+                  class="h-11 w-full border-0 border-b border-ink/45 bg-transparent px-0 text-base text-ink placeholder:text-ink/60 focus-visible:outline-ink"
+                >
+              </div>
+
+              <div>
+                <label for="contact-email" class="mb-1.5 block font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/65">
+                  Email
+                </label>
+                <input
+                  id="contact-email"
+                  v-model="contact.email"
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  required
+                  class="h-11 w-full border-0 border-b border-ink/45 bg-transparent px-0 text-base text-ink placeholder:text-ink/60 focus-visible:outline-ink"
+                >
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="contact-subject" class="mb-1.5 block font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/65">
+                  Subject
+                </label>
+                <input
+                  id="contact-subject"
+                  v-model="contact.subject"
+                  name="subject"
+                  required
+                  class="h-11 w-full border-0 border-b border-ink/45 bg-transparent px-0 text-base text-ink placeholder:text-ink/60 focus-visible:outline-ink"
+                >
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="contact-message" class="mb-1.5 block font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/65">
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  v-model="contact.message"
+                  name="message"
+                  rows="4"
+                  required
+                  class="w-full resize-y border-0 border-b border-ink/45 bg-transparent px-0 py-2 text-base text-ink placeholder:text-ink/60 focus-visible:outline-ink"
+                />
+              </div>
+
+              <div class="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+                <p class="m-0 font-mono text-[8px] uppercase tracking-[0.12em] text-ink/60">
+                  Goes straight to the producer.
+                </p>
+                <button
+                  type="submit"
+                  class="inline-flex h-12 items-center justify-center gap-2 bg-ink px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:bg-accent hover:text-ink disabled:cursor-wait disabled:opacity-60"
+                  :disabled="contactPending"
+                >
+                  {{ contactPending ? "Sending…" : "Send the brief" }}
+                  <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
+                </button>
+              </div>
+            </form>
           </div>
         </div>
-      </div>
-
-      <!-- Desktop rows -->
-      <div id="beatList" class="mx-auto my-4 hidden w-full px-[15px] md:block bs-sm:max-w-[540px] md:max-w-[720px] bs-lg:max-w-[960px] bs-xl:max-w-[1140px]">
-        <div class="mb-3 flex flex-wrap text-sm font-semibold tracking-[0.04em] text-body">
-          <div class="w-[8.333%]">COVER</div>
-          <div class="w-[33.333%]">TITLE</div>
-          <div class="w-[16.666%]">BPM &amp; KEY</div>
-          <div class="w-[25%]">TAGS</div>
-          <div class="w-[16.666%] text-center">LICENSE</div>
-        </div>
-
-        <div
-          v-for="track in beats"
-          :key="track.id"
-          class="mt-[5px] flex h-[60px] flex-wrap items-center border-b-2 border-black/10"
-        >
-          <div class="w-[8.333%]">
-            <button type="button" class="cursor-pointer border-0 bg-transparent p-0" @click="playTrack(track)">
-              <img
-                class="h-[50px] w-[50px] object-cover"
-                :src="track.cover"
-                :alt="`${track.title.slice(0, 10)} Beat Cover`"
-              >
-            </button>
-          </div>
-          <div class="w-[33.333%]">
-            <button type="button" class="cursor-pointer border-0 bg-transparent p-0 text-left font-bold text-body" @click="playTrack(track)">
-              {{ track.title }}
-            </button>
-          </div>
-          <div class="w-[16.666%]">
-            <span class="italic text-body">{{ track.bpmkey }}</span>
-          </div>
-          <div class="flex w-[25%] flex-wrap gap-x-1 text-sm text-[#666]">
-            <span v-for="tag in track.tags.split(',')" :key="tag">#{{ tag }}</span>
-          </div>
-          <div class="w-[16.666%] text-center">
-            <p v-if="!track.isPaid" class="m-auto flex h-10 w-[100px] items-center justify-center rounded-[10px] bg-[#f4f3f177] font-medium text-black">
-              FREE
-            </p>
-            <button
-              v-else
-              type="button"
-              class="m-auto flex h-10 w-[100px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-0 bg-[orangered] font-light text-white"
-              :aria-label="`Add ${track.title} to cart`"
-              @click="addBeat(track)"
-            >
-              <Icon name="mdi:cart" aria-hidden="true" />
-              <span class="text-[20px]">{{ basicPrice ? `$${basicPrice}` : 'ADD' }}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div id="more-beats" class="mx-auto mt-4 flex w-full justify-center px-[15px] bs-sm:max-w-[540px] md:max-w-[720px] bs-lg:max-w-[960px] bs-xl:max-w-[1140px]">
-        <NuxtLink to="/tracks" class="inline-block rounded bg-[#007bff] px-4 py-2 text-white no-underline hover:bg-[#0069d9]">BROWSE BEATS</NuxtLink>
-      </div>
-    </div>
-
-    <div id="drumkits" class="my-12">
-      <h2 class="text-center text-[2rem] font-bold tracking-[0.04em]">DRUMKITS</h2>
-      <div
-        class="mx-auto my-4 flex w-full max-w-[1200px] flex-wrap px-4"
-        :class="drumkits.length === 1 ? 'justify-center' : 'justify-center gap-2 md:justify-between'"
-      >
-        <DrumkitCard
-          v-for="kit in drumkits"
-          :key="kit.id"
-          :kit="kit"
-          @view="viewDrumkit"
-        />
-      </div>
-      <div id="more-kits" class="mx-auto flex w-full justify-center px-[15px] bs-sm:max-w-[540px] md:max-w-[720px] bs-lg:max-w-[960px] bs-xl:max-w-[1140px]">
-        <NuxtLink to="/soundkits" class="inline-block rounded bg-[#007bff] px-4 py-2 text-white no-underline hover:bg-[#0069d9]">ALL SOUND KITS</NuxtLink>
-      </div>
-    </div>
-
-    <div id="front-blogs" class="my-12">
-      <h2 class="text-center text-[2rem] font-bold tracking-[0.04em]">BLOG</h2>
-
-      <section class="mx-auto my-4 flex w-full max-w-[1200px] flex-wrap justify-center">
-        <BlogCard
-          v-for="blog in blogs"
-          :key="blog.id"
-          :blog="blog"
-          @view="viewBlog"
-        />
-      </section>
-
-      <div class="flex justify-center">
-        <NuxtLink to="/blog-posts" class="inline-block rounded bg-[#007bff] px-4 py-2 text-white no-underline hover:bg-[#0069d9]">
-          MORE STORIES
-        </NuxtLink>
-      </div>
-    </div>
-
-    <div id="gallery" class="my-12">
-      <h2 class="text-center text-[2rem] font-bold tracking-[0.04em]">GALLERY</h2>
-      <div class="mx-auto w-full max-w-[1200px] columns-1 gap-4 px-4 sm:columns-2 lg:columns-3">
-        <div v-for="image in gallery" :key="image.id" class="mb-4 break-inside-avoid overflow-hidden rounded-sm">
-          <img loading="lazy" :src="image.img_url" :alt="image.name.toLowerCase()" class="block h-auto w-full transition-transform duration-300 hover:scale-[1.03]">
-        </div>
-      </div>
-    </div>
-
-    <div id="sign-up" class="my-12 flex h-[200px] flex-col items-center justify-center bg-[#152238] text-white">
-      <h4 class="text-center text-[1.5rem] font-medium">SIGN UP FOR OUR NEWSLETTER</h4>
-      <input id="checkbox" v-model="newsletterOpen" class="c-checkbox" type="checkbox">
-      <div class="c-formContainer">
-        <form class="c-form" @submit.prevent="subscribe">
-          <input
-            v-model="newsletterMail"
-            class="c-form__input"
-            placeholder="E-mail"
-            type="email"
-            pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{1,63}$"
-            required
-          >
-          <label class="c-form__buttonLabel" for="checkbox">
-            <button class="c-form__button" type="submit">Send</button>
-          </label>
-          <label class="c-form__toggle" for="checkbox" data-title="Notify me" />
-        </form>
-      </div>
-    </div>
-
-    <div id="contact" class="mx-auto my-12 w-full px-[15px] bs-sm:max-w-[540px] md:max-w-[720px] bs-lg:max-w-[960px] bs-xl:max-w-[1140px]">
-      <h2 class="text-center text-[2rem] font-bold tracking-[0.04em]">CONTACT</h2>
-      <form class="mx-auto flex w-full flex-col items-center justify-center" @submit.prevent="sendMsg">
-        <MaterialField
-          id="name"
-          v-model="contact.name"
-          label="First Name"
-          name="name"
-          placeholder="Put Only Your First Name"
-          pattern="[aA-zZ]{2,}"
-          title="The name MUST Contain Letters Only!"
-          required
-        />
-        <MaterialField
-          id="email"
-          v-model="contact.email"
-          label="Email"
-          type="email"
-          name="email"
-          placeholder="Email"
-          pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
-          title="The email must be Valid like abc@xyz.com"
-          required
-        />
-        <MaterialField
-          id="subject"
-          v-model="contact.subject"
-          label="Subject"
-          name="subject"
-          placeholder="subject"
-          required
-        />
-        <MaterialField
-          id="message"
-          v-model="contact.message"
-          label="Message"
-          name="message"
-          placeholder="message"
-          multiline
-          required
-        />
-        <button class="cursor-pointer rounded border-0 bg-[#111] px-8 py-3 font-bold tracking-[0.08em] text-white transition-colors hover:bg-[#333] disabled:cursor-wait disabled:opacity-70" type="submit" :disabled="contactPending">
-          {{ contactPending ? 'SENDING...' : 'SEND' }}
-        </button>
-      </form>
-    </div>
+      </StoreContainer>
+    </section>
   </div>
 </template>
 
 <style scoped>
-/* scoped-exception: newsletter toggle checkbox and pseudo-element animation */
-.c-checkbox {
-  display: none;
+/* scoped-exception: one staggered entrance for the hero thesis */
+.reveal {
+  animation: rise 560ms var(--ease-out-strong) both;
 }
 
-.c-checkbox:checked + .c-formContainer .c-form {
-  width: 37.5em;
+.reveal-1 {
+  animation-delay: 60ms;
 }
 
-.c-checkbox:checked + .c-formContainer .c-form__toggle {
-  visibility: hidden;
-  opacity: 0;
-  transform: scale(0.7);
+.reveal-2 {
+  animation-delay: 120ms;
 }
 
-.c-checkbox:checked + .c-formContainer .c-form__input,
-.c-checkbox:checked + .c-formContainer .c-form__buttonLabel {
-  transition: 0.2s 0.1s;
-  visibility: visible;
-  opacity: 1;
-  transform: scale(1);
+.reveal-3 {
+  animation-delay: 180ms;
 }
 
-.c-formContainer,
-.c-form,
-.c-form__toggle {
-  width: 20em;
-  height: 4.25em;
+.reveal-4 {
+  animation-delay: 240ms;
 }
 
-.c-formContainer {
-  position: relative;
-  margin-top: 10px;
-  font-weight: 700;
-}
-
-.c-form,
-.c-form__toggle {
-  position: absolute;
-  border-radius: 6.25em;
-  background-color: #ffffff;
-  transition: 0.2s;
-}
-
-.c-form {
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.625em;
-  box-sizing: border-box;
-  box-shadow: 0 0.125em 0.3125em rgba(0, 0, 0, 0.3);
-  display: flex;
-  justify-content: center;
-}
-
-.c-form__toggle {
-  color: orangered;
-  top: 0;
-  cursor: pointer;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.c-form__toggle::before {
-  font-size: 1.75em;
-  content: attr(data-title);
-}
-
-.c-form__input,
-.c-form__button {
-  font: inherit;
-  border: 0;
-  outline: 0;
-  border-radius: 5em;
-  box-sizing: border-box;
-}
-
-.c-form__input,
-.c-form__buttonLabel {
-  font-size: 1.75em;
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(0.7);
-  transition: 0s;
-}
-
-.c-form__input {
-  color: #ff7b73;
-  height: 100%;
-  width: 100%;
-  padding: 0 0.714em;
-}
-
-.c-form__input::placeholder {
-  color: currentColor;
-}
-
-.c-form__buttonLabel {
-  color: #ffaea9;
-  height: 100%;
-  width: auto;
-}
-
-.c-form__button {
-  color: white;
-  padding: 0;
-  height: 100%;
-  width: 5em;
-  background-color: orangered;
-}
-
-@media (max-width: 760px) {
-  .c-formContainer,
-  .c-form,
-  .c-form__toggle {
-    width: min(20em, 90vw);
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 
-  .c-checkbox:checked + .c-formContainer .c-form {
-    width: min(37.5em, 92vw);
-  }
-}
-
-@media (max-width: 523px) {
-  .c-form__input,
-  .c-form__buttonLabel {
-    font-size: 1.2em;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 </style>

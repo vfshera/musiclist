@@ -1,204 +1,282 @@
 ﻿<script setup lang="ts">
 const player = usePlayerStore();
 
-const progressBar = ref<HTMLElement | null>(null);
-const volumeBar = ref<HTMLElement | null>(null);
-
 const progress = computed(() => {
   if (!player.duration) return 0;
   return Math.min(100, (player.currentTime / player.duration) * 100);
 });
 
-const volumePercent = computed(() =>
-  player.muted ? 0 : Math.round(player.volume * 100),
-);
+const volumePercent = computed(() => {
+  if (player.muted) return 0;
+  return Math.round(player.volume * 100);
+});
 
-function seekFromEvent(event: MouseEvent) {
-  const element = progressBar.value;
-  if (!element || !player.duration) return;
+const progressStyle = computed(() => ({
+  backgroundImage: `linear-gradient(to right, #ff4500 0%, #ff4500 ${progress.value}%, rgba(243, 234, 216, 0.18) ${progress.value}%, rgba(243, 234, 216, 0.18) 100%)`,
+}));
 
-  const rect = element.getBoundingClientRect();
-  const ratio = (event.clientX - rect.left) / rect.width;
-  player.seek(ratio * player.duration);
+const volumeStyle = computed(() => ({
+  backgroundImage: `linear-gradient(to right, #f3ead8 0%, #f3ead8 ${volumePercent.value}%, rgba(243, 234, 216, 0.18) ${volumePercent.value}%, rgba(243, 234, 216, 0.18) 100%)`,
+}));
+
+const title = computed(() => player.song?.title ?? "");
+
+function seek(event: Event) {
+  const value = Number((event.target as HTMLInputElement).value);
+  if (Number.isFinite(value)) player.seek(value);
 }
 
-function volumeFromEvent(event: MouseEvent) {
-  const element = volumeBar.value;
-  if (!element) return;
+function changeVolume(event: Event) {
+  const value = Number((event.target as HTMLInputElement).value);
+  if (!Number.isFinite(value)) return;
 
-  const rect = element.getBoundingClientRect();
-  const ratio = (event.clientX - rect.left) / rect.width;
-  player.setVolume(ratio);
+  if (player.muted) player.toggleMute();
+  player.setVolume(value / 100);
 }
 </script>
 
 <template>
-  <div
-    v-show="player.isVisible && player.song"
-    class="z-[100] h-[60px] w-full bg-[#111]"
-    :class="player.isExpanded ? 'fixed bottom-0' : ''"
-  >
-    <div class="mx-auto flex h-full w-full items-center justify-between px-[15px] text-white bs-sm:max-w-[540px] md:max-w-[720px] bs-lg:max-w-[960px] bs-xl:max-w-[1140px]">
-      <div class="hidden h-full w-[10%] flex-col justify-center min-[761px]:flex">
-        <img
-          :class="player.isPlaying ? 'shadow-[1px_1px_orangered]' : ''"
-          class="h-[70%] w-1/2 rounded-[5px] object-cover"
-          :src="player.song?.cover"
-          :alt="`${player.song?.title ?? 'Song'} cover`"
-        >
-      </div>
-
-      <div class="flex w-full items-center justify-between min-[761px]:w-[90%]">
-        <div class="flex w-[20%] items-center justify-between min-[761px]:w-[12%]">
-          <button
-            type="button"
-            class="flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-inherit"
-            aria-label="Back 5 seconds"
-            @click="player.skip(-5)"
-          >
-            <Icon name="lucide:skip-back" class="size-[1.4em] cursor-pointer transition-colors duration-75 hover:text-accent" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            class="flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-inherit"
-            :aria-label="player.isPlaying ? 'Pause' : 'Play'"
-            @click="player.toggle()"
-          >
-            <Icon
-              :name="player.isPlaying ? 'lucide:pause' : 'lucide:play'"
-              class="size-[1.6em] cursor-pointer rounded-xl transition-[background-color,color,padding] duration-75 hover:bg-white/[0.08] hover:p-[10px] hover:text-accent"
-              :class="player.isPlaying ? 'rounded-xl border-2 border-solid border-accent bg-white/[0.08] p-[7px]' : ''"
-              aria-hidden="true"
-            />
-          </button>
-          <button
-            type="button"
-            class="flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-inherit"
-            aria-label="Forward 5 seconds"
-            @click="player.skip(5)"
-          >
-            <Icon name="lucide:skip-forward" class="size-[1.4em] cursor-pointer transition-colors duration-75 hover:text-accent" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div class="flex w-[73%] items-center justify-center">
-          <div class="text-[0.8rem] font-semibold min-[761px]:text-base">{{ player.formatTime(player.currentTime) }}</div>
-          <div class="flex w-[62%] flex-col items-center justify-center min-[761px]:w-[70%]">
-            <div class="font-bold" :class="{ 'name-playing': player.isPlaying }">
-              {{ player.song?.title }}
-            </div>
-            <div class="flex w-full items-center justify-center">
-              <div
-                ref="progressBar"
-                class="mt-[7px] h-[5px] w-[80%] cursor-pointer rounded-[10px] bg-white"
-                role="slider"
-                tabindex="0"
-                aria-label="Seek"
-                :aria-valuemin="0"
-                :aria-valuemax="Math.round(player.duration)"
-                :aria-valuenow="Math.round(player.currentTime)"
-                @click="seekFromEvent"
-              >
-                <div class="h-full rounded-[7px] bg-accent" :style="{ width: `${progress}%` }" />
-              </div>
+  <Transition name="dock">
+    <section
+      v-if="player.isVisible && player.song"
+      class="player-dock fixed inset-x-0 bottom-0 z-[1020] border-t border-white/15 bg-ink/95 backdrop-blur-md"
+      role="region"
+      aria-label="Now playing"
+    >
+      <StoreContainer>
+        <!-- Desktop -->
+        <div class="hidden h-[84px] items-center gap-5 md:flex">
+          <div class="flex w-[180px] shrink-0 items-center gap-3 lg:w-[230px]">
+            <img
+              :src="player.song?.cover"
+              :alt="`${title} cover`"
+              class="h-12 w-12 border border-white/15 object-cover"
+            >
+            <div class="min-w-0">
+              <p class="font-mono text-[8px] font-semibold uppercase tracking-[0.18em] text-accent">
+                Now playing
+              </p>
+              <p class="mt-0.5 truncate text-sm font-semibold text-paper">
+                {{ title }}
+              </p>
             </div>
           </div>
-          <div class="text-[0.8rem] font-semibold min-[761px]:text-base">{{ player.formatTime(player.duration) }}</div>
+
+          <div class="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              class="flex h-11 w-11 items-center justify-center text-paper/70 transition-colors duration-150 hover:text-paper"
+              aria-label="Back 5 seconds"
+              @click="player.skip(-5)"
+            >
+              <Icon name="lucide:rotate-ccw" class="size-4" aria-hidden="true" />
+              <span class="sr-only">5 seconds</span>
+            </button>
+
+            <button
+              type="button"
+              class="flex h-12 w-12 items-center justify-center border border-accent bg-accent text-ink transition-colors duration-150 hover:bg-paper"
+              :aria-label="player.isPlaying ? `Pause ${title}` : `Play ${title}`"
+              @click="player.toggle()"
+            >
+              <Icon :name="player.isPlaying ? 'lucide:pause' : 'lucide:play'" class="size-5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              class="flex h-11 w-11 items-center justify-center text-paper/70 transition-colors duration-150 hover:text-paper"
+              aria-label="Forward 5 seconds"
+              @click="player.skip(5)"
+            >
+              <Icon name="lucide:rotate-cw" class="size-4" aria-hidden="true" />
+              <span class="sr-only">5 seconds</span>
+            </button>
+          </div>
+
+          <div class="flex min-w-0 flex-1 items-center gap-3">
+            <span class="w-10 shrink-0 text-right font-mono text-[10px] text-paper/65">
+              {{ player.formatTime(player.currentTime) }}
+            </span>
+            <input
+              type="range"
+              class="range flex-1"
+              :style="progressStyle"
+              aria-label="Seek through the preview"
+              min="0"
+              :max="Math.max(player.duration, 1)"
+              step="1"
+              :value="Math.round(player.currentTime)"
+              :disabled="!player.duration"
+              @input="seek"
+            >
+            <span class="w-10 shrink-0 font-mono text-[10px] text-paper/65">
+              {{ player.formatTime(player.duration) }}
+            </span>
+          </div>
+
+          <div class="hidden w-[136px] shrink-0 items-center gap-2 lg:flex">
+            <button
+              type="button"
+              class="flex h-11 w-11 items-center justify-center text-paper/70 transition-colors duration-150 hover:text-paper"
+              :aria-label="player.muted ? 'Unmute preview' : 'Mute preview'"
+              @click="player.toggleMute()"
+            >
+              <Icon :name="player.muted ? 'lucide:volume-x' : 'lucide:volume-2'" class="size-4" aria-hidden="true" />
+            </button>
+            <input
+              type="range"
+              class="range w-[72px]"
+              :style="volumeStyle"
+              aria-label="Preview volume"
+              min="0"
+              max="100"
+              step="1"
+              :value="volumePercent"
+              @input="changeVolume"
+            >
+          </div>
+
+          <button
+            type="button"
+            class="flex h-11 w-11 shrink-0 items-center justify-center border border-white/20 text-paper/70 transition-colors duration-150 hover:border-paper hover:text-paper"
+            aria-label="Close player"
+            @click="player.close()"
+          >
+            <Icon name="lucide:x" class="size-4" aria-hidden="true" />
+          </button>
         </div>
 
-        <div class="relative flex w-[22%] items-center justify-between min-[761px]:w-[15%]">
-          <button
-            type="button"
-            class="flex w-[20%] cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-inherit"
-            :aria-label="player.muted ? 'Unmute' : 'Mute'"
-            @click="player.toggleMute()"
-          >
-            <Icon
-              :name="player.muted ? 'lucide:volume-x' : 'lucide:volume-2'"
-              class="size-[1.4em] cursor-pointer transition-colors duration-75 hover:text-accent"
-              aria-hidden="true"
-            />
-          </button>
-          <div
-            ref="volumeBar"
-            class="h-[5px] w-[75%] cursor-pointer rounded-[5px] bg-white/[0.067]"
-            role="slider"
-            tabindex="0"
-            aria-label="Volume"
-            :aria-valuemin="0"
-            :aria-valuemax="100"
-            :aria-valuenow="volumePercent"
-            @click="volumeFromEvent"
-          >
-            <div class="h-full rounded-[5px] bg-accent" :style="{ width: `${volumePercent}%` }" />
+        <!-- Mobile -->
+        <div class="pb-2.5 md:hidden">
+          <div class="flex items-center gap-3 pt-2.5">
+            <img
+              :src="player.song?.cover"
+              :alt="`${title} cover`"
+              class="h-10 w-10 shrink-0 border border-white/15 object-cover"
+            >
+            <div class="min-w-0 flex-1">
+              <p class="font-mono text-[8px] font-semibold uppercase tracking-[0.18em] text-accent">
+                Now playing
+              </p>
+              <p class="truncate text-[13px] font-semibold text-paper">
+                {{ title }}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="flex h-11 w-11 shrink-0 items-center justify-center border border-accent bg-accent text-ink"
+              :aria-label="player.isPlaying ? `Pause ${title}` : `Play ${title}`"
+              @click="player.toggle()"
+            >
+              <Icon :name="player.isPlaying ? 'lucide:pause' : 'lucide:play'" class="size-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="flex h-11 w-11 shrink-0 items-center justify-center border border-white/20 text-paper/70"
+              aria-label="Close player"
+              @click="player.close()"
+            >
+              <Icon name="lucide:x" class="size-4" aria-hidden="true" />
+            </button>
           </div>
-          <button
-            type="button"
-            class="absolute right-[5%] flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[20px] border-0 bg-transparent hover:border hover:border-solid hover:border-white/[0.133]"
-            :aria-label="player.isExpanded ? 'Collapse player' : 'Expand player'"
-            @click="player.toggleExpanded()"
-          >
-            <Icon
-              :name="player.isExpanded ? 'lucide:chevron-down' : 'lucide:pin'"
-              class="mini-player-icon size-5"
-              aria-hidden="true"
-            />
-          </button>
+
+          <div class="mt-1 flex items-center gap-2">
+            <span class="w-8 shrink-0 font-mono text-[9px] text-paper/65">
+              {{ player.formatTime(player.currentTime) }}
+            </span>
+            <input
+              type="range"
+              class="range flex-1"
+              :style="progressStyle"
+              aria-label="Seek through the preview"
+              min="0"
+              :max="Math.max(player.duration, 1)"
+              step="1"
+              :value="Math.round(player.currentTime)"
+              :disabled="!player.duration"
+              @input="seek"
+            >
+            <span class="w-8 shrink-0 text-right font-mono text-[9px] text-paper/65">
+              {{ player.formatTime(player.duration) }}
+            </span>
+          </div>
         </div>
-      </div>
-    </div>
-  </div>
+      </StoreContainer>
+
+      <p class="sr-only" role="status" aria-live="polite">
+        {{ player.isPlaying ? `Playing ${title}` : `Paused ${title}` }}
+      </p>
+    </section>
+  </Transition>
 </template>
 
 <style scoped>
-/* scoped-exception: legacy mini-player pulse and animated gradient title */
-.mini-player-icon {
-  color: #ff4500;
-  animation: xbutton 1s linear infinite;
+/* scoped-exception: native range styling and the player's one dock transition */
+.player-dock {
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
-@keyframes xbutton {
-  0% {
-    color: #ff4500;
-  }
-  80% {
-    color: #ff4500cc;
-  }
+.range {
+  display: block;
+  height: 28px;
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 4px;
+  cursor: pointer;
 }
 
-/* scoped-exception: animated gradient title while playing */
-.name-playing {
-  background: linear-gradient(
-    90deg,
-    #ff0000,
-    #ffff00,
-    #ff00f3,
-    #0033ff,
-    #7fff00,
-    #ff00c4,
-    #08f7fe,
-    #f5d300,
-    #a5d8f3,
-    #fdc7d7,
-    #00feca,
-    #ff8b8b,
-    #f85125,
-    #ce96fb,
-    #ff0000
-  );
-  background-size: 1000%;
-  -webkit-text-fill-color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: smoothgradient 100s linear infinite;
+.range:disabled {
+  cursor: default;
+  opacity: 0.4;
 }
 
-@keyframes smoothgradient {
-  0% {
-    background-position: 0%;
-  }
-  100% {
-    background-position: 1000%;
-  }
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  background: transparent;
+}
+
+.range::-webkit-slider-thumb {
+  width: 13px;
+  height: 13px;
+  margin-top: -4.5px;
+  appearance: none;
+  border: 2px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-paper);
+}
+
+.range::-moz-range-track {
+  height: 4px;
+  background: transparent;
+}
+
+.range::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-paper);
+}
+
+.range:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.dock-enter-active,
+.dock-leave-active {
+  transition:
+    transform 220ms var(--ease-out-strong),
+    opacity 160ms ease;
+}
+
+.dock-enter-from,
+.dock-leave-to {
+  transform: translateY(100%);
+  opacity: 0;
 }
 </style>

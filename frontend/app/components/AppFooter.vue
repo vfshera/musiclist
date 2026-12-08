@@ -3,54 +3,103 @@ import { site } from "#shared/site";
 
 const player = usePlayerStore();
 const year = new Date().getFullYear();
+
+const columns = [
+  {
+    label: "Shop",
+    links: [
+      { label: "Beats", to: "/beats" },
+      { label: "Drumkits", to: "/kits" },
+      { label: "Gallery", to: "/gallery" },
+    ],
+  },
+  {
+    label: "Read",
+    links: [
+      { label: "Notes", to: "/notes" },
+      { label: "Info", to: "/info" },
+      { label: "Terms", to: "/terms-and-conditions" },
+    ],
+  },
+  {
+    label: "More",
+    links: [
+      { label: "Contact", to: "/#contact" },
+      { label: "Donate", to: "/donate" },
+    ],
+  },
+];
 </script>
 
 <template>
-  <div class="max-[524px]:bg-[#111]">
-    <AppContainer>
-      <footer
-        class="mt-20 mb-5 flex items-center justify-between max-[761px]:flex-col max-[761px]:items-center max-[761px]:gap-6 max-[761px]:text-center max-[524px]:mt-0 max-[524px]:flex-col-reverse max-[524px]:text-white"
-      >
-        <div
-          class="text-lg font-bold text-black max-[524px]:mt-[30px] max-[524px]:flex max-[524px]:flex-col max-[524px]:items-center"
-        >
-          <p
-            class="m-0 text-sm leading-[1.7] text-black max-[524px]:mt-5 max-[524px]:text-[18px] max-[524px]:leading-[1.7] max-[524px]:text-white/[0.333]"
-          >
-            {{ site.name }}
+  <footer class="border-t border-white/15 bg-ink text-paper">
+    <StoreContainer class="py-14 md:py-20">
+      <div class="grid gap-12 md:grid-cols-[1.15fr_1fr] md:gap-16">
+        <div>
+          <NuxtLink to="/" aria-label="Musiclist home">
+            <img
+              src="/storage/site-img/logo.svg"
+              alt="Musiclist"
+              width="105"
+              height="30"
+              class="h-9 w-auto rounded-[4px] ring-1 ring-white/20"
+            >
+          </NuxtLink>
+
+          <p class="mt-6 max-w-[34ch] text-[0.95rem] leading-relaxed text-paper/65">
+            One producer. Beats, drumkits, and studio notes from the same room.
           </p>
-          <p
-            class="m-0 text-sm leading-[1.7] text-black max-[524px]:text-white/[0.333]"
-          >
-            All Rights Reserved &copy; {{ year }}
-          </p>
+
           <a
             :href="`mailto:${site.email}`"
-            class="text-sm leading-[1.7] text-black no-underline transition-colors duration-[400ms] hover:text-black"
-          >{{ site.email }}</a>
+            class="mt-6 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:text-accent"
+          >
+            {{ site.email }}
+            <Icon name="lucide:arrow-up-right" class="size-3" aria-hidden="true" />
+          </a>
         </div>
 
-        <NuxtLink
-          to="/terms-and-conditions"
-          class="text-sm font-bold leading-[1.7] text-[#666] no-underline transition-colors duration-[400ms] hover:text-[#57b846]"
-        >
-          Terms &amp; Conditions
-        </NuxtLink>
-      </footer>
-    </AppContainer>
+        <nav aria-label="Footer" class="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          <div v-for="column in columns" :key="column.label">
+            <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-smoke">
+              {{ column.label }}
+            </p>
+            <ul class="m-0 mt-4 list-none space-y-2.5 p-0">
+              <li v-for="link in column.links" :key="link.to">
+                <NuxtLink
+                  :to="link.to"
+                  class="text-sm text-paper/70 transition-colors duration-150 hover:text-accent"
+                >
+                  {{ link.label }}
+                </NuxtLink>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
 
-    <section
-      class="mt-5 flex h-10 items-center justify-center bg-[#111] text-white/40 hover:text-white"
-      :class="player.isVisible && 'mb-[60px]'"
-    >
-      <span>
-        <a
-          href="mailto:fshera96@gmail.com"
-          class="text-[10px] leading-[1.7] text-[#666] no-underline transition-colors duration-[400ms] hover:text-[#57b846] max-[524px]:text-[9px]"
-        >
-          Developed by Franklin Shera
-        </a>
-      </span>
-    </section>
-  </div>
+      <div class="mt-14 flex flex-col gap-3 border-t border-white/15 pt-6 font-mono text-[9px] uppercase tracking-[0.1em] text-paper/55 sm:flex-row sm:items-center sm:justify-between">
+        <p class="m-0">
+          &copy; {{ year }} {{ site.name }}. All rights reserved.
+        </p>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <a
+            href="mailto:fshera96@gmail.com"
+            class="text-paper/55 transition-colors duration-150 hover:text-paper"
+          >
+            Site by Franklin Shera
+          </a>
+          <a href="#main" class="text-paper/55 transition-colors duration-150 hover:text-paper">
+            Back to top &uarr;
+          </a>
+        </div>
+      </div>
+    </StoreContainer>
+
+    <div
+      v-if="player.isVisible"
+      class="h-[calc(96px+env(safe-area-inset-bottom))] md:h-[84px]"
+      aria-hidden="true"
+    />
+  </footer>
 </template>
