@@ -3,6 +3,10 @@ node_modules
 .output
 .data
 dist
+# Vendored Bootstrap fonts live under dist/ but are source assets.
+!apps/storefront/public/fonts/vendor/**/dist/
+!apps/storefront/public/fonts/vendor/**/dist/**
+.medusa
 .env
 .env.*
 !.env.example

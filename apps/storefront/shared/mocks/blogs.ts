@@ -1,5 +1,5 @@
 import type { BlogAdmin } from "../types/blog";
-import { fixtureDate } from "./helpers";
+import { fixtureDate } from "@musiclist/catalog";
 
 /** Newest first. `type` mirrors `category` for the admin update endpoint. */
 export const blogs: BlogAdmin[] = [

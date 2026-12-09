@@ -1,4 +1,4 @@
-import type { Paginated, PaginationLink } from "../types/api";
+import type { Paginated, PaginationLink } from "./types/api";
 
 /** Fixed anchor for every fixture timestamp. Never uses the current clock. */
 const FIXTURE_BASE = Date.UTC(2025, 10, 1, 9, 0, 0);

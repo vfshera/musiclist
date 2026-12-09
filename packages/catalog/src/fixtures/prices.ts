@@ -1,5 +1,5 @@
 import type { Price } from "../types/price";
-import { fixtureDate } from "./helpers";
+import { fixtureDate } from "../helpers";
 
 export const prices: Price[] = [
   {

@@ -2,8 +2,8 @@ import withNuxt from "./.nuxt/eslint.config.mjs";
 
 export default withNuxt(
   {
-    // The app now lives at the repository root, so agent tooling, vendored
-    // admin assets, and generated media are inside ESLint's scan path.
+    // The storefront lives in apps/storefront, so vendored admin assets and
+    // generated media stay inside ESLint's scan path.
     ignores: [
       ".opencode/",
       ".impeccable/",

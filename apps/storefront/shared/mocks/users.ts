@@ -1,5 +1,5 @@
 import type { User } from "../types/user";
-import { fixtureDate } from "./helpers";
+import { fixtureDate } from "@musiclist/catalog";
 
 export const users: User[] = [
   {

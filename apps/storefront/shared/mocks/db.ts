@@ -1,16 +1,20 @@
-import type { BeatAdmin } from "../types/beat";
+import type {
+  BeatAdmin,
+  DrumkitAdmin,
+  Price,
+} from "@musiclist/catalog";
 import type { BlogAdmin } from "../types/blog";
 import type { Category } from "../types/category";
-import type { DrumkitAdmin } from "../types/drumkit";
 import type { GalleryImage } from "../types/gallery";
-import type { Price } from "../types/price";
 import type { User } from "../types/user";
-import { beats as beatFixtures } from "./beats";
+import {
+  beats as beatFixtures,
+  drumkits as drumkitFixtures,
+  prices as priceFixtures,
+} from "@musiclist/catalog";
 import { blogs as blogFixtures } from "./blogs";
 import { categories as categoryFixtures } from "./categories";
-import { drumkits as drumkitFixtures } from "./drumkits";
 import { gallery as galleryFixtures } from "./gallery";
-import { prices as priceFixtures } from "./prices";
 import { users as userFixtures } from "./users";
 
 export const db: {

@@ -27,6 +27,10 @@ export default defineNuxtConfig({
 
   css: ["~/assets/css/app.css"],
 
+  build: {
+    transpile: ["@musiclist/catalog"],
+  },
+
   compatibilityDate: "2026-12-03",
 
   vite: {
