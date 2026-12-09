@@ -1,0 +1,26 @@
+musiclist.localhost {
+	reverse_proxy localhost:3000
+	log {
+		output stderr
+		format console
+		level DEBUG
+	}
+}
+
+admin.musiclist.localhost {
+	reverse_proxy localhost:9000
+	log {
+		output stderr
+		format console
+		level DEBUG
+	}
+}
+
+api.musiclist.localhost {
+	reverse_proxy localhost:9000
+	log {
+		output stderr
+		format console
+		level DEBUG
+	}
+}
