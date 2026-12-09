@@ -37,7 +37,7 @@ drumkits, 4 blogs, and 8 gallery images.
 ## File map
 
 ```
-frontend/shared/mocks/
+shared/mocks/
   users.ts        # 2 users; id 1 is the demo admin
   auth.ts         # strict demo credentials
   beats.ts        # 12 BeatAdmin records
@@ -184,7 +184,7 @@ and guards the nullable basic price.
 All media is generated locally. No external image or audio requests.
 
 ```
-frontend/public/storage/
+public/storage/
   site-img/logo.svg
   site-img/adminlogo.svg
   site-img/artist.svg
@@ -196,7 +196,7 @@ frontend/public/storage/
   gallery/GALLERY_01.svg ... GALLERY_12.svg
 ```
 
-`frontend/scripts/generate-mock-media.mjs` writes them:
+`scripts/generate-mock-media.mjs` writes them:
 
 - **Covers**: 800×800 SVG, gradient background, large initials, title, and a
   small `BEATS / DRUMKITS` label. Each record gets a different hue.

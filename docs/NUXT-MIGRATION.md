@@ -1,7 +1,7 @@
 # Nuxt migration
 
-Target: rebuild the Laravel + Vue 2 SPA as a Nuxt 4 + Vue 3 application in
-`frontend/`. The Nuxt app now renders on the server from a mock Nitro backend,
+Target: rebuild the Laravel + Vue 2 SPA as a Nuxt 4 + Vue 3 application at the
+repository root. The Nuxt app now renders on the server from a mock Nitro backend,
 so every route is server-rendered and protected admin routes never ship data to
 an unauthenticated client.
 
@@ -9,8 +9,8 @@ an unauthenticated client.
 
 | Topic | Decision |
 |---|---|
-| Location | `frontend/` inside this repository |
-| Package manager | pnpm 12.14.0 (the Laravel root stays on npm) |
+| Location | Repository root |
+| Package manager | pnpm 12.14.0 |
 | Rendering | SSR on for every route, including `/admin`, `/login`, and `/checkout` |
 | Styling | Tailwind CSS v4 utilities; tokens and document defaults in `app.css` |
 | Data | Mock Nitro BFF under `server/api`, backed by `shared/mocks` |
@@ -37,42 +37,41 @@ an unauthenticated client.
 ## Directory layout
 
 ```
-frontend/
-  app/
-    app.vue
-    error.vue
-    layouts/
-      default.vue          # public shell: Navbar, Footer, MusicPlayer
-      auth.vue             # login shell
-      admin.vue            # admin shell: AdminSidebar, AdminNav
-    middleware/
-      auth.ts              # admin-only routes
-      guest.ts             # signed-in admins skip /login
-    pages/                 # public routes, /admin routes, and /login
-    components/            # shell + shared UI
-    composables/           # useCatalog, useMounted, useAudioPlayer, useToast...
-    stores/                # cart and player (client-only state)
-    api/                   # thin $fetch mutations and downloads
-  server/
-    api/                   # Nitro BFF: auth, public reads, admin CRUD, uploads
-    utils/
-      auth.ts              # requireAdmin()
-      mock.ts              # pagination, DTOs, multipart parsing, uploads
-  shared/
-    site.ts                # brand, metadata, demo credentials
-    types/                 # entity and envelope types
-    mocks/                 # one file per entity, plus the mutable db
-  public/
-    fonts/                 # self-hosted Raleway
-    ElaAdmin/              # old admin assets, no longer linked
-    storage/               # mock media using the real /storage/... paths
-  scripts/
-    generate-mock-media.mjs
-  .env.example
-  nuxt.config.ts
-  package.json
-  pnpm-lock.yaml
-  tsconfig.json
+app/
+  app.vue
+  error.vue
+  layouts/
+    default.vue          # public shell: Navbar, Footer, MusicPlayer
+    auth.vue             # login shell
+    admin.vue            # admin shell: AdminSidebar, AdminNav
+  middleware/
+    auth.ts              # admin-only routes
+    guest.ts             # signed-in admins skip /login
+  pages/                 # public routes, /admin routes, and /login
+  components/            # shell + shared UI
+  composables/           # useCatalog, useMounted, useAudioPlayer, useToast...
+  stores/                # cart and player (client-only state)
+  api/                   # thin $fetch mutations and downloads
+server/
+  api/                   # Nitro BFF: auth, public reads, admin CRUD, uploads
+  utils/
+    auth.ts              # requireAdmin()
+    mock.ts              # pagination, DTOs, multipart parsing, uploads
+shared/
+  site.ts                # brand, metadata, demo credentials
+  types/                 # entity and envelope types
+  mocks/                 # one file per entity, plus the mutable db
+public/
+  fonts/                 # self-hosted Raleway
+  ElaAdmin/              # old admin assets, no longer linked
+  storage/               # mock media using the real /storage/... paths
+scripts/
+  generate-mock-media.mjs
+.env.example
+nuxt.config.ts
+package.json
+pnpm-lock.yaml
+tsconfig.json
 ```
 
 `shared/` cannot import Vue or Nitro code. Types, fixtures, and `site.ts` are
@@ -131,7 +130,7 @@ Do not install jQuery or Bootstrap JS. Modals, dropdowns, and the mobile navbar
 are controlled by Vue state. Brand rules use the `site-*` class names
 (`#site-app`, `.site-name`, `.site-brand`).
 
-Mock media lives under `frontend/public/storage/...` and uses the same URL shape
+Mock media lives under `public/storage/...` and uses the same URL shape
 as Laravel's `asset('/storage/...')` output:
 
 ```
@@ -247,7 +246,7 @@ Rules:
 
 ### Phase 1 — Docs and scaffold
 
-- Five docs, `opencode.json`, `frontend/` package, Nuxt config, TypeScript
+- Five docs, `opencode.json`, root package, Nuxt config, TypeScript
   strict, Pinia, ESLint.
 - Copied CSS, fonts, ElaAdmin, and generated logos.
 - Acceptance: `pnpm dev` renders a styled shell; `pnpm typecheck` passes.

@@ -21,7 +21,7 @@ Legend: `[x]` done, `[ ]` pending.
 
 ### Nuxt foundation
 
-- [x] Scaffold Nuxt 4 in `frontend/` with Vue 3, TypeScript, Pinia, and pnpm.
+- [x] Scaffold Nuxt 4 at the repository root with Vue 3, TypeScript, Pinia, and pnpm.
 - [x] Keep SSR enabled for every route, including `/admin`, `/login`, and `/checkout`.
 - [x] Configure strict TypeScript, ESLint, and `@nuxt/eslint`.
 - [x] Copy the compiled CSS, fonts, and ElaAdmin assets for visual parity.
@@ -32,7 +32,7 @@ Legend: `[x]` done, `[ ]` pending.
 ### Data layer
 
 - [x] Define shared TypeScript types for API envelopes, beats, drumkits, blogs, gallery, prices, categories, users, and misc payloads.
-- [x] Move the type barrel to `frontend/shared/types.ts` to avoid duplicate auto-import warnings.
+- [x] Move the type barrel to `shared/types.ts` to avoid duplicate auto-import warnings.
 - [x] Add typed fixtures: 12 beats, 14 drumkits, 12 blogs, 12 gallery images, 6 categories, 3 prices, 2 users, and dashboard stats.
 - [x] Generate 78 local mock assets (covers, WAV samples, gallery images, logos, portrait).
 - [x] Build the Nitro BFF in `server/api/` for auth, public reads, admin CRUD, catalog, uploads, and downloads.
@@ -144,7 +144,7 @@ Legend: `[x]` done, `[ ]` pending.
   Preflight.
 - [ ] Tokenize the one-off legacy hex values still used in arbitrary utilities.
 - [ ] Add stylelint and CSS size guardrails.
-- [ ] Remove unused ElaAdmin and legacy font assets from `frontend/public`.
+- [ ] Remove unused ElaAdmin and legacy font assets from `public`.
 
 ### Product and UX
 

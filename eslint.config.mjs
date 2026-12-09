@@ -2,6 +2,16 @@ import withNuxt from "./.nuxt/eslint.config.mjs";
 
 export default withNuxt(
   {
+    // The app now lives at the repository root, so agent tooling, vendored
+    // admin assets, and generated media are inside ESLint's scan path.
+    ignores: [
+      ".opencode/",
+      ".impeccable/",
+      "public/ElaAdmin/",
+      "public/storage/",
+    ],
+  },
+  {
     rules: {
       // Templates are ported from the Vue 2 app and keep their original
       // wrapping so the compiled CSS keeps matching the old markup.

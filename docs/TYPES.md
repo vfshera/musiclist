@@ -1,6 +1,6 @@
 # Types
 
-All shared types live in `frontend/shared/types/`. They are pure TypeScript with
+All shared types live in `shared/types/`. They are pure TypeScript with
 no Vue or Nuxt imports so `shared/mocks`, `server/api`, and `app/api` can use
 them.
 

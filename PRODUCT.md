@@ -24,7 +24,7 @@ Buyers browse on desktop and mobile, audition streamed previews, compare Basic/P
 
 ## Capabilities and Constraints
 
-- Nuxt 4 app in `frontend/`; the Laravel/Vue 2 app in `resources/` is legacy and out of scope.
+- Nuxt 4 app at the repository root; the former Laravel/Vue 2 app is legacy and out of scope.
 - Nuxt 4.7, Vue 3.5, Tailwind CSS 4, Pinia, Nitro server routes over in-memory mock data, nuxt-auth-utils, SweetAlert2, TipTap in the admin editor.
 - Public routes: home, `/tracks`, `/soundkits`, `/blog-posts`, blog article, drumkit detail, checkout, donate, info, terms, newsletter cancel, login, admin.
 - The cart persists in `localStorage`. Audio previews play through a global player.
@@ -43,9 +43,9 @@ Buyers browse on desktop and mobile, audition streamed previews, compare Basic/P
 
 ## Evidence on Hand
 
-- Fixture catalog data in `frontend/shared/mocks/` for beats, drumkits, blog posts, gallery images, prices, users, and stats.
-- SVG cover art and site imagery under `frontend/public/storage/`.
-- A demo admin login exists in `frontend/shared/mocks/auth.ts`.
+- Fixture catalog data in `shared/mocks/` for beats, drumkits, blog posts, gallery images, prices, users, and stats.
+- SVG cover art and site imagery under `public/storage/`.
+- A demo admin login exists in `shared/mocks/auth.ts`.
 - Existing copy reads as direct and practical, producer-to-artist.
 - No real artist photography, testimonials, press, sales data, or payment credentials are present. Future work must not fabricate them.
 

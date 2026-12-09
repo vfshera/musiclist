@@ -1,6 +1,6 @@
 # Routes
 
-Nuxt 4 uses file-based routing under `frontend/app/pages/`. Route names are
+Nuxt 4 uses file-based routing under `app/pages/`. Route names are
 overridden with `definePageMeta({ name })` so every name used by the Vue 2
 router keeps working.
 
