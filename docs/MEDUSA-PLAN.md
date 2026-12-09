@@ -1,8 +1,8 @@
 # Medusa Migration Plan
 
-Status: in progress — Phase 0 complete (monorepo, shared catalog package, Caddyfile)
+Status: in progress — Phase 0 complete; design approved; Phase 1 starting
 Last updated: 2026-12-09
-Branch: `main`
+Branch: `dev` (all migration work; `main` stays stable)
 
 ## 1. Objective
 
@@ -23,7 +23,8 @@ Turn the Nuxt 4 musiclist app into a Medusa-backed storefront.
 - Cart is stored in `localStorage`.
 - Checkout is UI-only; no order is persisted.
 - Authentication and downloads are mocks.
-- The repository is clean on `main` at `e9077b4`.
+- Phase 0 is merged to `main` at `769e53d`; `main` stays stable.
+- The `dev` branch carries the Medusa migration and the approved design in `docs/MEDUSA-BACKEND.md`.
 - Caddy is managed by `C:\caddy-global`, which scans `D:/dev/**/Caddyfile` and imports every project config. The `startCaddyGlobal` alias runs the scan and starts Caddy with `--watch`.
 
 ## 3. Target architecture
@@ -35,7 +36,8 @@ Browser
   │                                          │ server-side Medusa SDK
   │                                          ▼
   ├─ https://api.musiclist.localhost ────► Medusa :9000 (Store API, static)
-  └─ https://admin.musiclist.localhost ──► Medusa Admin :9000/app
+  ├─ https://admin.musiclist.localhost ──► Medusa Admin :9000/app
+  └─ https://files.musiclist.localhost ──► MinIO :9100 (public assets, signed downloads)
 ```
 
 - The browser never receives the Medusa publishable key or backend URL.
@@ -76,8 +78,8 @@ musiclist/
 | Workspace | pnpm workspaces; root scripts run both apps |
 | Database | PostgreSQL 17 |
 | Cache/events | Valkey 8, Redis-compatible |
-| Files | Local provider in dev; MinIO/S3 in production |
-| Email | Mailpit in dev; Resend or SMTP in production |
+| Files | S3 provider in every environment: MinIO in dev, S3 in production; one bucket with `public/` and `private/` prefixes |
+| Email | Custom SMTP notification provider: Mailpit in dev, Resend SMTP in production |
 | Payments | `pp_system_default` first; Stripe later |
 | Checkout | Guest only; email required |
 | Cart | Medusa cart; ID in an httpOnly cookie |
@@ -120,11 +122,11 @@ musiclist/
 Following Medusa's digital-product recipe:
 
 - `digital_product`: id, name.
-- `digital_product_media`: id, digital product ID, file ID, type.
+- `digital_product_media`: id, digital product ID, file ID, filename, MIME type, type.
 - Link: digital product ↔ product variant.
 - Link: digital product order ↔ order.
-- Files live in a private bucket or private local directory.
-- Public covers and samples live in a public bucket or public directory.
+- One S3-compatible bucket with two prefixes: `public/` for covers, samples, and previews; `private/` for purchased ZIPs.
+- Anonymous read is allowed only on `public/*`; `private/*` requires short-lived signed URLs.
 
 ### Order and downloads
 
@@ -193,7 +195,7 @@ POST   /store/orders/:id/digital-downloads
 | MinIO | `minio/minio` | `9100` API, `9101` console |
 | Mailpit | `axllent/mailpit` | `1025` SMTP, `8025` UI |
 
-MinIO uses host ports `9100`/`9101` because Medusa already uses `9000`.
+MinIO uses host ports `9100`/`9101` because Medusa already uses `9000`. A one-off `minio-init` service creates the `musiclist` bucket and grants anonymous read on `public/` only.
 
 ### Medusa environment
 
@@ -208,12 +210,20 @@ AUTH_CORS=https://musiclist.localhost,https://admin.musiclist.localhost
 
 REDIS_URL=redis://localhost:6379
 
-S3_ENDPOINT=http://localhost:9100
+S3_ENDPOINT=https://files.musiclist.localhost
+S3_FILE_URL=https://files.musiclist.localhost/musiclist
 S3_BUCKET=musiclist
 S3_ACCESS_KEY_ID=replace-me
 S3_SECRET_ACCESS_KEY=replace-me
 S3_REGION=us-east-1
 S3_FORCE_PATH_STYLE=true
+
+SMTP_HOST=localhost
+SMTP_PORT=1025
+SMTP_SECURE=false
+SMTP_USER=
+SMTP_PASS=
+SMTP_FROM=Musiclist <orders@musiclist.localhost>
 ```
 
 ### Nuxt environment
@@ -253,6 +263,15 @@ api.musiclist.localhost {
 		level DEBUG
 	}
 }
+
+files.musiclist.localhost {
+	reverse_proxy localhost:9100
+	log {
+		output stderr
+		format console
+		level DEBUG
+	}
+}
 ```
 
 `startCaddyGlobal` discovers this file automatically. No hosts-file edits are needed.
@@ -260,11 +279,12 @@ api.musiclist.localhost {
 ### Production compose
 
 - `postgres`, `valkey`, `minio`, `backend`, `storefront`.
+- A one-off `minio-init` job creates the bucket and prefix policy.
 - Named volumes for Postgres and MinIO.
 - Health checks and restart policies.
 - Migrations run as a one-off service before the backend starts.
-- Mailpit is replaced by Resend or SMTP.
-- `deploy/Caddyfile.prod` proxies `musiclist.com`, `admin.musiclist.com`, and `api.musiclist.com` with automatic TLS.
+- Mailpit is replaced by Resend SMTP.
+- `deploy/Caddyfile.prod` proxies `musiclist.com`, `admin.musiclist.com`, `api.musiclist.com`, and `files.musiclist.com` with automatic TLS.
 
 ## 9. Phases
 
@@ -292,16 +312,23 @@ Acceptance:
 ### Phase 1 — Medusa backend and infrastructure
 
 - Scaffold Medusa v2.23.x into `apps/backend`; discard any generated storefront.
-- Add the dev compose services.
+- Add the dev compose services, including the `minio-init` bucket/prefix job.
 - Configure `apps/backend/.env` and `medusa-config.ts`.
-- Configure Redis modules for production:
+- Configure Redis modules for every environment:
   - caching
   - event bus
   - workflow engine
   - locking
-- Configure the file module:
-  - local provider in dev
-  - S3 provider in production
+- Configure the file module with the S3 provider:
+  - MinIO in dev
+  - S3 in production
+  - one bucket, `public/` and `private/` prefixes
+- Add `src/modules/digital-product/` with models, service, and types.
+- Add `src/modules/digital-product-fulfillment/` with the digital fulfillment provider.
+- Add links for digital product ↔ variant and digital product order ↔ order.
+- Add the attach-digital-product workflow for existing variants.
+- Add the SMTP notification provider.
+- Add the `files.musiclist.localhost` Caddy host.
 - Run migrations.
 - Create the Medusa admin user.
 - Verify the Admin and Store API.
@@ -310,6 +337,7 @@ Acceptance:
 
 - `https://admin.musiclist.localhost/app` loads.
 - `GET https://api.musiclist.localhost/store/products` responds with a publishable key.
+- Public files load from `https://files.musiclist.localhost/musiclist/public/...`.
 - Migrations are repeatable.
 
 ### Phase 2 — Catalog, seed, and storefront reads
@@ -322,9 +350,9 @@ Acceptance:
   - stock location, shipping profile, and digital shipping option
   - 12 beats × 3 variants
   - 14 drumkits
-  - public covers and samples
-  - private placeholder ZIPs
-  - digital products linked to variants
+  - public covers and samples uploaded to `public/`
+  - private placeholder ZIPs uploaded to `private/`
+  - digital products attached to variants
   - publish all products
 - Add `server/utils/medusa.ts` with the JS SDK.
 - Rewrite public BFF routes:
@@ -351,6 +379,7 @@ Acceptance:
 - Replace the localStorage cart store with async Medusa-backed actions.
 - Keep the existing cart UI and totals, now sourced from Medusa.
 - Add the email field to checkout.
+- Add the `complete-digital` workflow and `POST /store/carts/:id/complete-digital` route.
 - Implement the server checkout flow:
   1. Update cart email and country.
   2. Add the digital shipping option.
@@ -368,24 +397,18 @@ Acceptance:
 - Confirmation works without an account.
 - Free kits can be claimed.
 
-### Phase 4 — Digital products and secure downloads
+### Phase 4 — Digital fulfillment and secure downloads
 
-- Add `src/modules/digital-product/` with models, service, and types.
-- Add `src/modules/digital-product-fulfillment/` with the digital fulfillment provider.
-- Add links for digital product ↔ variant and digital product order ↔ order.
 - Add workflows:
-  - create digital products
-  - create digital product order (`complete-digital`)
   - fulfill digital order
   - delete product digital products
+- Add the SMTP delivery notification and subscriber.
 - Add API routes:
-  - `POST /store/carts/:id/complete-digital`
   - `GET /store/digital-products/:id/preview`
   - `POST /store/orders/:id/digital-downloads`
-  - admin routes and upload route
+  - admin digital-product routes and upload route
 - Verify the order email before returning downloads.
 - Return short-lived signed URLs.
-- Add a subscriber for the delivery notification.
 - Add the Admin UI route for Digital Products.
 - Add storefront routes:
   - `/api/orders/:id`
@@ -509,7 +532,7 @@ docker compose -f docker-compose.prod.yml ps
 - Guest download security relies on the unguessable order ID plus email verification.
 - $0 checkout behavior needs verification; the claim route is the fallback.
 - The digital product module is custom code and must be covered by tests.
-- Local file storage is dev-only; production requires MinIO or S3.
+- Private file storage requires S3-compatible storage in every environment; MinIO covers development.
 - Email delivery needs an external provider in production.
 - Blog and gallery content resets when the Nitro process restarts.
 - Two admin surfaces: Medusa Admin and the Nuxt content admin.
@@ -517,10 +540,12 @@ docker compose -f docker-compose.prod.yml ps
 
 ## 14. Next step
 
-Start with Phase 0:
+Phase 0 is complete and the design in `docs/MEDUSA-BACKEND.md` is approved. Work continues on `dev` and is pushed to `origin/dev`.
 
-1. Move Nuxt into `apps/storefront`.
-2. Set up the pnpm workspace and root scripts.
-3. Extract shared catalog types and fixtures.
-4. Add the project `Caddyfile`.
-5. Verify the storefront still builds and serves at `https://musiclist.localhost`.
+Start Phase 1:
+
+1. Scaffold `apps/backend` from the Medusa 2.23.2 starter.
+2. Add the dev compose services, `minio-init`, and the `files` Caddy host.
+3. Add the digital-product module, links, fulfillment provider, and SMTP provider.
+4. Configure Redis, S3/MinIO, and migrations.
+5. Create the admin user and verify the Admin and Store API.
