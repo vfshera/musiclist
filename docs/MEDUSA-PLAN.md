@@ -312,6 +312,8 @@ Acceptance:
 
 ### Phase 1 — Medusa backend and infrastructure
 
+Status: complete (2026-12-11). Verified against local Postgres, Valkey, RustFS, Mailpit, and Caddy; migrations are repeatable and public/private S3 access is enforced by bucket policy.
+
 - Scaffold Medusa v2.23.x into `apps/backend`; discard any generated storefront.
 - Add the dev compose services, including the `rustfs-init` bucket/prefix job.
 - Configure `apps/backend/.env` and `medusa-config.ts`.
