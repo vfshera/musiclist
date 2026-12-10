@@ -1,0 +1,84 @@
+name: musiclist
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: medusa
+      POSTGRES_PASSWORD: medusa
+      POSTGRES_DB: medusa
+    ports:
+      - "5633:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medusa -d medusa"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    command: ["valkey-server", "--save", "60", "1", "--loglevel", "warning"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rustfs:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: musiclist
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-musiclist-dev-only-secret}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_OBS_LOGGER_LEVEL: error
+    ports:
+      - "9200:9000"
+      - "9201:9001"
+    volumes:
+      - rustfs_data:/data
+    command: ["/data"]
+
+  rustfs-init:
+    image: amazon/aws-cli:latest
+    depends_on:
+      - rustfs
+    environment:
+      AWS_ACCESS_KEY_ID: musiclist
+      AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY:-musiclist-dev-only-secret}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://rustfs:9000
+    entrypoint: >
+      /bin/sh -c "
+      until aws s3api list-buckets >/dev/null 2>&1; do
+        echo 'Waiting for RustFS...';
+        sleep 2;
+      done;
+      aws s3api create-bucket --bucket musiclist || true;
+      aws s3api put-bucket-policy --bucket musiclist --policy file:///policy.json;
+      echo 'S3 bucket ready';
+      "
+    volumes:
+      - ./deploy/s3-bucket-policy.json:/policy.json:ro
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "2525:1025"
+      - "8025:8025"
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+volumes:
+  postgres_data:
+  valkey_data:
+  rustfs_data:

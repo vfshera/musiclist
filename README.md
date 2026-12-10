@@ -15,14 +15,17 @@ A music producer website and beat marketplace.
 
 - Node.js `>=22.22.0`
 - pnpm `12.14.0`
-- Docker Desktop for PostgreSQL, Valkey, MinIO, and Mailpit
-- Caddy managed by `startCaddyGlobal`
+- Docker Desktop for PostgreSQL, Valkey, RustFS, and Mailpit
+- Caddy (a global instance, or `caddy start --config Caddyfile`)
 
 ## Setup
 
 ```bash
 pnpm install
 cp apps/storefront/.env.example apps/storefront/.env
+cp apps/backend/.env.example apps/backend/.env   # fill in secrets
+pnpm db:up
+pnpm db:migrate
 pnpm dev
 ```
 
@@ -30,12 +33,19 @@ pnpm dev
 
 | Command | Description |
 |---|---|
-| `pnpm dev` | Start the Nuxt storefront |
+| `pnpm dev` | Start the storefront and Medusa together |
 | `pnpm dev:storefront` | Start the Nuxt storefront |
-| `pnpm build` | Build the storefront |
+| `pnpm dev:backend` | Start Medusa in watch mode (`:9400`) |
+| `pnpm build` | Build both apps |
 | `pnpm lint` | Lint the storefront |
 | `pnpm lint:fix` | Lint and fix the storefront |
 | `pnpm typecheck` | Typecheck the catalog and storefront |
+| `pnpm db:up` | Start Postgres, Valkey, RustFS, and Mailpit |
+| `pnpm db:down` | Stop the dev services |
+| `pnpm db:generate` | Generate a module migration |
+| `pnpm db:migrate` | Run Medusa migrations and scripts |
+| `pnpm admin:user` | Create a Medusa admin user |
+| `pnpm seed` | Seed the store (Phase 2) |
 | `pnpm mock:media` | Generate missing mock media |
 | `pnpm mock:media:force` | Regenerate all mock media |
 
@@ -44,8 +54,11 @@ pnpm dev
 | URL | Service |
 |---|---|
 | `https://musiclist.localhost` | Nuxt storefront |
-| `https://admin.musiclist.localhost/app` | Medusa Admin (Phase 1) |
-| `https://api.musiclist.localhost` | Medusa Store API (Phase 1) |
+| `https://admin.musiclist.localhost/app` | Medusa Admin |
+| `https://api.musiclist.localhost` | Medusa Store API |
+| `https://files.musiclist.localhost` | RustFS public assets and signed downloads |
+| `http://localhost:8025` | Mailpit inbox |
+| `http://localhost:9201` | RustFS console |
 
 The project `Caddyfile` is discovered automatically by `startCaddyGlobal`; no hosts-file edits are needed.
 

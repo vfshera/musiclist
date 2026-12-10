@@ -35,9 +35,9 @@ Browser
   ├─ https://musiclist.localhost ───────► Nuxt storefront :3000
   │                                          │ server-side Medusa SDK
   │                                          ▼
-  ├─ https://api.musiclist.localhost ────► Medusa :9000 (Store API, static)
-  ├─ https://admin.musiclist.localhost ──► Medusa Admin :9000/app
-  └─ https://files.musiclist.localhost ──► MinIO :9100 (public assets, signed downloads)
+  ├─ https://api.musiclist.localhost ────► Medusa :9400 (Store API, static)
+  ├─ https://admin.musiclist.localhost ──► Medusa Admin :9400/app
+  └─ https://files.musiclist.localhost ──► RustFS S3 :9200 (public assets, signed downloads)
 ```
 
 - The browser never receives the Medusa publishable key or backend URL.
@@ -78,7 +78,7 @@ musiclist/
 | Workspace | pnpm workspaces; root scripts run both apps |
 | Database | PostgreSQL 17 |
 | Cache/events | Valkey 8, Redis-compatible |
-| Files | S3 provider in every environment: MinIO in dev, S3 in production; one bucket with `public/` and `private/` prefixes |
+| Files | S3 provider in every environment: RustFS in dev, real S3 in production; one bucket with `public/` and `private/` prefixes |
 | Email | Custom SMTP notification provider: Mailpit in dev, Resend SMTP in production |
 | Payments | `pp_system_default` first; Stripe later |
 | Checkout | Guest only; email required |
@@ -190,19 +190,20 @@ POST   /store/orders/:id/digital-downloads
 
 | Service | Image | Host ports |
 |---|---|---|
-| PostgreSQL | `postgres:17-alpine` | `5432` |
+| PostgreSQL | `postgres:17-alpine` | `5633` (5432 and 5433 are reserved on this machine) |
 | Valkey | `valkey/valkey:8-alpine` | `6379` |
-| MinIO | `minio/minio` | `9100` API, `9101` console |
-| Mailpit | `axllent/mailpit` | `1025` SMTP, `8025` UI |
+| RustFS S3 | `rustfs/rustfs` | `9200` API, `9201` console |
+| Mailpit | `axllent/mailpit` | `2525` SMTP, `8025` UI |
 
-MinIO uses host ports `9100`/`9101` because Medusa already uses `9000`. A one-off `minio-init` service creates the `musiclist` bucket and grants anonymous read on `public/` only.
+RustFS is the dev S3 emulator because MinIO no longer publishes free container images and current LocalStack images require an auth token. A one-off `rustfs-init` service uses the AWS CLI and `deploy/s3-bucket-policy.json` to create the `musiclist` bucket and grant anonymous read on `public/` only.
 
 ### Medusa environment
 
 ```dotenv
-DATABASE_URL=postgres://medusa:medusa@localhost:5432/medusa
+DATABASE_URL=postgres://medusa:medusa@localhost:5633/medusa
 JWT_SECRET=replace-me
 COOKIE_SECRET=replace-me
+PORT=9400
 
 STORE_CORS=https://musiclist.localhost
 ADMIN_CORS=https://admin.musiclist.localhost
@@ -219,7 +220,7 @@ S3_REGION=us-east-1
 S3_FORCE_PATH_STYLE=true
 
 SMTP_HOST=localhost
-SMTP_PORT=1025
+SMTP_PORT=2525
 SMTP_SECURE=false
 SMTP_USER=
 SMTP_PASS=
@@ -229,7 +230,7 @@ SMTP_FROM=Musiclist <orders@musiclist.localhost>
 ### Nuxt environment
 
 ```dotenv
-NUXT_MEDUSA_URL=http://localhost:9000
+NUXT_MEDUSA_URL=http://localhost:9400
 NUXT_MEDUSA_PUBLISHABLE_KEY=pk_replace-me
 NUXT_PUBLIC_SITE_URL=https://musiclist.localhost
 ```
@@ -247,7 +248,7 @@ musiclist.localhost {
 }
 
 admin.musiclist.localhost {
-	reverse_proxy localhost:9000
+	reverse_proxy localhost:9400
 	log {
 		output stderr
 		format console
@@ -256,7 +257,7 @@ admin.musiclist.localhost {
 }
 
 api.musiclist.localhost {
-	reverse_proxy localhost:9000
+	reverse_proxy localhost:9400
 	log {
 		output stderr
 		format console
@@ -265,7 +266,7 @@ api.musiclist.localhost {
 }
 
 files.musiclist.localhost {
-	reverse_proxy localhost:9100
+	reverse_proxy localhost:9200
 	log {
 		output stderr
 		format console
@@ -278,9 +279,9 @@ files.musiclist.localhost {
 
 ### Production compose
 
-- `postgres`, `valkey`, `minio`, `backend`, `storefront`.
-- A one-off `minio-init` job creates the bucket and prefix policy.
-- Named volumes for Postgres and MinIO.
+- `postgres`, `valkey`, `backend`, `storefront`, plus a real S3-compatible bucket (external or a managed provider).
+- A one-off bucket-policy job applies `deploy/s3-bucket-policy.json`.
+- Named volumes for Postgres.
 - Health checks and restart policies.
 - Migrations run as a one-off service before the backend starts.
 - Mailpit is replaced by Resend SMTP.
@@ -312,7 +313,7 @@ Acceptance:
 ### Phase 1 — Medusa backend and infrastructure
 
 - Scaffold Medusa v2.23.x into `apps/backend`; discard any generated storefront.
-- Add the dev compose services, including the `minio-init` bucket/prefix job.
+- Add the dev compose services, including the `rustfs-init` bucket/prefix job.
 - Configure `apps/backend/.env` and `medusa-config.ts`.
 - Configure Redis modules for every environment:
   - caching
@@ -320,8 +321,8 @@ Acceptance:
   - workflow engine
   - locking
 - Configure the file module with the S3 provider:
-  - MinIO in dev
-  - S3 in production
+  - RustFS in dev
+  - real S3 in production
   - one bucket, `public/` and `private/` prefixes
 - Add `src/modules/digital-product/` with models, service, and types.
 - Add `src/modules/digital-product-fulfillment/` with the digital fulfillment provider.
@@ -449,18 +450,18 @@ Acceptance:
 - Add a root multi-stage `Dockerfile` with `backend` and `storefront` targets.
 - Use Node 24 slim and pnpm via corepack.
 - Add `docker-compose.prod.yml`:
-  - Postgres, Valkey, MinIO, backend, storefront
+  - Postgres, Valkey, backend, storefront
   - health checks, restart policies, named volumes
   - migrations as a one-off service
   - no Mailpit
-- Create MinIO buckets:
-  - `musiclist-public` for covers and samples
-  - `musiclist-private` for ZIPs
-- Configure signed URLs and bucket policies.
+- Create one S3 bucket with two prefixes:
+  - `public/` for covers and samples
+  - `private/` for ZIPs
+- Apply `deploy/s3-bucket-policy.json` and configure signed URLs.
 - Add `deploy/Caddyfile.prod` with real domains, automatic TLS, HSTS, and security headers.
 - Add backup instructions:
   - `pg_dump` schedule
-  - MinIO mirror or snapshot
+  - S3 versioning or provider snapshot
 - Keep secrets in `.env`; document every variable in `.env.example`.
 
 Acceptance:
@@ -514,7 +515,7 @@ docker compose -f docker-compose.prod.yml ps
 - Full guest purchase flow: cart → checkout → order → secure download.
 - Free kit claim flow.
 - Commerce admin split correctly.
-- Production Docker stack with Postgres, Valkey, MinIO, email, and Caddy TLS.
+- Production Docker stack with Postgres, Valkey, S3 storage, email, and Caddy TLS.
 - Docs cover setup, deployment, and operations.
 
 ## 12. Out of scope
@@ -532,7 +533,7 @@ docker compose -f docker-compose.prod.yml ps
 - Guest download security relies on the unguessable order ID plus email verification.
 - $0 checkout behavior needs verification; the claim route is the fallback.
 - The digital product module is custom code and must be covered by tests.
-- Private file storage requires S3-compatible storage in every environment; MinIO covers development.
+- Private file storage requires S3-compatible storage in every environment; RustFS covers development and a real S3 bucket covers production.
 - Email delivery needs an external provider in production.
 - Blog and gallery content resets when the Nitro process restarts.
 - Two admin surfaces: Medusa Admin and the Nuxt content admin.
@@ -545,7 +546,7 @@ Phase 0 is complete and the design in `docs/MEDUSA-BACKEND.md` is approved. Work
 Start Phase 1:
 
 1. Scaffold `apps/backend` from the Medusa 2.23.2 starter.
-2. Add the dev compose services, `minio-init`, and the `files` Caddy host.
+2. Add the dev compose services, `rustfs-init`, and the `files` Caddy host.
 3. Add the digital-product module, links, fulfillment provider, and SMTP provider.
-4. Configure Redis, S3/MinIO, and migrations.
+4. Configure Redis, S3 (RustFS in dev), and migrations.
 5. Create the admin user and verify the Admin and Store API.

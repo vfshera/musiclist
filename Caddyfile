@@ -8,7 +8,7 @@ musiclist.localhost {
 }
 
 admin.musiclist.localhost {
-	reverse_proxy localhost:9000
+	reverse_proxy localhost:9400
 	log {
 		output stderr
 		format console
@@ -17,7 +17,16 @@ admin.musiclist.localhost {
 }
 
 api.musiclist.localhost {
-	reverse_proxy localhost:9000
+	reverse_proxy localhost:9400
+	log {
+		output stderr
+		format console
+		level DEBUG
+	}
+}
+
+files.musiclist.localhost {
+	reverse_proxy localhost:9200
 	log {
 		output stderr
 		format console

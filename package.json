@@ -8,12 +8,21 @@
     "node": ">=22.22.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @musiclist/storefront dev",
+    "dev": "pnpm --parallel --filter @musiclist/storefront --filter @musiclist/backend dev",
     "dev:storefront": "pnpm --filter @musiclist/storefront dev",
-    "build": "pnpm --filter @musiclist/storefront build",
+    "dev:backend": "pnpm --filter @musiclist/backend dev",
+    "build": "pnpm --filter @musiclist/storefront build && pnpm --filter @musiclist/backend build",
+    "build:storefront": "pnpm --filter @musiclist/storefront build",
+    "build:backend": "pnpm --filter @musiclist/backend build",
     "lint": "pnpm --filter @musiclist/storefront lint",
     "lint:fix": "pnpm --filter @musiclist/storefront lint:fix",
     "typecheck": "pnpm --filter @musiclist/catalog typecheck && pnpm --filter @musiclist/storefront typecheck",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @musiclist/backend db:migrate",
+    "db:generate": "pnpm --filter @musiclist/backend db:generate",
+    "seed": "pnpm --filter @musiclist/backend seed",
+    "admin:user": "pnpm --filter @musiclist/backend user",
     "mock:media": "pnpm --filter @musiclist/storefront mock:media",
     "mock:media:force": "pnpm --filter @musiclist/storefront mock:media:force"
   }

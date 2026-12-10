@@ -43,9 +43,9 @@ Browser
   │                                            │ @medusajs/js-sdk (server only)
   │                                            │ publishable key never sent to browser
   │                                            ▼
-  ├─ https://api.musiclist.localhost ──────► Medusa Store API :9000
-  ├─ https://admin.musiclist.localhost ────► Medusa Admin :9000/app
-  └─ https://files.musiclist.localhost ────► MinIO :9100 (public covers, signed ZIPs)
+  ├─ https://api.musiclist.localhost ──────► Medusa Store API :9400
+  ├─ https://admin.musiclist.localhost ────► Medusa Admin :9400/app
+  └─ https://files.musiclist.localhost ────► RustFS S3 :9200 (public covers, signed ZIPs)
 ```
 
 - The browser talks to Nuxt BFF routes, not directly to Medusa.
@@ -168,7 +168,7 @@ export default defineConfig({
             id: "smtp",
             options: {
               host: process.env.SMTP_HOST,
-              port: Number(process.env.SMTP_PORT ?? 1025),
+              port: Number(process.env.SMTP_PORT ?? 2525),
               secure: process.env.SMTP_SECURE === "true",
               user: process.env.SMTP_USER,
               pass: process.env.SMTP_PASS,
@@ -226,9 +226,11 @@ Notes:
 ### 4.2 Environment variables
 
 ```dotenv
-DATABASE_URL=postgres://medusa:medusa@localhost:5432/medusa
+DATABASE_URL=postgres://medusa:medusa@localhost:5633/medusa
 JWT_SECRET=replace-me
 COOKIE_SECRET=replace-me
+# Medusa's default 9000 falls inside a reserved Windows port range here.
+PORT=9400
 
 STORE_CORS=https://musiclist.localhost
 ADMIN_CORS=https://admin.musiclist.localhost
@@ -246,7 +248,7 @@ S3_SECRET_ACCESS_KEY=replace-me
 S3_FORCE_PATH_STYLE=true
 
 SMTP_HOST=localhost
-SMTP_PORT=1025
+SMTP_PORT=2525
 SMTP_SECURE=false
 SMTP_USER=
 SMTP_PASS=
@@ -256,17 +258,17 @@ SMTP_FROM=Musiclist <orders@musiclist.localhost>
 SEED_PUBLISHABLE_KEY=
 ```
 
-`S3_ENDPOINT` must match the host used inside generated URLs. In production compose, the backend can reach the public `files.` host through Caddy. If that indirect route is undesirable, keep a single public file origin in front of MinIO/S3 and sign against it.
+`S3_ENDPOINT` must match the host used inside generated URLs. In production compose, the backend can reach the public `files.` host through Caddy. If that indirect route is undesirable, keep a single public file origin in front of the S3 endpoint and sign against it.
 
 ### 4.3 Caddy additions
 
 ```caddyfile
 files.musiclist.localhost {
-	reverse_proxy localhost:9100
+	reverse_proxy localhost:9200
 }
 ```
 
-The MinIO console stays on `http://localhost:9101`; only object delivery is proxied. Public object URLs and signed URLs are both HTTPS, so the storefront has no mixed-content problems.
+RustFS publishes its S3 API on `9200` (console on `9201`); only object delivery is proxied. Public object URLs and signed URLs are both HTTPS, so the storefront has no mixed-content problems.
 
 ## 5. Data model
 
@@ -376,6 +378,8 @@ musiclist/
   - `preview` → `public/previews/...`
   - cover/sample seed assets → `public/covers/...`, `public/samples/...`
 
+On Windows, Node does not resolve arbitrary `*.localhost` names even though browsers and curl do. In development, `medusa-config.ts` detects a `*.localhost` S3 endpoint, connects to `127.0.0.1` while keeping the public host in requests and signatures, and skips certificate verification only on that loopback agent. Production endpoints are unaffected.
+
 ### 6.2 Bucket policy
 
 Anonymous read is allowed on `public/*` only. `private/*` has no anonymous grant.
@@ -389,26 +393,38 @@ Anonymous read is allowed on `public/*` only. `private/*` has no anonymous grant
       "Principal": "*",
       "Action": "s3:GetObject",
       "Resource": "arn:aws:s3:::musiclist/public/*"
-    },
-    {
-      "Effect": "Deny",
-      "Principal": "*",
-      "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::musiclist/private/*"
     }
   ]
 }
 ```
 
-For MinIO, the equivalent is a one-off `minio-init` service:
+No statement grants anonymous access to `private/*`, so unsigned reads get `403`. Do not add an explicit `Deny` for `private/*`: a deny on `Principal: "*"` also overrides presigned requests, breaking downloads.
 
-```sh
-mc alias set local http://minio:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"
-mc mb --ignore-existing local/musiclist
-mc anonymous set download local/musiclist/public
+For development, RustFS owns the bucket. The one-off `rustfs-init` compose service applies `deploy/s3-bucket-policy.json` with the AWS CLI:
+
+```yaml
+rustfs-init:
+  image: amazon/aws-cli:latest
+  depends_on:
+    - rustfs
+  environment:
+    AWS_ACCESS_KEY_ID: musiclist
+    AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY:-musiclist-dev-only-secret}
+    AWS_DEFAULT_REGION: us-east-1
+    AWS_ENDPOINT_URL: http://rustfs:9000
+  entrypoint: >
+    /bin/sh -c "
+    until aws s3api list-buckets >/dev/null 2>&1; do sleep 2; done;
+    aws s3api create-bucket --bucket musiclist || true;
+    aws s3api put-bucket-policy --bucket musiclist --policy file:///policy.json;
+    "
+  volumes:
+    - ./deploy/s3-bucket-policy.json:/policy.json:ro
 ```
 
-The S3 provider is configured with `acl: false`; access is governed by bucket policy, not object ACLs. This works with MinIO, which does not reliably honour canned ACLs, and with S3 buckets that have Block Public Access enabled.
+Production applies the same JSON to the real S3 bucket with the cloud provider's CLI or IaC.
+
+The S3 provider is configured with `acl: false`; access is governed by bucket policy, not object ACLs. This avoids depending on object ACL support in the S3 emulator and works with S3 buckets that have Block Public Access enabled.
 
 ### 6.3 Public URLs versus presigned URLs
 
@@ -776,7 +792,7 @@ This refines the phases in `MEDUSA-PLAN.md` to respect dependencies:
 
 1. **Phase 1 — Backend foundation**
    - Scaffold `apps/backend` from the 2.23.2 starter.
-   - Add compose services, Caddy `files` host, MinIO init.
+   - Add compose services (Postgres, Valkey, RustFS S3, Mailpit), Caddy `files` host, RustFS bucket init.
    - Configure Redis, S3 file module, SMTP provider.
    - Add the digital-product module, both links, and the digital fulfillment provider.
    - Generate and run migrations; create the admin user.
@@ -807,7 +823,7 @@ The original plan put the module, links, and fulfillment provider in Phase 4. Th
 
 | Risk | Mitigation |
 |---|---|
-| MinIO ignores object ACLs | Use bucket policy by prefix and `acl: false`. Public prefix is explicitly granted; private prefix is not. |
+| S3 emulators ignore object ACLs | Use bucket policy by prefix and `acl: false`. Public prefix is explicitly granted; private prefix is not. |
 | Presigned URL host wrong behind Docker | Sign against the public `files.` origin. Test from the browser, not just from the backend container. |
 | S3 object names are ugly | Store friendly `filename` on the media row; show it in the UI. Optionally add a custom provider later that sets `Content-Disposition`. |
 | SMTP provider is custom code | Keep it small, covered by a send test, and use Resend SMTP in production. SendGrid remains a fallback. |
@@ -819,7 +835,7 @@ The original plan put the module, links, and fulfillment provider in Phase 4. Th
 
 ## 16. Decisions locked by this document
 
-- S3 provider in every environment, backed by MinIO in dev.
+- S3 provider in every environment, backed by RustFS in dev and a real S3 bucket in production.
 - One bucket, `public/` and `private/` prefixes, bucket-policy access control.
 - Existing variants get digital products attached; the digital admin does not create products.
 - Guest downloads require order ID + checkout email, with signed URLs.

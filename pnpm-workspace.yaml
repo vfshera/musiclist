@@ -4,3 +4,20 @@ packages:
 
 allowBuilds:
   esbuild: true
+  "@medusajs/telemetry": true
+  "@swc/core": true
+  msgpackr-extract: true
+  protobufjs: true
+
+# Medusa's admin bundler imports these from the app root; pnpm needs explicit
+# public hoisting for Vite to resolve them outside the virtual store.
+publicHoistPattern:
+  - "*@medusajs/*"
+  - "@tanstack/react-query"
+  - "react-i18next"
+  - "react-router-dom"
+  - "ts-node"
+  - "tsconfig-paths"
+
+minimumReleaseAgeExclude:
+  - nodemailer@10.6.5
