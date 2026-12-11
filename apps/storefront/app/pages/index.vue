@@ -91,13 +91,18 @@ function toggleFeatured() {
   });
 }
 
-function addBeat(track: Beat) {
-  if (!cart.addBeat(track)) {
-    toast.info(`${track.title} is already in your crate.`);
-    return;
-  }
+async function addBeat(track: Beat) {
+  try {
+    if (!(await cart.addBeat(track))) {
+      toast.info(`${track.title} is already in your crate.`);
+      return;
+    }
 
-  toast.success(`${track.title} added with the Basic license.`);
+    toast.success(`${track.title} added with the Basic license.`);
+  }
+  catch (error) {
+    toast.error(apiErrorMessage(error, "Could not add that beat to your crate."));
+  }
 }
 
 function viewKit(kit: Drumkit) {

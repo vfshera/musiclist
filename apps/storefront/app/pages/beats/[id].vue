@@ -123,29 +123,42 @@ function togglePreview() {
   });
 }
 
-function addToCrate() {
+async function addToCrate() {
   if (!beat.value || !beat.value.isPaid) return;
 
-  const existed = cart.beats.some(item => item.id === beat.value?.id);
+  const existed = inCrate.value;
 
-  if (!existed) cart.addBeat(beat.value);
-  cart.setLicense(beat.value.id, chosen.value);
+  try {
+    const added = await cart.addBeat(beat.value, chosen.value);
+    const label = selected.value?.name ?? "Basic";
 
-  if (existed) {
-    toast.success(`${beat.value.title} — ${selected.value?.name ?? "license"} updated in your crate.`);
+    if (existed) {
+      toast.success(`${beat.value.title} — ${label} updated in your crate.`);
+    }
+    else if (added) {
+      toast.success(`${beat.value.title} added with the ${label} license.`);
+    }
+    else {
+      toast.info(`${beat.value.title} is already in your crate.`);
+    }
   }
-  else {
-    toast.success(`${beat.value.title} added with the ${selected.value?.name ?? "Basic"} license.`);
+  catch (error) {
+    toast.error(apiErrorMessage(error, "Could not update your crate."));
   }
 }
 
-function addRelated(track: Beat) {
-  if (!cart.addBeat(track)) {
-    toast.info(`${track.title} is already in your crate.`);
-    return;
-  }
+async function addRelated(track: Beat) {
+  try {
+    if (!(await cart.addBeat(track))) {
+      toast.info(`${track.title} is already in your crate.`);
+      return;
+    }
 
-  toast.success(`${track.title} added with the Basic license.`);
+    toast.success(`${track.title} added with the Basic license.`);
+  }
+  catch (error) {
+    toast.error(apiErrorMessage(error, "Could not add that beat to your crate."));
+  }
 }
 
 function relatedBasicPrice(track: Beat): string | null {

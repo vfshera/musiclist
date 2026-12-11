@@ -1,7 +1,7 @@
 # Medusa Migration Plan
 
-Status: in progress — Phases 0–2 complete; Phase 3 next
-Last updated: 2026-12-09
+Status: in progress — Phases 0–3 complete; Phase 4 next
+Last updated: 2026-12-12
 Branch: `dev` (all migration work; `main` stays stable)
 
 ## 1. Objective
@@ -20,8 +20,8 @@ Turn the Nuxt 4 musiclist app into a Medusa-backed storefront.
 - Nuxt 4 app lives at the repository root with SSR enabled.
 - The Nitro BFF in `server/api/` serves mock data for beats, drumkits, blogs, gallery, auth, uploads, and downloads.
 - Fixtures: 12 beats, 14 drumkits, 12 blogs, 12 gallery images, 6 categories, 3 global license prices.
-- Cart is stored in `localStorage`.
-- Checkout is UI-only; no order is persisted.
+- Cart is a Medusa-backed guest cart stored server-side with the cart ID in an httpOnly cookie.
+- Checkout is guest email checkout through Medusa, including $0 free-kit orders.
 - Authentication and downloads are mocks.
 - Phase 0 is merged to `main` at `769e53d`; `main` stays stable.
 - The `dev` branch carries the Medusa migration and the approved design in `docs/MEDUSA-BACKEND.md`.

@@ -1,11 +1,12 @@
 ﻿<script setup lang="ts">
-import type { Beat, LicenseCode } from "#shared/types";
+import type { Beat, Drumkit, LicenseCode } from "#shared/types";
 
 const open = defineModel<boolean>("open", { required: true });
 
 const cart = useCartStore();
 const catalog = useCatalog();
 const router = useRouter();
+const toast = useToast();
 
 const LICENSE_LABELS: Record<LicenseCode, string> = {
   BSC: "Basic",
@@ -40,16 +41,34 @@ function beatPrice(beat: Beat) {
   return amount != null ? `$${amount}` : "—";
 }
 
-const subtotal = computed(() => {
-  const beatTotal = cart.beats.reduce((total, beat) => {
-    if (!beat.isPaid) return total;
-    return total + (amountFor(beat, beat.Purchase) ?? 0);
-  }, 0);
+const subtotalLabel = computed(() => `$${cart.subtotal.toFixed(2)}`);
 
-  return beatTotal + cart.kitTotal;
-});
+async function updateLicense(beat: Beat, code: string) {
+  try {
+    await cart.setLicense(beat.id, code as LicenseCode);
+  }
+  catch (error) {
+    toast.error(apiErrorMessage(error, "Could not change that license."));
+  }
+}
 
-const subtotalLabel = computed(() => `$${subtotal.value.toFixed(2)}`);
+async function removeBeat(beat: Beat) {
+  try {
+    await cart.removeBeat(beat.id);
+  }
+  catch (error) {
+    toast.error(apiErrorMessage(error, "Could not remove that beat."));
+  }
+}
+
+async function removeKit(kit: Drumkit) {
+  try {
+    await cart.removeKit(kit.id);
+  }
+  catch (error) {
+    toast.error(apiErrorMessage(error, "Could not remove that kit."));
+  }
+}
 
 function checkout() {
   open.value = false;
@@ -96,9 +115,10 @@ function checkout() {
                 <label class="sr-only" :for="`license-${beat.id}`">License for {{ beat.title }}</label>
                 <select
                   :id="`license-${beat.id}`"
-                  class="h-9 border border-ink/25 bg-white px-2 font-mono text-[10px] uppercase tracking-[0.06em] text-ink focus-visible:outline-accent"
+                  class="h-9 border border-ink/25 bg-white px-2 font-mono text-[10px] uppercase tracking-[0.06em] text-ink focus-visible:outline-accent disabled:opacity-50"
                   :value="beat.Purchase"
-                  @change="cart.setLicense(beat.id, ($event.target as HTMLSelectElement).value as 'BSC' | 'PRE' | 'UNL')"
+                  :disabled="cart.pending"
+                  @change="updateLicense(beat, ($event.target as HTMLSelectElement).value)"
                 >
                   <option v-for="license in licensesFor(beat)" :key="license.code" :value="license.code">
                     {{ licenseLabel(beat, license.code) }}
@@ -112,7 +132,8 @@ function checkout() {
               type="button"
               class="flex h-9 w-9 shrink-0 items-center justify-center self-start border border-transparent text-ink-soft transition-colors duration-150 hover:border-ink/20 hover:text-ink"
               :aria-label="`Remove ${beat.title} from crate`"
-              @click="cart.removeBeat(beat.id)"
+              :disabled="cart.pending"
+              @click="removeBeat(beat)"
             >
               <Icon name="lucide:x" class="size-4" aria-hidden="true" />
             </button>
@@ -156,7 +177,8 @@ function checkout() {
               type="button"
               class="flex h-9 w-9 shrink-0 items-center justify-center border border-transparent text-ink-soft transition-colors duration-150 hover:border-ink/20 hover:text-ink"
               :aria-label="`Remove ${kit.title} from crate`"
-              @click="cart.removeKit(kit.id)"
+              :disabled="cart.pending"
+              @click="removeKit(kit)"
             >
               <Icon name="lucide:x" class="size-4" aria-hidden="true" />
             </button>

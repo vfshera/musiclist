@@ -31,6 +31,7 @@ export default defineNuxtConfig({
     medusaUrl: "http://localhost:9000",
     medusaPublishableKey: "",
     medusaRegionId: "",
+    medusaSalesChannelId: "",
   },
 
   build: {

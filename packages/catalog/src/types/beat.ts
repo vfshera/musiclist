@@ -24,6 +24,8 @@ export interface Beat {
   productId?: string;
   /** Per-license Medusa variant ids and prices. */
   licenses?: Partial<Record<LicenseCode, BeatLicense>>;
+  /** Medusa cart line item id when the beat is in the cart. */
+  lineItemId?: string;
 }
 
 /** Admin edit form needs fields the public resource does not expose. */

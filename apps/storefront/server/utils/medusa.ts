@@ -37,6 +37,7 @@ type MedusaConfig = {
   medusaUrl?: string;
   medusaPublishableKey?: string;
   medusaRegionId?: string;
+  medusaSalesChannelId?: string;
 };
 
 /** Fields the storefront BFF needs from the Store API. */
@@ -123,6 +124,20 @@ export async function getRegionId(event: H3Event): Promise<string> {
   return cachedRegionId;
 }
 
+/**
+ * Sales channel used for new carts. Optional when the publishable key is linked
+ * to exactly one channel, required when it is linked to several.
+ */
+export function getSalesChannelId(event: H3Event): string | undefined {
+  const runtimeConfig = useRuntimeConfig(event) as MedusaConfig;
+  const value
+    = runtimeConfig.medusaSalesChannelId
+      || process.env.NUXT_MEDUSA_SALES_CHANNEL_ID
+      || "";
+
+  return value || undefined;
+}
+
 /** List every published product of one type, with region-calculated prices. */
 export async function listCatalogProducts(
   event: H3Event,
@@ -140,6 +155,31 @@ export async function listCatalogProducts(
   return (products as unknown as MedusaProduct[]).filter(
     product => product.type?.value === type,
   );
+}
+
+/**
+ * Fetch catalog products by their Medusa ids in one request. Used to enrich
+ * cart line items, whose cart response only exposes a subset of product fields.
+ */
+export async function listProductsByIds(
+  event: H3Event,
+  ids: string[],
+): Promise<MedusaProduct[]> {
+  if (!ids.length) {
+    return [];
+  }
+
+  const sdk = getMedusa(event);
+  const regionId = await getRegionId(event);
+
+  const { products } = await sdk.store.product.list({
+    id: ids,
+    region_id: regionId,
+    limit: 100,
+    fields: PRODUCT_FIELDS,
+  });
+
+  return products as unknown as MedusaProduct[];
 }
 
 /**
@@ -198,12 +238,20 @@ function variantAmount(variant: MedusaVariant | undefined): number {
 function licenseCodeFromVariant(
   variant: MedusaVariant,
 ): LicenseCode | null {
-  const title = String(variant.title ?? "").trim().toLowerCase();
-  if (LICENSE_BY_TITLE[title]) {
-    return LICENSE_BY_TITLE[title];
+  return licenseCodeFromValues(variant.title, variant.sku);
+}
+
+/** Map a variant title or SKU suffix to a license code. */
+export function licenseCodeFromValues(
+  title?: string | null,
+  sku?: string | null,
+): LicenseCode | null {
+  const normalizedTitle = String(title ?? "").trim().toLowerCase();
+  if (LICENSE_BY_TITLE[normalizedTitle]) {
+    return LICENSE_BY_TITLE[normalizedTitle];
   }
 
-  const skuSuffix = String(variant.sku ?? "").split("-").pop()?.toUpperCase();
+  const skuSuffix = String(sku ?? "").split("-").pop()?.toUpperCase();
   if (skuSuffix === "BSC" || skuSuffix === "PRE" || skuSuffix === "UNL") {
     return skuSuffix;
   }

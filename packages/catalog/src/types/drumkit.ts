@@ -16,6 +16,8 @@ export interface Drumkit {
   productId?: string;
   /** Medusa variant id for the single download variant. */
   variantId?: string;
+  /** Medusa cart line item id when the kit is in the cart. */
+  lineItemId?: string;
 }
 
 export interface DrumkitAdmin extends Drumkit {

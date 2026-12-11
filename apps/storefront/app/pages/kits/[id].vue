@@ -11,6 +11,7 @@ const route = useRoute();
 const slug = computed(() => String(route.params.id));
 const player = usePlayerStore();
 const cart = useCartStore();
+const mounted = useMounted();
 const toast = useToast();
 
 const { data: kit, error } = await useFetch<Drumkit>(
@@ -65,8 +66,6 @@ useSeoMeta({
   ogImage: () => kit.value?.image,
 });
 
-const downloading = ref(false);
-
 function togglePreview() {
   if (!kit.value) return;
 
@@ -82,32 +81,23 @@ function togglePreview() {
   });
 }
 
-function addKit() {
+async function addKit() {
   if (!kit.value) return;
 
-  if (!cart.addKit(kit.value)) {
-    toast.info(`${kit.value.title} is already in your crate.`);
-    return;
-  }
-
-  toast.success(`${kit.value.title} added to your crate.`);
-}
-
-async function downloadKit() {
-  if (!kit.value || downloading.value) return;
-
-  downloading.value = true;
-
   try {
-    const blob = await downloadDrumkit(kit.value.id);
-    saveBlob(blob, `${slugify(kit.value.title)}.zip`);
-    toast.success("Kit download started.");
+    if (!(await cart.addKit(kit.value))) {
+      toast.info(`${kit.value.title} is already in your crate.`);
+      return;
+    }
+
+    toast.success(
+      kit.value.isFree
+        ? `${kit.value.title} is in your crate. Finish the free claim at checkout.`
+        : `${kit.value.title} added to your crate.`,
+    );
   }
-  catch {
-    toast.error("Download failed. Try again.");
-  }
-  finally {
-    downloading.value = false;
+  catch (error) {
+    toast.error(apiErrorMessage(error, "Could not add that kit to your crate."));
   }
 }
 
@@ -218,30 +208,19 @@ function viewKit(item: Drumkit) {
             </button>
 
             <button
-              v-if="kit.isFree"
-              type="button"
-              class="flex h-12 items-center gap-2.5 bg-accent px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-ink transition-colors duration-150 hover:bg-paper disabled:cursor-wait disabled:opacity-60 focus-visible:outline-paper"
-              :disabled="downloading"
-              @click="downloadKit"
-            >
-              <Icon :name="downloading ? 'lucide:loader-circle' : 'lucide:download'" class="size-4" :class="downloading ? 'animate-spin' : ''" aria-hidden="true" />
-              {{ downloading ? "Preparing…" : "Download free kit" }}
-            </button>
-
-            <button
-              v-else
               type="button"
               class="flex h-12 items-center gap-2.5 bg-accent px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-ink transition-colors duration-150 hover:bg-paper focus-visible:outline-paper"
+              :disabled="mounted && cart.pending"
               @click="addKit"
             >
               <Icon :name="inCrate ? 'lucide:check' : 'lucide:plus'" class="size-4" aria-hidden="true" />
-              {{ inCrate ? "In your crate" : `Add to crate — ${kit.dprice}` }}
+              {{ inCrate ? "In your crate" : kit.isFree ? "Claim free kit" : `Add to crate — ${kit.dprice}` }}
             </button>
           </div>
 
           <p class="mt-3 font-mono text-[9px] uppercase tracking-[0.1em] text-smoke">
             {{ kit.isFree
-              ? "The sample plays in the docked player. The download is the full pack."
+              ? "The sample plays in the docked player. Add the kit to claim it as a free order."
               : "The sample plays in the docked player. The full pack is added to your crate." }}
           </p>
 
@@ -279,14 +258,14 @@ function viewKit(item: Drumkit) {
               <li class="flex gap-4 border-b border-white/10 pb-3">
                 <span class="font-mono text-[10px] font-semibold tracking-[0.1em] text-accent">02</span>
                 <p class="m-0 text-sm leading-relaxed text-paper/65">
-                  <template v-if="kit.isFree">Download the free pack directly from this page.</template>
+                  <template v-if="kit.isFree">Claim the free pack through the same crate and checkout as any other order.</template>
                   <template v-else>Add the pack to the same crate that holds your beat licenses.</template>
                 </p>
               </li>
               <li class="flex gap-4">
                 <span class="font-mono text-[10px] font-semibold tracking-[0.1em] text-accent">03</span>
                 <p class="m-0 text-sm leading-relaxed text-paper/65">
-                  Paid packs wait in the crate until checkout; nothing is charged from the preview.
+                  Nothing is charged from the preview. Your downloads unlock once the order is confirmed.
                 </p>
               </li>
             </ol>

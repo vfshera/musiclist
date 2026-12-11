@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import type { Beat, LicenseCode } from "#shared/types";
+import type { Beat, Drumkit, LicenseCode } from "#shared/types";
 
 definePageMeta({
   name: "checkout",
@@ -8,18 +8,29 @@ definePageMeta({
 
 useSeo(
   "Checkout",
-  "Review your Musiclist crate. Beat licenses and drumkits are saved in this browser while payments are not connected.",
+  "Review your Musiclist crate and finish a guest checkout. Beat licenses and drumkits are delivered digitally.",
 );
 
 const cart = useCartStore();
 const catalog = useCatalog();
 const mounted = useMounted();
+const toast = useToast();
 
 const LICENSE_LABELS: Record<LicenseCode, string> = {
   BSC: "Basic",
   PRE: "Premium",
   UNL: "Unlimited",
 };
+
+const email = ref("");
+const submitting = ref(false);
+const formError = ref("");
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+onMounted(() => {
+  if (!cart.ready) void cart.hydrate();
+  if (cart.email) email.value = cart.email;
+});
 
 function amountFor(beat: Beat, code: LicenseCode): number | null {
   const variantAmount = beat.licenses?.[code]?.amount;
@@ -47,15 +58,63 @@ function beatPrice(beat: Beat) {
   return amount != null ? `$${amount}` : "—";
 }
 
-const beatTotal = computed(() =>
-  cart.beats.reduce((total, beat) => {
-    if (!beat.isPaid) return total;
-    return total + (amountFor(beat, beat.Purchase) ?? 0);
-  }, 0),
-);
+const subtotalLabel = computed(() => `$${cart.subtotal.toFixed(2)}`);
+const totalLabel = computed(() => `$${cart.total.toFixed(2)}`);
+const isFreeOrder = computed(() => cart.total <= 0);
 
-const subtotal = computed(() => beatTotal.value + cart.kitTotal);
-const subtotalLabel = computed(() => `$${subtotal.value.toFixed(2)}`);
+async function changeLicense(beat: Beat, code: string) {
+  try {
+    await cart.setLicense(beat.id, code as LicenseCode);
+  }
+  catch (error) {
+    toast.error(apiErrorMessage(error, "Could not change that license."));
+  }
+}
+
+async function removeBeat(beat: Beat) {
+  try {
+    await cart.removeBeat(beat.id);
+  }
+  catch (error) {
+    toast.error(apiErrorMessage(error, "Could not remove that beat."));
+  }
+}
+
+async function removeKit(kit: Drumkit) {
+  try {
+    await cart.removeKit(kit.id);
+  }
+  catch (error) {
+    toast.error(apiErrorMessage(error, "Could not remove that kit."));
+  }
+}
+
+async function submitOrder() {
+  formError.value = "";
+  const value = email.value.trim().toLowerCase();
+
+  if (!EMAIL_PATTERN.test(value)) {
+    formError.value = "Enter a valid email address.";
+    return;
+  }
+
+  submitting.value = true;
+
+  try {
+    const order = await cart.checkout(value);
+    await navigateTo(`/orders/${order.id}`);
+  }
+  catch (error) {
+    formError.value = apiErrorMessage(
+      error,
+      "Checkout could not be completed. Try again.",
+    );
+    toast.error(formError.value);
+  }
+  finally {
+    submitting.value = false;
+  }
+}
 </script>
 
 <template>
@@ -78,11 +137,11 @@ const subtotalLabel = computed(() => `$${subtotal.value.toFixed(2)}`);
           </h1>
         </div>
         <p class="m-0 max-w-[42ch] text-sm leading-relaxed text-paper/65 lg:pb-1">
-          Review the licenses and kits in your crate before checkout. Payments are not connected in this preview, but your selection is saved in this browser.
+          Review the licenses and kits in your crate, add the email for your receipt, and finish the order. Every purchase is delivered digitally.
         </p>
       </div>
 
-      <div v-if="!mounted" class="py-24 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-smoke" aria-label="Loading crate">
+      <div v-if="!mounted || !cart.ready" class="py-24 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-smoke" aria-label="Loading crate">
         Loading your crate…
       </div>
 
@@ -173,8 +232,9 @@ const subtotalLabel = computed(() => `$${subtotal.value.toFixed(2)}`);
                       </span>
                       <select
                         :value="beat.Purchase"
-                        class="h-11 w-full appearance-none border border-white/20 bg-ink-2 px-3 pr-9 font-mono text-[10px] uppercase tracking-[0.06em] text-paper focus-visible:outline-accent"
-                        @change="cart.setLicense(beat.id, ($event.target as HTMLSelectElement).value as LicenseCode)"
+                        :disabled="cart.pending"
+                        class="h-11 w-full appearance-none border border-white/20 bg-ink-2 px-3 pr-9 font-mono text-[10px] uppercase tracking-[0.06em] text-paper focus-visible:outline-accent disabled:opacity-50"
+                        @change="changeLicense(beat, ($event.target as HTMLSelectElement).value)"
                       >
                         <option v-for="license in licensesFor(beat)" :key="license.code" :value="license.code">
                           {{ licenseLabel(beat, license.code) }}
@@ -186,7 +246,8 @@ const subtotalLabel = computed(() => `$${subtotal.value.toFixed(2)}`);
                       type="button"
                       class="inline-flex h-11 items-center gap-2 border border-white/15 px-3 font-mono text-[9px] uppercase tracking-[0.1em] text-paper/70 transition-colors duration-150 hover:border-accent hover:text-accent"
                       :aria-label="`Remove ${beat.title} from crate`"
-                      @click="cart.removeBeat(beat.id)"
+                      :disabled="cart.pending"
+                      @click="removeBeat(beat)"
                     >
                       <Icon name="lucide:x" class="size-3.5" aria-hidden="true" />
                       Remove
@@ -251,7 +312,8 @@ const subtotalLabel = computed(() => `$${subtotal.value.toFixed(2)}`);
                     type="button"
                     class="inline-flex h-11 items-center gap-2 border border-white/15 px-3 font-mono text-[9px] uppercase tracking-[0.1em] text-paper/70 transition-colors duration-150 hover:border-accent hover:text-accent"
                     :aria-label="`Remove ${kit.title} from crate`"
-                    @click="cart.removeKit(kit.id)"
+                    :disabled="cart.pending"
+                    @click="removeKit(kit)"
                   >
                     <Icon name="lucide:x" class="size-3.5" aria-hidden="true" />
                     Remove
@@ -287,31 +349,70 @@ const subtotalLabel = computed(() => `$${subtotal.value.toFixed(2)}`);
               </div>
               <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
                 <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Subtotal / USD</dt>
-                <dd class="m-0 font-display text-[2rem] leading-none text-paper">{{ subtotalLabel }}</dd>
+                <dd class="m-0 font-mono text-sm text-paper">{{ subtotalLabel }}</dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Digital delivery</dt>
+                <dd class="m-0 font-mono text-sm text-paper">{{ isFreeOrder ? "—" : "Free" }}</dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Total / USD</dt>
+                <dd class="m-0 font-display text-[2rem] leading-none text-paper">{{ totalLabel }}</dd>
               </div>
             </dl>
 
+            <form class="mt-5" novalidate @submit.prevent="submitOrder">
+              <label for="checkout-email" class="block">
+                <span class="mb-1.5 block font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
+                  Email for your receipt
+                </span>
+                <input
+                  id="checkout-email"
+                  v-model="email"
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  inputmode="email"
+                  required
+                  :disabled="submitting || cart.pending"
+                  placeholder="you@example.com"
+                  class="h-12 w-full border border-white/20 bg-ink px-3 font-mono text-sm text-paper placeholder:text-smoke/70 focus-visible:outline-accent disabled:opacity-50"
+                >
+              </label>
+
+              <p
+                v-if="formError"
+                role="alert"
+                class="mt-3 border border-accent/50 bg-accent/10 px-3 py-2 text-[13px] leading-relaxed text-accent"
+              >
+                {{ formError }}
+              </p>
+
+              <button
+                type="submit"
+                class="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 bg-accent px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors duration-150 hover:bg-paper disabled:cursor-not-allowed disabled:opacity-50"
+                :disabled="submitting || cart.pending || cart.isEmpty"
+              >
+                <Icon
+                  v-if="submitting || cart.pending"
+                  name="lucide:loader-circle"
+                  class="size-4 animate-spin"
+                  aria-hidden="true"
+                />
+                {{ submitting || cart.pending ? "Processing…" : isFreeOrder ? "Claim free order" : `Place order · ${totalLabel}` }}
+              </button>
+            </form>
+
             <p class="mt-4 text-[13px] leading-relaxed text-paper/60">
-              License selections made here are saved in your crate. Payments are not connected in this preview.
+              Guest checkout. The confirmation page link is your receipt, so keep it somewhere safe.
             </p>
 
-            <div class="mt-6 flex flex-col gap-3">
-              <button
-                type="button"
-                class="inline-flex h-12 w-full cursor-not-allowed items-center justify-center bg-accent/45 px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink/70"
-                disabled
-                aria-disabled="true"
-                title="Payments are not connected in this preview"
-              >
-                Payment unavailable
-              </button>
-              <NuxtLink
-                to="/beats"
-                class="inline-flex h-12 w-full items-center justify-center border border-paper/30 px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
-              >
-                Continue browsing beats
-              </NuxtLink>
-            </div>
+            <NuxtLink
+              to="/beats"
+              class="mt-4 inline-flex h-12 w-full items-center justify-center border border-paper/30 px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
+            >
+              Continue browsing beats
+            </NuxtLink>
 
             <p class="mt-5 border-t border-white/10 pt-4 font-mono text-[8px] uppercase tracking-[0.12em] text-smoke">
               Need rights details?

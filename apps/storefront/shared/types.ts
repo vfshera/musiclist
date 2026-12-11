@@ -17,6 +17,10 @@ export type {
   PriceFormPayload,
 } from "@musiclist/catalog";
 
+export type { CartMutationResponse, SerializedCart } from "./types/cart";
+
+export type { StorefrontOrder, StorefrontOrderItem } from "./types/order";
+
 export type { Blog, BlogAdmin, BlogFormPayload } from "./types/blog";
 
 export type { GalleryFormPayload, GalleryImage } from "./types/gallery";
