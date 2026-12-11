@@ -77,6 +77,12 @@ function addBeat(track: Beat) {
 
   toast.success(`${track.title} added with the Basic license.`);
 }
+
+function beatBasicPrice(track: Beat): string | null {
+  const amount = track.licenses?.BSC?.amount;
+  if (typeof amount === "number") return String(amount);
+  return catalog.basicPrice?.amount ?? null;
+}
 </script>
 
 <template>
@@ -192,7 +198,7 @@ function addBeat(track: Beat) {
             :key="track.id"
             :beat="track"
             :index="firstIndex + index"
-            :price="basicPrice"
+            :price="beatBasicPrice(track)"
             @add="addBeat"
           />
         </div>

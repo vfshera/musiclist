@@ -1,19 +1,16 @@
-import { db } from "#shared/mocks";
+import type { Drumkit } from "#shared/types";
 
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
   const q = String(getQuery(event).q ?? "").trim().toLowerCase();
+  const products = await listCatalogProducts(event, "Drumkit");
+  const kits = products.map(drumkitFromProduct).sort((a, b) => a.id - b.id);
   const items = q
-    ? db.drumkits.filter(kit =>
+    ? kits.filter(kit =>
         [kit.title, kit.type, kit.about].some(value =>
           value.toLowerCase().includes(q),
         ),
       )
-    : db.drumkits;
+    : kits;
 
-  return paginated(
-    items.map(toPublicDrumkit),
-    event,
-    PER_PAGE.drumkits,
-    "/api/drumkits",
-  );
+  return paginated<Drumkit>(items, event, PER_PAGE.drumkits, "/api/drumkits");
 });

@@ -1,5 +1,5 @@
 musiclist.localhost {
-	reverse_proxy localhost:3000
+	reverse_proxy localhost:{$STOREFRONT_PORT:3000}
 	log {
 		output stderr
 		format console

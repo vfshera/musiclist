@@ -11,5 +11,6 @@ dist
 .env.*
 !.env.example
 *.log
+.playwright-mcp
 .DS_Store
  

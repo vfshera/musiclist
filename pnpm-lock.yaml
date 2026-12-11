@@ -183,9 +183,15 @@ importers:
       '@medusajs/medusa':
         specifier: 2.23.2
         version: 2.23.2(e3b3d2febe8a803e6dff936e19651299)
+      '@musiclist/catalog':
+        specifier: workspace:*
+        version: link:../../packages/catalog
       '@smithy/node-http-handler':
         specifier: ^4.14.2
         version: 4.14.2
+      fflate:
+        specifier: ^0.8.2
+        version: 0.8.4
       nodemailer:
         specifier: ^10.6.5
         version: 10.6.5
@@ -226,6 +232,9 @@ importers:
 
   apps/storefront:
     dependencies:
+      '@medusajs/js-sdk':
+        specifier: 2.23.2
+        version: 2.23.2
       '@musiclist/catalog':
         specifier: workspace:*
         version: link:../../packages/catalog
@@ -5819,6 +5828,9 @@ packages:
 
   fetchdts@0.2.2:
     resolution: {integrity: sha512-K1uYQ9JMv2/r7gCMC+J8uX1YfRqakhgq0/38nvlDNgJf0DUif/Qhu+Za8j+cH2JMauziN0YO2QfcoVvSdfzgzQ==}
+
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
 
   figlet@1.13.0:
     resolution: {integrity: sha512-gtv594/YXiGqBNyxnz7OcJkFwJ8VHv8nKPQpg6lKNvkAj3tBVI5rP+sapaTQ96EsBl063MNZMGwCjB80ymcnXA==}
@@ -16243,6 +16255,8 @@ snapshots:
   fetch-event-stream@0.1.6: {}
 
   fetchdts@0.2.2: {}
+
+  fflate@0.8.4: {}
 
   figlet@1.13.0:
     dependencies:

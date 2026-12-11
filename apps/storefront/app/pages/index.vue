@@ -101,7 +101,13 @@ function addBeat(track: Beat) {
 }
 
 function viewKit(kit: Drumkit) {
-  navigateTo(`/kits/${kit.id}`);
+  navigateTo(`/kits/${kit.handle ?? kit.id}`);
+}
+
+function beatBasicPrice(track: Beat): string | null {
+  const amount = track.licenses?.BSC?.amount;
+  if (typeof amount === "number") return String(amount);
+  return catalog.basicPrice?.amount ?? null;
 }
 
 async function subscribe() {
@@ -207,7 +213,7 @@ async function sendMsg() {
         </div>
 
         <div v-if="featured" class="reveal reveal-3 w-full max-w-[340px] justify-self-center md:max-w-[400px] md:justify-self-end">
-          <BeatSleeve :beat="featured" :price="basicPrice" eager />
+          <BeatSleeve :beat="featured" :price="beatBasicPrice(featured)" eager />
         </div>
         <div
           v-else
@@ -269,7 +275,7 @@ async function sendMsg() {
             :key="track.id"
             :beat="track"
             :index="index + 1"
-            :price="basicPrice"
+            :price="beatBasicPrice(track)"
             @add="addBeat"
           />
         </div>

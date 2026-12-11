@@ -27,6 +27,12 @@ export default defineNuxtConfig({
 
   css: ["~/assets/css/app.css"],
 
+  runtimeConfig: {
+    medusaUrl: "http://localhost:9400",
+    medusaPublishableKey: "",
+    medusaRegionId: "",
+  },
+
   build: {
     transpile: ["@musiclist/catalog"],
   },
@@ -34,7 +40,9 @@ export default defineNuxtConfig({
   compatibilityDate: "2026-12-03",
 
   vite: {
-    plugins: [tailwindcss()],
+    // @tailwindcss/vite ships Vite 5 typings while Nuxt 4 runs Vite 8;
+    // the plugin works at runtime, the cast only settles the dev typecheck.
+    plugins: [tailwindcss()] as never[],
   },
 
   typescript: {

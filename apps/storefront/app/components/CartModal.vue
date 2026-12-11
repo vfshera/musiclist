@@ -7,29 +7,43 @@ const cart = useCartStore();
 const catalog = useCatalog();
 const router = useRouter();
 
-const licenses = computed(() => [
-  { code: "BSC" as const, label: "Basic", amount: catalog.priceFor("BSC")?.amount ?? null },
-  { code: "PRE" as const, label: "Premium", amount: catalog.priceFor("PRE")?.amount ?? null },
-  { code: "UNL" as const, label: "Unlimited", amount: catalog.priceFor("UNL")?.amount ?? null },
-]);
+const LICENSE_LABELS: Record<LicenseCode, string> = {
+  BSC: "Basic",
+  PRE: "Premium",
+  UNL: "Unlimited",
+};
 
-function licenseLabel(code: LicenseCode) {
-  const license = licenses.value.find(item => item.code === code);
-  if (!license) return code;
-  return license.amount ? `${license.label} — $${license.amount}` : license.label;
+function amountFor(beat: Beat, code: LicenseCode): number | null {
+  const variantAmount = beat.licenses?.[code]?.amount;
+  if (typeof variantAmount === "number") return variantAmount;
+  const fallback = catalog.priceFor(code)?.amount;
+  return fallback != null ? Number(fallback) : null;
+}
+
+function licensesFor(beat: Beat) {
+  return (Object.keys(LICENSE_LABELS) as LicenseCode[]).map(code => ({
+    code,
+    label: LICENSE_LABELS[code],
+    amount: amountFor(beat, code),
+  }));
+}
+
+function licenseLabel(beat: Beat, code: LicenseCode) {
+  const label = LICENSE_LABELS[code];
+  const amount = amountFor(beat, code);
+  return amount != null ? `${label} — $${amount}` : label;
 }
 
 function beatPrice(beat: Beat) {
   if (!beat.isPaid) return "FREE";
-  const license = licenses.value.find(item => item.code === beat.Purchase);
-  return license?.amount ? `$${license.amount}` : "—";
+  const amount = amountFor(beat, beat.Purchase);
+  return amount != null ? `$${amount}` : "—";
 }
 
 const subtotal = computed(() => {
   const beatTotal = cart.beats.reduce((total, beat) => {
     if (!beat.isPaid) return total;
-    const amount = Number(catalog.priceFor(beat.Purchase)?.amount ?? 0);
-    return total + (Number.isFinite(amount) ? amount : 0);
+    return total + (amountFor(beat, beat.Purchase) ?? 0);
   }, 0);
 
   return beatTotal + cart.kitTotal;
@@ -86,8 +100,8 @@ function checkout() {
                   :value="beat.Purchase"
                   @change="cart.setLicense(beat.id, ($event.target as HTMLSelectElement).value as 'BSC' | 'PRE' | 'UNL')"
                 >
-                  <option v-for="license in licenses" :key="license.code" :value="license.code">
-                    {{ licenseLabel(license.code) }}
+                  <option v-for="license in licensesFor(beat)" :key="license.code" :value="license.code">
+                    {{ licenseLabel(beat, license.code) }}
                   </option>
                 </select>
                 <span class="font-mono text-xs font-bold text-ink">{{ beatPrice(beat) }}</span>

@@ -19,7 +19,9 @@
     "@medusajs/cli": "2.23.2",
     "@medusajs/framework": "2.23.2",
     "@medusajs/medusa": "2.23.2",
+    "@musiclist/catalog": "workspace:*",
     "@smithy/node-http-handler": "^4.14.2",
+    "fflate": "^0.8.2",
     "nodemailer": "^10.6.5"
   },
   "devDependencies": {

@@ -16,6 +16,7 @@
     "mock:media:force": "node scripts/generate-mock-media.mjs --force"
   },
   "dependencies": {
+    "@medusajs/js-sdk": "2.23.2",
     "@musiclist/catalog": "workspace:*",
     "@nuxt/icon": "^2.6.5",
     "@pinia/nuxt": "1.0.3",

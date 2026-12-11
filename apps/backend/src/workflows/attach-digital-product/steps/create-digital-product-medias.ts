@@ -22,7 +22,13 @@ const createDigitalProductMediasStep = createStep(
       container.resolve(DIGITAL_PRODUCT_MODULE)
 
     const digitalProductMedias =
-      await digitalProductModuleService.createDigitalProductMedias(medias)
+      await digitalProductModuleService.createDigitalProductMedias(
+        medias.map(({ file_id, mime_type, ...rest }) => ({
+          ...rest,
+          fileId: file_id,
+          mimeType: mime_type,
+        }))
+      )
 
     return new StepResponse(
       { digital_product_medias: digitalProductMedias },

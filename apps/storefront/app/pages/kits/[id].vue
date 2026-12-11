@@ -4,18 +4,18 @@ import type { Drumkit, Paginated } from "#shared/types";
 definePageMeta({
   name: "kitDetail",
   layout: "default",
-  validate: route => /^\d+$/.test(String(route.params.id)),
+  validate: route => /^[a-z0-9-]+$/i.test(String(route.params.id)),
 });
 
 const route = useRoute();
-const id = computed(() => Number(route.params.id));
+const slug = computed(() => String(route.params.id));
 const player = usePlayerStore();
 const cart = useCartStore();
 const toast = useToast();
 
 const { data: kit, error } = await useFetch<Drumkit>(
-  () => `/api/drumkits/${id.value}`,
-  { key: "kit-detail", watch: [id] },
+  () => `/api/drumkits/${encodeURIComponent(slug.value)}`,
+  { key: "kit-detail", watch: [slug] },
 );
 
 if (error.value) {
@@ -36,7 +36,7 @@ const catalogNo = computed(() =>
 
 const related = computed(() =>
   (kitPage.value?.data ?? [])
-    .filter(item => item.id !== id.value)
+    .filter(item => String(item.id) !== slug.value && item.handle !== slug.value)
     .slice(0, 3),
 );
 
@@ -112,7 +112,7 @@ async function downloadKit() {
 }
 
 function viewKit(item: Drumkit) {
-  navigateTo(`/kits/${item.id}`);
+  navigateTo(`/kits/${item.handle ?? item.id}`);
 }
 </script>
 

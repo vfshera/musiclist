@@ -1,12 +1,10 @@
-import { db } from "#shared/mocks";
+export default defineEventHandler(async (event) => {
+  const id = String(getRouterParam(event, "id") ?? "");
+  const product = await findCatalogProduct(event, "Beat", id);
 
-export default defineEventHandler((event) => {
-  const id = idFrom(event);
-  const beat = db.beats.find(item => item.id === id);
-
-  if (!beat) {
+  if (!product) {
     throw createError({ statusCode: 404, statusMessage: "Beat not found" });
   }
 
-  return toPublicBeat(beat);
+  return beatFromProduct(product);
 });

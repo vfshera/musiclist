@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import type { LicenseCode } from "#shared/types";
+import type { Beat, LicenseCode } from "#shared/types";
 
 definePageMeta({
   name: "checkout",
@@ -15,27 +15,42 @@ const cart = useCartStore();
 const catalog = useCatalog();
 const mounted = useMounted();
 
-const licenses = computed(() => [
-  { code: "BSC" as const, label: "Basic", amount: catalog.priceFor("BSC")?.amount ?? null },
-  { code: "PRE" as const, label: "Premium", amount: catalog.priceFor("PRE")?.amount ?? null },
-  { code: "UNL" as const, label: "Unlimited", amount: catalog.priceFor("UNL")?.amount ?? null },
-]);
+const LICENSE_LABELS: Record<LicenseCode, string> = {
+  BSC: "Basic",
+  PRE: "Premium",
+  UNL: "Unlimited",
+};
 
-function licenseLabel(code: LicenseCode) {
-  const license = licenses.value.find(item => item.code === code);
-  if (!license) return code;
-  return license.amount ? `${license.label} — $${license.amount}` : license.label;
+function amountFor(beat: Beat, code: LicenseCode): number | null {
+  const variantAmount = beat.licenses?.[code]?.amount;
+  if (typeof variantAmount === "number") return variantAmount;
+  const fallback = catalog.priceFor(code)?.amount;
+  return fallback != null ? Number(fallback) : null;
 }
 
-function beatPrice(beat: { Purchase: LicenseCode }) {
-  const license = licenses.value.find(item => item.code === beat.Purchase);
-  return license?.amount ? `$${license.amount}` : "—";
+function licensesFor(beat: Beat) {
+  return (Object.keys(LICENSE_LABELS) as LicenseCode[]).map(code => ({
+    code,
+    label: LICENSE_LABELS[code],
+    amount: amountFor(beat, code),
+  }));
+}
+
+function licenseLabel(beat: Beat, code: LicenseCode) {
+  const label = LICENSE_LABELS[code];
+  const amount = amountFor(beat, code);
+  return amount != null ? `${label} — $${amount}` : label;
+}
+
+function beatPrice(beat: Beat) {
+  const amount = amountFor(beat, beat.Purchase);
+  return amount != null ? `$${amount}` : "—";
 }
 
 const beatTotal = computed(() =>
   cart.beats.reduce((total, beat) => {
-    const amount = catalog.priceFor(beat.Purchase)?.amount;
-    return total + (amount ? Number(amount) : 0);
+    if (!beat.isPaid) return total;
+    return total + (amountFor(beat, beat.Purchase) ?? 0);
   }, 0),
 );
 
@@ -135,7 +150,7 @@ const subtotalLabel = computed(() => `$${subtotal.value.toFixed(2)}`);
                         Beat license
                       </p>
                       <NuxtLink
-                        :to="`/beats/${beat.id}`"
+                        :to="`/beats/${beat.handle ?? beat.id}`"
                         class="mt-1 block truncate text-base font-semibold text-paper no-underline transition-colors duration-150 hover:text-accent"
                       >
                         {{ beat.title }}
@@ -161,8 +176,8 @@ const subtotalLabel = computed(() => `$${subtotal.value.toFixed(2)}`);
                         class="h-11 w-full appearance-none border border-white/20 bg-ink-2 px-3 pr-9 font-mono text-[10px] uppercase tracking-[0.06em] text-paper focus-visible:outline-accent"
                         @change="cart.setLicense(beat.id, ($event.target as HTMLSelectElement).value as LicenseCode)"
                       >
-                        <option v-for="license in licenses" :key="license.code" :value="license.code">
-                          {{ licenseLabel(license.code) }}
+                        <option v-for="license in licensesFor(beat)" :key="license.code" :value="license.code">
+                          {{ licenseLabel(beat, license.code) }}
                         </option>
                       </select>
                     </label>
@@ -220,7 +235,7 @@ const subtotalLabel = computed(() => `$${subtotal.value.toFixed(2)}`);
                     {{ kit.type }} kit
                   </p>
                   <NuxtLink
-                    :to="`/kits/${kit.id}`"
+                    :to="`/kits/${kit.handle ?? kit.id}`"
                     class="mt-1 block truncate text-base font-semibold text-paper no-underline transition-colors duration-150 hover:text-accent"
                   >
                     {{ kit.title }}

@@ -3,6 +3,7 @@ export type {
   Beat,
   BeatAdmin,
   BeatFormPayload,
+  BeatLicense,
   Drumkit,
   DrumkitAdmin,
   DrumkitFormPayload,

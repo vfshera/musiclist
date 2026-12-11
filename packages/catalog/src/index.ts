@@ -11,6 +11,7 @@ export type {
   Beat,
   BeatAdmin,
   BeatFormPayload,
+  BeatLicense,
   LicenseCode,
 } from "./types/beat";
 

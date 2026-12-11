@@ -23,7 +23,7 @@ const tags = computed(() =>
 );
 
 const catalogNo = computed(() => `ML-${String(props.beat.id).padStart(3, "0")}`);
-const detailPath = computed(() => `/beats/${props.beat.id}`);
+const detailPath = computed(() => `/beats/${props.beat.handle ?? props.beat.id}`);
 const isCurrent = computed(() => player.song?.sample === props.beat.sample);
 const isPlayingCurrent = computed(() => isCurrent.value && player.isPlaying);
 const priceLabel = computed(() => props.price ? `$${props.price}` : null);

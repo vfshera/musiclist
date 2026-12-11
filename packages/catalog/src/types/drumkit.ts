@@ -10,6 +10,12 @@ export interface Drumkit {
   /** Display string: "$12.00" or "FREE". */
   dprice: string;
   isFree: boolean;
+  /** Medusa product handle. Legacy fixtures fall back to the numeric id. */
+  handle?: string;
+  /** Medusa product id. */
+  productId?: string;
+  /** Medusa variant id for the single download variant. */
+  variantId?: string;
 }
 
 export interface DrumkitAdmin extends Drumkit {

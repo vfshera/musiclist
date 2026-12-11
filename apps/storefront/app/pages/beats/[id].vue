@@ -4,19 +4,19 @@ import type { Beat, LicenseCode, Paginated } from "#shared/types";
 definePageMeta({
   name: "beatDetail",
   layout: "default",
-  validate: route => /^\d+$/.test(String(route.params.id)),
+  validate: route => /^[a-z0-9-]+$/i.test(String(route.params.id)),
 });
 
 const route = useRoute();
-const id = computed(() => Number(route.params.id));
+const slug = computed(() => String(route.params.id));
 const player = usePlayerStore();
 const cart = useCartStore();
 const catalog = useCatalog();
 const toast = useToast();
 
 const { data: beat, error } = await useFetch<Beat>(
-  () => `/api/beats/${id.value}`,
-  { key: "beat-detail", watch: [id] },
+  () => `/api/beats/${encodeURIComponent(slug.value)}`,
+  { key: "beat-detail", watch: [slug] },
 );
 
 if (error.value) {
@@ -32,9 +32,9 @@ const { data: catalogPage } = await useFetch<Paginated<Beat>>("/api/beats", {
 });
 
 const licenses = computed(() => [
-  { code: "BSC" as const, name: "Basic", amount: catalog.priceFor("BSC")?.amount ?? null },
-  { code: "PRE" as const, name: "Premium", amount: catalog.priceFor("PRE")?.amount ?? null },
-  { code: "UNL" as const, name: "Unlimited", amount: catalog.priceFor("UNL")?.amount ?? null },
+  { code: "BSC" as const, name: "Basic", amount: beat.value?.licenses?.BSC?.amount ?? catalog.priceFor("BSC")?.amount ?? null },
+  { code: "PRE" as const, name: "Premium", amount: beat.value?.licenses?.PRE?.amount ?? catalog.priceFor("PRE")?.amount ?? null },
+  { code: "UNL" as const, name: "Unlimited", amount: beat.value?.licenses?.UNL?.amount ?? catalog.priceFor("UNL")?.amount ?? null },
 ]);
 
 const chosen = ref<LicenseCode>("BSC");
@@ -57,7 +57,11 @@ const catalogNo = computed(() =>
   beat.value ? `ML-${String(beat.value.id).padStart(3, "0")}` : "ML",
 );
 
-const basicPrice = computed(() => catalog.priceFor("BSC")?.amount ?? null);
+const basicPrice = computed(() => {
+  const amount = beat.value?.licenses?.BSC?.amount;
+  if (typeof amount === "number") return String(amount);
+  return catalog.priceFor("BSC")?.amount ?? null;
+});
 
 const isCurrent = computed(() =>
   beat.value ? player.song?.sample === beat.value.sample : false,
@@ -77,7 +81,7 @@ const addLabel = computed(() => {
 
 const related = computed(() =>
   (catalogPage.value?.data ?? [])
-    .filter(track => track.id !== id.value)
+    .filter(track => String(track.id) !== slug.value && track.handle !== slug.value)
     .slice(0, 3),
 );
 
@@ -142,6 +146,12 @@ function addRelated(track: Beat) {
   }
 
   toast.success(`${track.title} added with the Basic license.`);
+}
+
+function relatedBasicPrice(track: Beat): string | null {
+  const amount = track.licenses?.BSC?.amount;
+  if (typeof amount === "number") return String(amount);
+  return basicPrice.value;
 }
 </script>
 
@@ -339,7 +349,7 @@ function addRelated(track: Beat) {
             :key="track.id"
             :beat="track"
             :index="index + 1"
-            :price="basicPrice"
+            :price="relatedBasicPrice(track)"
             @add="addRelated"
           />
         </div>

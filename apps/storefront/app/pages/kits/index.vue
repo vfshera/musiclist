@@ -68,7 +68,7 @@ function clearSearch() {
 }
 
 function viewKit(kit: Drumkit) {
-  navigateTo(`/kits/${kit.id}`);
+  navigateTo(`/kits/${kit.handle ?? kit.id}`);
 }
 </script>
 

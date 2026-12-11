@@ -1,12 +1,10 @@
-import { db } from "#shared/mocks";
+export default defineEventHandler(async (event) => {
+  const id = String(getRouterParam(event, "id") ?? "");
+  const product = await findCatalogProduct(event, "Drumkit", id);
 
-export default defineEventHandler((event) => {
-  const id = idFrom(event);
-  const drumkit = db.drumkits.find(item => item.id === id);
-
-  if (!drumkit) {
+  if (!product) {
     throw createError({ statusCode: 404, statusMessage: "Drumkit not found" });
   }
 
-  return toPublicDrumkit(drumkit);
+  return drumkitFromProduct(product);
 });
