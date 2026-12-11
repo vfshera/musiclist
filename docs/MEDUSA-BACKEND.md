@@ -43,8 +43,8 @@ Browser
   │                                            │ @medusajs/js-sdk (server only)
   │                                            │ publishable key never sent to browser
   │                                            ▼
-  ├─ https://api.musiclist.localhost ──────► Medusa Store API :9400
-  ├─ https://admin.musiclist.localhost ────► Medusa Admin :9400/app
+  ├─ https://api.musiclist.localhost ──────► Medusa Store API :9000
+  ├─ https://admin.musiclist.localhost ────► Medusa Admin :9000/app
   └─ https://files.musiclist.localhost ────► RustFS S3 :9200 (public covers, signed ZIPs)
 ```
 
@@ -229,8 +229,7 @@ Notes:
 DATABASE_URL=postgres://medusa:medusa@localhost:5633/medusa
 JWT_SECRET=replace-me
 COOKIE_SECRET=replace-me
-# Medusa's default 9000 falls inside a reserved Windows port range here.
-PORT=9400
+PORT=9000
 
 STORE_CORS=https://musiclist.localhost
 ADMIN_CORS=https://admin.musiclist.localhost

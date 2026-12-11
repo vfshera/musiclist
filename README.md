@@ -29,20 +29,13 @@ pnpm db:migrate
 pnpm dev
 ```
 
-If Windows has reserved port 3000 (check `netsh interface ipv4 show excludedportrange protocol=tcp`), Nuxt picks the next free port. Start Caddy with the same port so `musiclist.localhost` still reaches the storefront:
-
-```powershell
-$env:STOREFRONT_PORT = "3050"
-caddy start --config Caddyfile
-```
-
 ## Scripts
 
 | Command | Description |
 |---|---|
 | `pnpm dev` | Start the storefront and Medusa together |
 | `pnpm dev:storefront` | Start the Nuxt storefront |
-| `pnpm dev:backend` | Start Medusa in watch mode (`:9400`) |
+| `pnpm dev:backend` | Start Medusa in watch mode (`:9000`) |
 | `pnpm build` | Build both apps |
 | `pnpm lint` | Lint the storefront |
 | `pnpm lint:fix` | Lint and fix the storefront |
@@ -68,7 +61,5 @@ caddy start --config Caddyfile
 | `http://localhost:9201` | RustFS console |
 
 The project `Caddyfile` is discovered automatically by `startCaddyGlobal`; no hosts-file edits are needed.
-
-> If Caddy fails to bind its admin endpoint on port `2019`, Windows has reserved that port. Set `$env:CADDY_ADMIN = "localhost:2050"` before running `startCaddyGlobal`.
 
 See `docs/MEDUSA-PLAN.md` for the full migration plan.

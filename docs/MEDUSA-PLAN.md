@@ -35,8 +35,8 @@ Browser
   ├─ https://musiclist.localhost ───────► Nuxt storefront :3000
   │                                          │ server-side Medusa SDK
   │                                          ▼
-  ├─ https://api.musiclist.localhost ────► Medusa :9400 (Store API, static)
-  ├─ https://admin.musiclist.localhost ──► Medusa Admin :9400/app
+  ├─ https://api.musiclist.localhost ────► Medusa :9000 (Store API, static)
+  ├─ https://admin.musiclist.localhost ──► Medusa Admin :9000/app
   └─ https://files.musiclist.localhost ──► RustFS S3 :9200 (public assets, signed downloads)
 ```
 
@@ -203,7 +203,7 @@ RustFS is the dev S3 emulator because MinIO no longer publishes free container i
 DATABASE_URL=postgres://medusa:medusa@localhost:5633/medusa
 JWT_SECRET=replace-me
 COOKIE_SECRET=replace-me
-PORT=9400
+PORT=9000
 
 STORE_CORS=https://musiclist.localhost
 ADMIN_CORS=https://admin.musiclist.localhost
@@ -230,7 +230,7 @@ SMTP_FROM=Musiclist <orders@musiclist.localhost>
 ### Nuxt environment
 
 ```dotenv
-NUXT_MEDUSA_URL=http://localhost:9400
+NUXT_MEDUSA_URL=http://localhost:9000
 NUXT_MEDUSA_PUBLISHABLE_KEY=pk_replace-me
 NUXT_PUBLIC_SITE_URL=https://musiclist.localhost
 ```
@@ -248,7 +248,7 @@ musiclist.localhost {
 }
 
 admin.musiclist.localhost {
-	reverse_proxy localhost:9400
+	reverse_proxy localhost:9000
 	log {
 		output stderr
 		format console
@@ -257,7 +257,7 @@ admin.musiclist.localhost {
 }
 
 api.musiclist.localhost {
-	reverse_proxy localhost:9400
+	reverse_proxy localhost:9000
 	log {
 		output stderr
 		format console

@@ -28,7 +28,7 @@ export default defineNuxtConfig({
   css: ["~/assets/css/app.css"],
 
   runtimeConfig: {
-    medusaUrl: "http://localhost:9400",
+    medusaUrl: "http://localhost:9000",
     medusaPublishableKey: "",
     medusaRegionId: "",
   },

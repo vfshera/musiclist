@@ -1,5 +1,5 @@
 musiclist.localhost {
-	reverse_proxy localhost:{$STOREFRONT_PORT:3000}
+	reverse_proxy localhost:3000
 	log {
 		output stderr
 		format console
@@ -8,7 +8,7 @@ musiclist.localhost {
 }
 
 admin.musiclist.localhost {
-	reverse_proxy localhost:9400
+	reverse_proxy localhost:9000
 	log {
 		output stderr
 		format console
@@ -17,7 +17,7 @@ admin.musiclist.localhost {
 }
 
 api.musiclist.localhost {
-	reverse_proxy localhost:9400
+	reverse_proxy localhost:9000
 	log {
 		output stderr
 		format console
