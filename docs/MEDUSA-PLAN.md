@@ -1,6 +1,6 @@
 # Medusa Migration Plan
 
-Status: in progress — Phase 0 complete; design approved; Phase 1 starting
+Status: in progress — Phases 0–2 complete; Phase 3 next
 Last updated: 2026-12-09
 Branch: `dev` (all migration work; `main` stays stable)
 
@@ -344,6 +344,8 @@ Acceptance:
 - Migrations are repeatable.
 
 ### Phase 2 — Catalog, seed, and storefront reads
+
+Status: complete (2026-12-11). The seed is idempotent; public pages read Medusa handles and variant prices, and legacy numeric URLs still resolve.
 
 - Create product types `Beat` and `Drumkit`.
 - Create the global `License` option and its three values.

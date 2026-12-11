@@ -7,7 +7,7 @@ A music producer website and beat marketplace.
 | Path | Purpose |
 |---|---|
 | `apps/storefront` | Nuxt 4 storefront and content admin |
-| `apps/backend` | Medusa v2 commerce backend (Phase 1) |
+| `apps/backend` | Medusa v2 commerce backend |
 | `packages/catalog` | Shared catalog types and fixtures |
 | `docs/` | Architecture, migration, and deployment docs |
 
@@ -29,6 +29,13 @@ pnpm db:migrate
 pnpm dev
 ```
 
+If Windows has reserved port 3000 (check `netsh interface ipv4 show excludedportrange protocol=tcp`), Nuxt picks the next free port. Start Caddy with the same port so `musiclist.localhost` still reaches the storefront:
+
+```powershell
+$env:STOREFRONT_PORT = "3050"
+caddy start --config Caddyfile
+```
+
 ## Scripts
 
 | Command | Description |
@@ -45,7 +52,7 @@ pnpm dev
 | `pnpm db:generate` | Generate a module migration |
 | `pnpm db:migrate` | Run Medusa migrations and scripts |
 | `pnpm admin:user` | Create a Medusa admin user |
-| `pnpm seed` | Seed the store (Phase 2) |
+| `pnpm seed` | Seed the Medusa catalog and digital products |
 | `pnpm mock:media` | Generate missing mock media |
 | `pnpm mock:media:force` | Regenerate all mock media |
 
