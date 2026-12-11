@@ -93,8 +93,14 @@ function beatBasicPrice(track: Beat): string | null {
 <template>
   <div class="min-h-screen bg-ink pb-20 pt-[60px] text-paper">
     <StoreContainer class="py-10 md:py-16">
-      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
-        <NuxtLink to="/" class="transition-colors duration-150 hover:text-paper">Home</NuxtLink>
+      <nav
+        aria-label="Breadcrumb"
+        class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke"
+      >
+        <NuxtLink
+          to="/"
+          class="transition-colors duration-150 hover:text-paper"
+        >Home</NuxtLink>
         <span aria-hidden="true">/</span>
         <span class="text-paper/70">Beats</span>
       </nav>
@@ -122,13 +128,17 @@ function beatBasicPrice(track: Beat): string | null {
               </dd>
             </div>
             <div>
-              <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Basic from</dt>
+              <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
+                Basic from
+              </dt>
               <dd class="mt-1 font-display text-2xl leading-none text-paper">
                 {{ basicPrice ? `$${basicPrice}` : "—" }}
               </dd>
             </div>
             <div>
-              <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Preview</dt>
+              <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
+                Preview
+              </dt>
               <dd class="mt-1 font-display text-2xl leading-none text-paper">
                 On demand
               </dd>
@@ -139,7 +149,11 @@ function beatBasicPrice(track: Beat): string | null {
 
       <div class="mt-6 flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
         <label class="flex w-full max-w-[380px] items-center gap-3 border border-white/20 bg-ink-2 px-3">
-          <Icon name="lucide:search" class="size-4 shrink-0 text-smoke" aria-hidden="true" />
+          <Icon
+            name="lucide:search"
+            class="size-4 shrink-0 text-smoke"
+            aria-hidden="true"
+          />
           <span class="sr-only">Search the crate</span>
           <input
             v-model="search"
@@ -150,17 +164,29 @@ function beatBasicPrice(track: Beat): string | null {
         </label>
 
         <p class="m-0 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
-          <template v-if="searching">{{ resultCount }} {{ resultCount === 1 ? "match" : "matches" }}</template>
-          <template v-else>{{ resultCount }} cuts in the crate</template>
+          <template v-if="searching">
+            {{ resultCount }} {{ resultCount === 1 ? "match" : "matches" }}
+          </template>
+          <template v-else>
+            {{ resultCount }} cuts in the crate
+          </template>
         </p>
       </div>
 
-      <div v-if="pending && !beats.length" class="py-20 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-smoke">
+      <div
+        v-if="pending && !beats.length"
+        class="py-20 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-smoke"
+      >
         Loading the crate…
       </div>
 
-      <div v-else-if="error" class="py-20 text-center">
-        <p class="font-display text-3xl uppercase text-paper">The crate did not load.</p>
+      <div
+        v-else-if="error"
+        class="py-20 text-center"
+      >
+        <p class="font-display text-3xl uppercase text-paper">
+          The crate did not load.
+        </p>
         <button
           type="button"
           class="mt-5 h-11 border border-paper/30 px-4 font-mono text-[10px] uppercase tracking-[0.12em] text-paper hover:border-accent hover:text-accent"
@@ -170,7 +196,10 @@ function beatBasicPrice(track: Beat): string | null {
         </button>
       </div>
 
-      <div v-else-if="!beats.length && searching" class="border-b border-white/12 py-16 text-center">
+      <div
+        v-else-if="!beats.length && searching"
+        class="border-b border-white/12 py-16 text-center"
+      >
         <p class="m-0 font-display text-3xl uppercase text-paper">
           Nothing matches that search.
         </p>
@@ -183,8 +212,13 @@ function beatBasicPrice(track: Beat): string | null {
         </button>
       </div>
 
-      <div v-else-if="!beats.length" class="py-20 text-center">
-        <p class="font-display text-3xl uppercase text-paper">No beats in the crate yet.</p>
+      <div
+        v-else-if="!beats.length"
+        class="py-20 text-center"
+      >
+        <p class="font-display text-3xl uppercase text-paper">
+          No beats in the crate yet.
+        </p>
       </div>
 
       <template v-else>
@@ -207,17 +241,23 @@ function beatBasicPrice(track: Beat): string | null {
             @add="addBeat"
           />
         </div>
-
       </template>
 
-      <div v-if="meta && meta.last_page > 1" class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6">
+      <div
+        v-if="meta && meta.last_page > 1"
+        class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6"
+      >
         <button
           type="button"
           class="flex h-11 items-center gap-2 border border-paper/30 px-4 font-mono text-[9px] uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-35"
           :disabled="meta.current_page <= 1"
           @click="changePage(meta.current_page - 1)"
         >
-          <Icon name="lucide:arrow-left" class="size-3.5" aria-hidden="true" />
+          <Icon
+            name="lucide:arrow-left"
+            class="size-3.5"
+            aria-hidden="true"
+          />
           Previous
         </button>
 
@@ -232,7 +272,11 @@ function beatBasicPrice(track: Beat): string | null {
           @click="changePage(meta.current_page + 1)"
         >
           Next
-          <Icon name="lucide:arrow-right" class="size-3.5" aria-hidden="true" />
+          <Icon
+            name="lucide:arrow-right"
+            class="size-3.5"
+            aria-hidden="true"
+          />
         </button>
       </div>
 
@@ -244,7 +288,11 @@ function beatBasicPrice(track: Beat): string | null {
           <span>
             <span class="block font-display text-[1.8rem] uppercase leading-none text-paper">Drumkits</span>
           </span>
-          <Icon name="lucide:arrow-up-right" class="size-5 text-paper transition-colors duration-150 group-hover:text-accent" aria-hidden="true" />
+          <Icon
+            name="lucide:arrow-up-right"
+            class="size-5 text-paper transition-colors duration-150 group-hover:text-accent"
+            aria-hidden="true"
+          />
         </NuxtLink>
 
         <NuxtLink
@@ -254,7 +302,11 @@ function beatBasicPrice(track: Beat): string | null {
           <span>
             <span class="block font-display text-[1.8rem] uppercase leading-none text-paper">Studio notes</span>
           </span>
-          <Icon name="lucide:arrow-up-right" class="size-5 text-paper transition-colors duration-150 group-hover:text-accent" aria-hidden="true" />
+          <Icon
+            name="lucide:arrow-up-right"
+            class="size-5 text-paper transition-colors duration-150 group-hover:text-accent"
+            aria-hidden="true"
+          />
         </NuxtLink>
       </div>
     </StoreContainer>

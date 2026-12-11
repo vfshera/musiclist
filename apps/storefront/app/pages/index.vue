@@ -163,7 +163,10 @@ async function sendMsg() {
 
 <template>
   <div class="bg-ink text-paper">
-    <section id="hero" class="relative overflow-hidden border-b border-white/15 pt-[60px]">
+    <section
+      id="hero"
+      class="relative overflow-hidden border-b border-white/15 pt-[60px]"
+    >
       <StoreContainer class="grid gap-12 py-10 md:grid-cols-[1.08fr_0.92fr] md:items-center md:py-14 lg:gap-16 lg:py-16">
         <div>
           <h1 class="reveal reveal-1 mt-0 font-display text-[clamp(3.15rem,7.6vw,6.6rem)] uppercase leading-[0.86] tracking-[0.005em] text-paper">
@@ -182,7 +185,11 @@ async function sendMsg() {
               class="flex h-12 items-center gap-2.5 bg-accent px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors duration-150 hover:bg-paper focus-visible:outline-paper"
               @click="toggleFeatured"
             >
-              <Icon :name="featuredPlaying ? 'lucide:pause' : 'lucide:play'" class="size-4" aria-hidden="true" />
+              <Icon
+                :name="featuredPlaying ? 'lucide:pause' : 'lucide:play'"
+                class="size-4"
+                aria-hidden="true"
+              />
               {{ featuredAction }}
             </button>
 
@@ -191,25 +198,35 @@ async function sendMsg() {
               class="flex h-12 items-center gap-2.5 border border-paper/30 px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
             >
               Shop the crate
-              <Icon name="lucide:arrow-down" class="size-4" aria-hidden="true" />
+              <Icon
+                name="lucide:arrow-down"
+                class="size-4"
+                aria-hidden="true"
+              />
             </a>
           </div>
 
           <dl class="reveal reveal-4 mt-10 grid max-w-[430px] grid-cols-3 gap-4 border-t border-white/15 pt-5">
             <div>
-              <dt class="font-mono text-[8px] uppercase tracking-[0.16em] text-smoke">In the crate</dt>
+              <dt class="font-mono text-[8px] uppercase tracking-[0.16em] text-smoke">
+                In the crate
+              </dt>
               <dd class="mt-1 font-display text-3xl leading-none text-paper">
                 {{ String(beats.length).padStart(2, "0") }}
               </dd>
             </div>
             <div>
-              <dt class="font-mono text-[8px] uppercase tracking-[0.16em] text-smoke">Kits</dt>
+              <dt class="font-mono text-[8px] uppercase tracking-[0.16em] text-smoke">
+                Kits
+              </dt>
               <dd class="mt-1 font-display text-3xl leading-none text-paper">
                 {{ String(drumkits.length).padStart(2, "0") }}
               </dd>
             </div>
             <div>
-              <dt class="font-mono text-[8px] uppercase tracking-[0.16em] text-smoke">Basic license</dt>
+              <dt class="font-mono text-[8px] uppercase tracking-[0.16em] text-smoke">
+                Basic license
+              </dt>
               <dd class="mt-1 font-display text-3xl leading-none text-paper">
                 {{ basicPrice ? `$${basicPrice}` : "—" }}
               </dd>
@@ -217,8 +234,15 @@ async function sendMsg() {
           </dl>
         </div>
 
-        <div v-if="featured" class="reveal reveal-3 w-full max-w-[340px] justify-self-center md:max-w-[400px] md:justify-self-end">
-          <BeatSleeve :beat="featured" :price="beatBasicPrice(featured)" eager />
+        <div
+          v-if="featured"
+          class="reveal reveal-3 w-full max-w-[340px] justify-self-center md:max-w-[400px] md:justify-self-end"
+        >
+          <BeatSleeve
+            :beat="featured"
+            :price="beatBasicPrice(featured)"
+            eager
+          />
         </div>
         <div
           v-else
@@ -231,18 +255,28 @@ async function sendMsg() {
         <StoreContainer class="flex flex-wrap items-center justify-between gap-3 py-3 font-mono text-[8px] uppercase tracking-[0.16em] text-smoke">
           <span>Press play. The player stays with you.</span>
           <span class="hidden sm:block">One producer / Direct / No middleman</span>
-          <a href="#beats" class="text-paper/60 transition-colors duration-150 hover:text-accent">
+          <a
+            href="#beats"
+            class="text-paper/60 transition-colors duration-150 hover:text-accent"
+          >
             01 — The crate &darr;
           </a>
         </StoreContainer>
       </div>
     </section>
 
-    <section id="beats" aria-labelledby="crate-title" class="border-b border-white/15">
+    <section
+      id="beats"
+      aria-labelledby="crate-title"
+      class="border-b border-white/15"
+    >
       <StoreContainer class="py-14 md:py-20">
         <div class="flex flex-col gap-6 border-b border-white/15 pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h2 id="crate-title" class="mt-0 font-display text-[clamp(2.4rem,5.2vw,4.2rem)] uppercase leading-[0.9] text-paper">
+            <h2
+              id="crate-title"
+              class="mt-0 font-display text-[clamp(2.4rem,5.2vw,4.2rem)] uppercase leading-[0.9] text-paper"
+            >
               Eight beats. No filler.
             </h2>
           </div>
@@ -256,16 +290,26 @@ async function sendMsg() {
               class="inline-flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:text-accent"
             >
               All beats
-              <Icon name="lucide:arrow-up-right" class="size-3" aria-hidden="true" />
+              <Icon
+                name="lucide:arrow-up-right"
+                class="size-3"
+                aria-hidden="true"
+              />
             </NuxtLink>
           </div>
         </div>
 
-        <div v-if="pending && !beats.length" class="py-16 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-smoke">
+        <div
+          v-if="pending && !beats.length"
+          class="py-16 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-smoke"
+        >
           Loading the crate…
         </div>
 
-        <div v-else class="mt-2">
+        <div
+          v-else
+          class="mt-2"
+        >
           <div class="hidden border-b border-white/10 pb-2 font-mono text-[8px] uppercase tracking-[0.18em] text-smoke md:grid md:grid-cols-[44px_52px_minmax(0,1fr)_150px_180px] md:gap-4 xl:grid-cols-[44px_52px_minmax(0,1fr)_150px_180px_180px]">
             <span aria-hidden="true" />
             <span aria-hidden="true" />
@@ -291,7 +335,11 @@ async function sendMsg() {
             class="inline-flex h-12 items-center justify-between gap-6 border border-paper/30 px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
           >
             Browse the full catalog
-            <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+            <Icon
+              name="lucide:arrow-right"
+              class="size-4"
+              aria-hidden="true"
+            />
           </NuxtLink>
           <p class="m-0 font-mono text-[9px] uppercase tracking-[0.1em] text-smoke">
             Basic licenses {{ basicPrice ? `from $${basicPrice}` : "available at checkout" }}
@@ -300,11 +348,18 @@ async function sendMsg() {
       </StoreContainer>
     </section>
 
-    <section id="drumkits" aria-labelledby="kits-title" class="border-b border-white/15">
+    <section
+      id="drumkits"
+      aria-labelledby="kits-title"
+      class="border-b border-white/15"
+    >
       <StoreContainer class="py-14 md:py-20">
         <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 id="kits-title" class="mt-0 font-display text-[clamp(2.4rem,5.2vw,4.2rem)] uppercase leading-[0.9] text-paper">
+            <h2
+              id="kits-title"
+              class="mt-0 font-display text-[clamp(2.4rem,5.2vw,4.2rem)] uppercase leading-[0.9] text-paper"
+            >
               Kits for the next take.
             </h2>
           </div>
@@ -314,7 +369,11 @@ async function sendMsg() {
             class="inline-flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:text-accent"
           >
             All drumkits
-            <Icon name="lucide:arrow-up-right" class="size-3" aria-hidden="true" />
+            <Icon
+              name="lucide:arrow-up-right"
+              class="size-3"
+              aria-hidden="true"
+            />
           </NuxtLink>
         </div>
 
@@ -333,10 +392,17 @@ async function sendMsg() {
       </StoreContainer>
     </section>
 
-    <section id="front-blogs" aria-labelledby="notes-title" class="border-b border-white/15">
+    <section
+      id="front-blogs"
+      aria-labelledby="notes-title"
+      class="border-b border-white/15"
+    >
       <StoreContainer class="py-14 md:py-20">
         <div class="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-16">
-          <div v-if="note" class="relative">
+          <div
+            v-if="note"
+            class="relative"
+          >
             <div class="relative overflow-hidden border border-white/15">
               <img
                 :src="note.image"
@@ -354,7 +420,10 @@ async function sendMsg() {
           </div>
 
           <div>
-            <h2 id="notes-title" class="mt-0 font-display text-[clamp(2.4rem,5.2vw,4.2rem)] uppercase leading-[0.9] text-paper">
+            <h2
+              id="notes-title"
+              class="mt-0 font-display text-[clamp(2.4rem,5.2vw,4.2rem)] uppercase leading-[0.9] text-paper"
+            >
               From the booth, on paper.
             </h2>
 
@@ -376,7 +445,11 @@ async function sendMsg() {
                   class="mt-6 inline-flex h-12 items-center gap-2 border border-paper/30 px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
                 >
                   Read the note
-                  <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+                  <Icon
+                    name="lucide:arrow-right"
+                    class="size-4"
+                    aria-hidden="true"
+                  />
                 </NuxtLink>
               </div>
             </template>
@@ -385,11 +458,18 @@ async function sendMsg() {
       </StoreContainer>
     </section>
 
-    <section id="contact" aria-labelledby="close-title" class="on-paper bg-paper text-ink">
+    <section
+      id="contact"
+      aria-labelledby="close-title"
+      class="on-paper bg-paper text-ink"
+    >
       <StoreContainer class="py-14 md:py-20">
         <div class="flex flex-col gap-5 border-b border-ink/20 pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h2 id="close-title" class="mt-0 max-w-[13ch] font-display text-[clamp(2.5rem,5.6vw,4.8rem)] uppercase leading-[0.88] text-ink">
+            <h2
+              id="close-title"
+              class="mt-0 max-w-[13ch] font-display text-[clamp(2.5rem,5.6vw,4.8rem)] uppercase leading-[0.88] text-ink"
+            >
               Get on the list. Or send a brief.
             </h2>
           </div>
@@ -417,15 +497,24 @@ async function sendMsg() {
                   :key="item"
                   class="flex items-center gap-2.5 border-b border-ink/15 py-2.5 text-[0.8rem] leading-snug text-ink/70"
                 >
-                  <span class="h-1.5 w-1.5 shrink-0 bg-accent" aria-hidden="true" />
+                  <span
+                    class="h-1.5 w-1.5 shrink-0 bg-accent"
+                    aria-hidden="true"
+                  />
                   {{ item }}
                 </li>
               </ul>
             </div>
 
             <div class="mt-auto pt-7">
-              <form class="flex flex-col gap-2 sm:flex-row" @submit.prevent="subscribe">
-                <label for="newsletter-email" class="sr-only">Email address</label>
+              <form
+                class="flex flex-col gap-2 sm:flex-row"
+                @submit.prevent="subscribe"
+              >
+                <label
+                  for="newsletter-email"
+                  class="sr-only"
+                >Email address</label>
                 <input
                   id="newsletter-email"
                   v-model="newsletterMail"
@@ -453,7 +542,10 @@ async function sendMsg() {
 
           <div>
             <div class="flex items-center gap-2.5">
-              <span class="h-2.5 w-2.5 bg-ink" aria-hidden="true" />
+              <span
+                class="h-2.5 w-2.5 bg-ink"
+                aria-hidden="true"
+              />
               <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-ink/65">
                 Direct line
               </p>
@@ -463,9 +555,15 @@ async function sendMsg() {
               Send a brief.
             </h3>
 
-            <form class="mt-6 grid gap-5 sm:grid-cols-2" @submit.prevent="sendMsg">
+            <form
+              class="mt-6 grid gap-5 sm:grid-cols-2"
+              @submit.prevent="sendMsg"
+            >
               <div>
-                <label for="contact-name" class="mb-1.5 block font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/65">
+                <label
+                  for="contact-name"
+                  class="mb-1.5 block font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/65"
+                >
                   Name
                 </label>
                 <input
@@ -479,7 +577,10 @@ async function sendMsg() {
               </div>
 
               <div>
-                <label for="contact-email" class="mb-1.5 block font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/65">
+                <label
+                  for="contact-email"
+                  class="mb-1.5 block font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/65"
+                >
                   Email
                 </label>
                 <input
@@ -494,7 +595,10 @@ async function sendMsg() {
               </div>
 
               <div class="sm:col-span-2">
-                <label for="contact-subject" class="mb-1.5 block font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/65">
+                <label
+                  for="contact-subject"
+                  class="mb-1.5 block font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/65"
+                >
                   Subject
                 </label>
                 <input
@@ -507,7 +611,10 @@ async function sendMsg() {
               </div>
 
               <div class="sm:col-span-2">
-                <label for="contact-message" class="mb-1.5 block font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/65">
+                <label
+                  for="contact-message"
+                  class="mb-1.5 block font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-ink/65"
+                >
                   Message
                 </label>
                 <textarea
@@ -530,7 +637,11 @@ async function sendMsg() {
                   :disabled="contactPending"
                 >
                   {{ contactPending ? "Sending…" : "Send the brief" }}
-                  <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
+                  <Icon
+                    name="lucide:arrow-up-right"
+                    class="size-4"
+                    aria-hidden="true"
+                  />
                 </button>
               </div>
             </form>

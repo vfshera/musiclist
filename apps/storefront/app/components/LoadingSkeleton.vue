@@ -3,7 +3,10 @@ withDefaults(defineProps<{ rows?: number }>(), { rows: 5 });
 </script>
 
 <template>
-  <div class="py-2" aria-hidden="true">
+  <div
+    class="py-2"
+    aria-hidden="true"
+  >
     <div
       v-for="row in rows"
       :key="row"

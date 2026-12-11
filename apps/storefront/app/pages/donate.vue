@@ -73,8 +73,14 @@ async function donateVia(processor: DonationProcessor) {
 <template>
   <div class="min-h-screen bg-ink pb-20 pt-[60px] text-paper">
     <StoreContainer class="py-10 md:py-16">
-      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
-        <NuxtLink to="/" class="transition-colors duration-150 hover:text-paper">Home</NuxtLink>
+      <nav
+        aria-label="Breadcrumb"
+        class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke"
+      >
+        <NuxtLink
+          to="/"
+          class="transition-colors duration-150 hover:text-paper"
+        >Home</NuxtLink>
         <span aria-hidden="true">/</span>
         <span class="text-paper/70">Donate</span>
       </nav>
@@ -96,8 +102,12 @@ async function donateVia(processor: DonationProcessor) {
 
       <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16">
         <div class="border border-white/15 bg-ink-2 p-5 md:p-6">
-          <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">Donation</p>
-          <h2 class="mt-3 font-display text-[2.2rem] uppercase leading-none text-paper">Leave a tip</h2>
+          <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">
+            Donation
+          </p>
+          <h2 class="mt-3 font-display text-[2.2rem] uppercase leading-none text-paper">
+            Leave a tip
+          </h2>
           <p class="mt-4 max-w-[40ch] text-sm leading-relaxed text-paper/65">
             Choose an amount, add your details, then pick a payment method. Minimum donation is $2.
           </p>
@@ -119,9 +129,15 @@ async function donateVia(processor: DonationProcessor) {
         </div>
 
         <div class="min-w-0">
-          <form class="space-y-5" @submit.prevent>
+          <form
+            class="space-y-5"
+            @submit.prevent
+          >
             <div>
-              <label for="amount" class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-smoke">
+              <label
+                for="amount"
+                class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-smoke"
+              >
                 Amount (USD $)
               </label>
               <input
@@ -139,7 +155,10 @@ async function donateVia(processor: DonationProcessor) {
             </div>
 
             <div>
-              <label for="email" class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-smoke">
+              <label
+                for="email"
+                class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-smoke"
+              >
                 Email
               </label>
               <input
@@ -156,7 +175,10 @@ async function donateVia(processor: DonationProcessor) {
             </div>
 
             <div>
-              <label for="phone" class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-smoke">
+              <label
+                for="phone"
+                class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-smoke"
+              >
                 M-PESA No.
               </label>
               <input

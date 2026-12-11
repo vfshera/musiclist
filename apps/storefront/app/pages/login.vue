@@ -71,9 +71,15 @@ async function submit() {
       <span class="font-mono text-[11px] text-paper/85">{{ demoCredentials.password }}</span>
     </p>
 
-    <form class="mt-8 space-y-5" @submit.prevent="submit">
+    <form
+      class="mt-8 space-y-5"
+      @submit.prevent="submit"
+    >
       <div>
-        <label for="login-email" class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-smoke">Email</label>
+        <label
+          for="login-email"
+          class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-smoke"
+        >Email</label>
         <input
           id="login-email"
           v-model="email"
@@ -85,7 +91,10 @@ async function submit() {
       </div>
 
       <div>
-        <label for="login-password" class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-smoke">Password</label>
+        <label
+          for="login-password"
+          class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-smoke"
+        >Password</label>
         <input
           id="login-password"
           v-model="password"
@@ -106,7 +115,10 @@ async function submit() {
     </form>
 
     <div class="mt-6 flex items-center justify-between gap-4 border-t border-white/10 pt-4">
-      <NuxtLink to="/" class="font-mono text-[9px] uppercase tracking-[0.12em] text-paper/60 transition-colors duration-150 hover:text-accent">
+      <NuxtLink
+        to="/"
+        class="font-mono text-[9px] uppercase tracking-[0.12em] text-paper/60 transition-colors duration-150 hover:text-accent"
+      >
         Back to store
       </NuxtLink>
       <span class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">{{ site.name }}</span>

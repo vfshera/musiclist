@@ -58,8 +58,14 @@ onBeforeUnmount(() => {
           :alt="`${label} preview`"
         >
       </div>
-      <div v-else-if="shownUrl" class="flex items-center gap-[0.4rem] text-[0.9rem] text-[#555]">
-        <Icon name="lucide:music" aria-hidden="true" />
+      <div
+        v-else-if="shownUrl"
+        class="flex items-center gap-[0.4rem] text-[0.9rem] text-[#555]"
+      >
+        <Icon
+          name="lucide:music"
+          aria-hidden="true"
+        />
         <span>{{ fileName || 'Current file' }}</span>
       </div>
 
@@ -79,11 +85,19 @@ onBeforeUnmount(() => {
         >
           Remove
         </button>
-        <span v-if="fileName" class="text-[0.85rem] text-[#777]">{{ fileName }}</span>
+        <span
+          v-if="fileName"
+          class="text-[0.85rem] text-[#777]"
+        >{{ fileName }}</span>
       </div>
     </div>
 
-    <p v-if="hint" class="mt-[0.35rem] mb-0 text-[0.8rem] text-[#888]">{{ hint }}</p>
+    <p
+      v-if="hint"
+      class="mt-[0.35rem] mb-0 text-[0.8rem] text-[#888]"
+    >
+      {{ hint }}
+    </p>
 
     <input
       ref="input"

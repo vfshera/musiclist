@@ -92,35 +92,79 @@ async function savePrice(id: number) {
   <div class="flex w-full justify-center py-4">
     <div class="flex min-h-[80vh] w-[98%] flex-col rounded-[10px] bg-white">
       <div class="flex flex-wrap items-center justify-between gap-4 border-b-[3px] border-[#11111155] px-3 py-3">
-        <h3 class="mb-2 text-[1.75rem] font-medium leading-tight">Beats</h3>
-        <SearchInput v-model="search" placeholder="Search Beats ..." />
+        <h3 class="mb-2 text-[1.75rem] font-medium leading-tight">
+          Beats
+        </h3>
+        <SearchInput
+          v-model="search"
+          placeholder="Search Beats ..."
+        />
         <div class="flex gap-2">
           <button
             class="inline-flex cursor-pointer items-center rounded-full border-0 bg-[#007bff] px-4 py-2 text-sm font-semibold text-white"
             @click="addOpen = true"
           >
-            <Icon name="lucide:pencil" class="mr-2" aria-hidden="true" />NEW
+            <Icon
+              name="lucide:pencil"
+              class="mr-2"
+              aria-hidden="true"
+            />NEW
           </button>
           <button
             class="inline-flex cursor-pointer items-center rounded-full border-0 bg-[#28a745] px-4 py-2 text-sm font-semibold text-white"
             aria-label="Edit license prices"
             @click="licenseOpen = true"
           >
-            <Icon name="lucide:dollar-sign" class="mr-2" aria-hidden="true" />
+            <Icon
+              name="lucide:dollar-sign"
+              class="mr-2"
+              aria-hidden="true"
+            />
           </button>
         </div>
       </div>
 
       <div class="flex flex-1 flex-col bg-[#ebecf1] px-3 pt-3">
-        <div id="labels" class="my-[2px] hidden rounded-[3px] bg-[#c6c8ca22] p-[3px] font-bold md:flex md:flex-wrap">
-          <div id="cover" class="w-full md:w-1/12">COVER</div>
-          <div id="title" class="w-full md:w-4/12">TITLE</div>
-          <div id="bpm" class="w-full md:w-2/12">BPM &amp; KEY</div>
-          <div id="actions" class="w-full md:w-4/12 text-center">TAGS</div>
-          <div id="price" class="w-full md:w-1/12 text-center">LICENSE</div>
+        <div
+          id="labels"
+          class="my-[2px] hidden rounded-[3px] bg-[#c6c8ca22] p-[3px] font-bold md:flex md:flex-wrap"
+        >
+          <div
+            id="cover"
+            class="w-full md:w-1/12"
+          >
+            COVER
+          </div>
+          <div
+            id="title"
+            class="w-full md:w-4/12"
+          >
+            TITLE
+          </div>
+          <div
+            id="bpm"
+            class="w-full md:w-2/12"
+          >
+            BPM &amp; KEY
+          </div>
+          <div
+            id="actions"
+            class="w-full md:w-4/12 text-center"
+          >
+            TAGS
+          </div>
+          <div
+            id="price"
+            class="w-full md:w-1/12 text-center"
+          >
+            LICENSE
+          </div>
         </div>
 
-        <LoadingSkeleton v-if="pending" :rows="6" />
+        <LoadingSkeleton
+          v-if="pending"
+          :rows="6"
+        />
 
         <template v-else>
           <button
@@ -155,11 +199,20 @@ async function savePrice(id: number) {
               </span>
             </div>
             <div class="w-full text-center md:w-1/12">
-              <p v-if="!track.isPaid" class="m-0 h-[20%] text-center text-[13px]">
+              <p
+                v-if="!track.isPaid"
+                class="m-0 h-[20%] text-center text-[13px]"
+              >
                 <span class="text-xl">FREE</span>
               </p>
-              <p v-else class="m-0 h-[20%] text-center text-[13px] text-[#111]">
-                <Icon name="lucide:lock" aria-hidden="true" />
+              <p
+                v-else
+                class="m-0 h-[20%] text-center text-[13px] text-[#111]"
+              >
+                <Icon
+                  name="lucide:lock"
+                  aria-hidden="true"
+                />
                 <span class="text-xl">
                   ${{ catalog.basicPrice?.amount ?? '—' }}
                 </span>
@@ -186,7 +239,10 @@ async function savePrice(id: number) {
       </div>
     </div>
 
-    <BaseModal v-model:open="licenseOpen" title="License">
+    <BaseModal
+      v-model:open="licenseOpen"
+      title="License"
+    >
       <div
         v-for="price in catalog.prices"
         :key="price.id"
@@ -194,7 +250,10 @@ async function savePrice(id: number) {
       >
         <span class="w-full md:w-4/12">{{ price.name }}</span>
         <span class="w-full md:w-2/12">${{ price.amount }}</span>
-        <label class="sr-only" :for="`price-${price.id}`">New price</label>
+        <label
+          class="sr-only"
+          :for="`price-${price.id}`"
+        >New price</label>
         <input
           :id="`price-${price.id}`"
           v-model="newPriceAmount"
@@ -213,17 +272,29 @@ async function savePrice(id: number) {
       </div>
     </BaseModal>
 
-    <BaseModal v-model:open="addOpen" title="Add Beat" size="lg">
+    <BaseModal
+      v-model:open="addOpen"
+      title="Add Beat"
+      size="lg"
+    >
       <BeatForm
         :submitting="submitting"
         submit-label="Post"
         @submit="createNew"
       >
         <template #actions="{ submitting: busy }">
-          <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white" @click="addOpen = false">
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white"
+            @click="addOpen = false"
+          >
             Cancel
           </button>
-          <button type="submit" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white" :disabled="busy">
+          <button
+            type="submit"
+            class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white"
+            :disabled="busy"
+          >
             {{ busy ? 'Posting...' : 'Post' }}
           </button>
         </template>

@@ -43,8 +43,14 @@ function changePage(next: number) {
 <template>
   <div class="min-h-screen bg-ink pb-20 pt-[60px] text-paper">
     <StoreContainer class="py-10 md:py-16">
-      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
-        <NuxtLink to="/" class="transition-colors duration-150 hover:text-paper">Home</NuxtLink>
+      <nav
+        aria-label="Breadcrumb"
+        class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke"
+      >
+        <NuxtLink
+          to="/"
+          class="transition-colors duration-150 hover:text-paper"
+        >Home</NuxtLink>
         <span aria-hidden="true">/</span>
         <span class="text-paper/70">Notes</span>
       </nav>
@@ -67,12 +73,20 @@ function changePage(next: number) {
         </div>
       </div>
 
-      <div v-if="pending && !notes.length" class="py-20 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-smoke">
+      <div
+        v-if="pending && !notes.length"
+        class="py-20 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-smoke"
+      >
         Reading the archive…
       </div>
 
-      <div v-else-if="error" class="py-20 text-center">
-        <p class="font-display text-3xl uppercase text-paper">The archive did not load.</p>
+      <div
+        v-else-if="error"
+        class="py-20 text-center"
+      >
+        <p class="font-display text-3xl uppercase text-paper">
+          The archive did not load.
+        </p>
         <button
           type="button"
           class="mt-5 h-11 border border-paper/30 px-4 font-mono text-[10px] uppercase tracking-[0.12em] text-paper hover:border-accent hover:text-accent"
@@ -82,13 +96,26 @@ function changePage(next: number) {
         </button>
       </div>
 
-      <div v-else-if="!notes.length" class="py-20 text-center">
-        <p class="font-display text-3xl uppercase text-paper">No notes yet.</p>
+      <div
+        v-else-if="!notes.length"
+        class="py-20 text-center"
+      >
+        <p class="font-display text-3xl uppercase text-paper">
+          No notes yet.
+        </p>
       </div>
 
       <template v-else>
-        <article v-if="featured" class="group mt-8 grid gap-6 border-b border-white/15 pb-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12">
-          <NuxtLink :to="notePath(featured)" class="relative block overflow-hidden border border-white/15" tabindex="-1" aria-hidden="true">
+        <article
+          v-if="featured"
+          class="group mt-8 grid gap-6 border-b border-white/15 pb-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12"
+        >
+          <NuxtLink
+            :to="notePath(featured)"
+            class="relative block overflow-hidden border border-white/15"
+            tabindex="-1"
+            aria-hidden="true"
+          >
             <img
               :src="featured.image"
               :alt="`${featured.title} artwork`"
@@ -107,7 +134,10 @@ function changePage(next: number) {
               <span>{{ noteDate(featured.created_at) }}</span>
             </div>
             <h2 class="mt-3 font-display text-[clamp(2.2rem,4.5vw,3.4rem)] uppercase leading-[0.92] text-paper">
-              <NuxtLink :to="notePath(featured)" class="transition-colors duration-150 hover:text-accent">
+              <NuxtLink
+                :to="notePath(featured)"
+                class="transition-colors duration-150 hover:text-accent"
+              >
                 {{ featured.title }}
               </NuxtLink>
             </h2>
@@ -119,12 +149,19 @@ function changePage(next: number) {
               class="mt-6 inline-flex h-12 items-center gap-2 border border-paper/30 px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
             >
               Read the note
-              <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+              <Icon
+                name="lucide:arrow-right"
+                class="size-4"
+                aria-hidden="true"
+              />
             </NuxtLink>
           </div>
         </article>
 
-        <div v-if="rest.length" class="mt-2">
+        <div
+          v-if="rest.length"
+          class="mt-2"
+        >
           <div class="hidden border-b border-white/10 pb-2 font-mono text-[8px] uppercase tracking-[0.18em] text-smoke md:grid md:grid-cols-[56px_130px_minmax(0,1fr)_auto] md:gap-4">
             <span>No.</span>
             <span>Filed</span>
@@ -156,20 +193,31 @@ function changePage(next: number) {
             </span>
 
             <span class="hidden h-10 w-10 items-center justify-center border border-white/15 text-paper transition-colors duration-150 group-hover:border-accent group-hover:text-accent md:flex">
-              <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
+              <Icon
+                name="lucide:arrow-up-right"
+                class="size-4"
+                aria-hidden="true"
+              />
             </span>
           </NuxtLink>
         </div>
       </template>
 
-      <div v-if="meta && meta.last_page > 1" class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6">
+      <div
+        v-if="meta && meta.last_page > 1"
+        class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6"
+      >
         <button
           type="button"
           class="flex h-11 items-center gap-2 border border-paper/30 px-4 font-mono text-[9px] uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-35"
           :disabled="meta.current_page <= 1"
           @click="changePage(meta.current_page - 1)"
         >
-          <Icon name="lucide:arrow-left" class="size-3.5" aria-hidden="true" />
+          <Icon
+            name="lucide:arrow-left"
+            class="size-3.5"
+            aria-hidden="true"
+          />
           Previous
         </button>
 
@@ -184,7 +232,11 @@ function changePage(next: number) {
           @click="changePage(meta.current_page + 1)"
         >
           Next
-          <Icon name="lucide:arrow-right" class="size-3.5" aria-hidden="true" />
+          <Icon
+            name="lucide:arrow-right"
+            class="size-3.5"
+            aria-hidden="true"
+          />
         </button>
       </div>
 
@@ -196,7 +248,11 @@ function changePage(next: number) {
           <span>
             <span class="block font-display text-[1.8rem] uppercase leading-none text-paper">Beats</span>
           </span>
-          <Icon name="lucide:arrow-up-right" class="size-5 text-paper transition-colors duration-150 group-hover:text-accent" aria-hidden="true" />
+          <Icon
+            name="lucide:arrow-up-right"
+            class="size-5 text-paper transition-colors duration-150 group-hover:text-accent"
+            aria-hidden="true"
+          />
         </NuxtLink>
 
         <NuxtLink
@@ -206,7 +262,11 @@ function changePage(next: number) {
           <span>
             <span class="block font-display text-[1.8rem] uppercase leading-none text-paper">Drumkits</span>
           </span>
-          <Icon name="lucide:arrow-up-right" class="size-5 text-paper transition-colors duration-150 group-hover:text-accent" aria-hidden="true" />
+          <Icon
+            name="lucide:arrow-up-right"
+            class="size-5 text-paper transition-colors duration-150 group-hover:text-accent"
+            aria-hidden="true"
+          />
         </NuxtLink>
       </div>
     </StoreContainer>

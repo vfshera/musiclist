@@ -21,7 +21,10 @@ function clear() {
 
 <template>
   <div class="relative w-full max-w-[360px]">
-    <label :for="id" class="sr-only">{{ label }}</label>
+    <label
+      :for="id"
+      class="sr-only"
+    >{{ label }}</label>
     <Icon
       name="lucide:search"
       class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base text-[#868686]"

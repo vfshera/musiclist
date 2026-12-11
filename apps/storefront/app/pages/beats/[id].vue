@@ -170,11 +170,23 @@ function relatedBasicPrice(track: Beat): string | null {
 
 <template>
   <div class="min-h-screen bg-ink pb-16 pt-[60px] text-paper">
-    <StoreContainer v-if="beat" class="py-8 md:py-12">
-      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
-        <NuxtLink to="/" class="transition-colors duration-150 hover:text-paper">Home</NuxtLink>
+    <StoreContainer
+      v-if="beat"
+      class="py-8 md:py-12"
+    >
+      <nav
+        aria-label="Breadcrumb"
+        class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke"
+      >
+        <NuxtLink
+          to="/"
+          class="transition-colors duration-150 hover:text-paper"
+        >Home</NuxtLink>
         <span aria-hidden="true">/</span>
-        <NuxtLink to="/beats" class="transition-colors duration-150 hover:text-paper">Beats</NuxtLink>
+        <NuxtLink
+          to="/beats"
+          class="transition-colors duration-150 hover:text-paper"
+        >Beats</NuxtLink>
         <span aria-hidden="true">/</span>
         <span class="text-paper/70">{{ catalogNo }}</span>
       </nav>
@@ -206,9 +218,15 @@ function relatedBasicPrice(track: Beat): string | null {
 
           <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-white/15 py-3 font-mono text-[10px] uppercase tracking-[0.1em] text-paper/65">
             <span>{{ beat.bpmkey }}</span>
-            <span aria-hidden="true" class="text-smoke">/</span>
+            <span
+              aria-hidden="true"
+              class="text-smoke"
+            >/</span>
             <span>{{ catalogNo }}</span>
-            <span aria-hidden="true" class="text-smoke">/</span>
+            <span
+              aria-hidden="true"
+              class="text-smoke"
+            >/</span>
             <span>{{ beat.isPaid ? "One beat / Three licenses" : "One beat / Free sampler" }}</span>
           </div>
 
@@ -227,7 +245,11 @@ function relatedBasicPrice(track: Beat): string | null {
               class="flex h-12 items-center gap-2.5 border border-paper/30 px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
               @click="togglePreview"
             >
-              <Icon :name="isPlayingCurrent ? 'lucide:pause' : 'lucide:play'" class="size-4" aria-hidden="true" />
+              <Icon
+                :name="isPlayingCurrent ? 'lucide:pause' : 'lucide:play'"
+                class="size-4"
+                aria-hidden="true"
+              />
               {{ isPlayingCurrent ? "Pause preview" : "Preview the beat" }}
             </button>
             <span class="font-mono text-[9px] uppercase tracking-[0.1em] text-smoke">
@@ -235,7 +257,10 @@ function relatedBasicPrice(track: Beat): string | null {
             </span>
           </div>
 
-          <fieldset v-if="beat.isPaid" class="mt-10 border-0 p-0">
+          <fieldset
+            v-if="beat.isPaid"
+            class="mt-10 border-0 p-0"
+          >
             <legend class="font-display text-[1.8rem] uppercase leading-none text-paper">
               Choose a license
             </legend>
@@ -286,19 +311,29 @@ function relatedBasicPrice(track: Beat): string | null {
               class="mt-4 flex h-12 w-full items-center justify-center gap-2 bg-accent px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-ink transition-colors duration-150 hover:bg-paper focus-visible:outline-paper"
               @click="addToCrate"
             >
-              <Icon :name="inCrate ? 'lucide:refresh-cw' : 'lucide:plus'" class="size-4" aria-hidden="true" />
+              <Icon
+                :name="inCrate ? 'lucide:refresh-cw' : 'lucide:plus'"
+                class="size-4"
+                aria-hidden="true"
+              />
               {{ addLabel }}
             </button>
 
             <p class="mt-3 font-mono text-[8px] uppercase tracking-[0.12em] text-smoke">
               Need to compare rights?
-              <NuxtLink to="/terms-and-conditions" class="text-paper underline decoration-accent/60 underline-offset-4 transition-colors duration-150 hover:text-accent">
+              <NuxtLink
+                to="/terms-and-conditions"
+                class="text-paper underline decoration-accent/60 underline-offset-4 transition-colors duration-150 hover:text-accent"
+              >
                 Read the license terms
               </NuxtLink>
             </p>
           </fieldset>
 
-          <div v-else class="mt-10 border border-white/15 bg-ink-2 p-5">
+          <div
+            v-else
+            class="mt-10 border border-white/15 bg-ink-2 p-5"
+          >
             <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">
               Free sampler
             </p>
@@ -310,22 +345,40 @@ function relatedBasicPrice(track: Beat): string | null {
               class="mt-5 inline-flex h-12 items-center gap-2 border border-paper/30 px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
             >
               Browse the paid crate
-              <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+              <Icon
+                name="lucide:arrow-right"
+                class="size-4"
+                aria-hidden="true"
+              />
             </NuxtLink>
           </div>
 
-          <section aria-labelledby="beat-details" class="mt-10 border-t border-white/15 pt-6">
-            <h2 id="beat-details" class="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-smoke">
+          <section
+            aria-labelledby="beat-details"
+            class="mt-10 border-t border-white/15 pt-6"
+          >
+            <h2
+              id="beat-details"
+              class="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-smoke"
+            >
               Beat details
             </h2>
             <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
               <div>
-                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Tempo / Key</dt>
-                <dd class="mt-1 text-sm text-paper">{{ beat.bpmkey }}</dd>
+                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
+                  Tempo / Key
+                </dt>
+                <dd class="mt-1 text-sm text-paper">
+                  {{ beat.bpmkey }}
+                </dd>
               </div>
               <div>
-                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Catalog</dt>
-                <dd class="mt-1 text-sm text-paper">{{ catalogNo }}</dd>
+                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
+                  Catalog
+                </dt>
+                <dd class="mt-1 text-sm text-paper">
+                  {{ catalogNo }}
+                </dd>
               </div>
               <div>
                 <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
@@ -340,10 +393,17 @@ function relatedBasicPrice(track: Beat): string | null {
         </div>
       </div>
 
-      <section v-if="related.length" aria-labelledby="related-title" class="mt-16 border-t border-white/15 pt-10 md:mt-20">
+      <section
+        v-if="related.length"
+        aria-labelledby="related-title"
+        class="mt-16 border-t border-white/15 pt-10 md:mt-20"
+      >
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 id="related-title" class="mt-0 font-display text-[2.4rem] uppercase leading-none text-paper md:text-[3rem]">
+            <h2
+              id="related-title"
+              class="mt-0 font-display text-[2.4rem] uppercase leading-none text-paper md:text-[3rem]"
+            >
               More from the crate.
             </h2>
           </div>
@@ -352,7 +412,11 @@ function relatedBasicPrice(track: Beat): string | null {
             class="inline-flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:text-accent"
           >
             All beats
-            <Icon name="lucide:arrow-up-right" class="size-3" aria-hidden="true" />
+            <Icon
+              name="lucide:arrow-up-right"
+              class="size-3"
+              aria-hidden="true"
+            />
           </NuxtLink>
         </div>
 
@@ -369,8 +433,13 @@ function relatedBasicPrice(track: Beat): string | null {
       </section>
     </StoreContainer>
 
-    <StoreContainer v-else class="py-24 text-center">
-      <p class="font-display text-4xl uppercase text-paper">Beat not found.</p>
+    <StoreContainer
+      v-else
+      class="py-24 text-center"
+    >
+      <p class="font-display text-4xl uppercase text-paper">
+        Beat not found.
+      </p>
       <NuxtLink
         to="/beats"
         class="mt-6 inline-flex h-12 items-center border border-paper/30 px-5 font-mono text-[10px] uppercase tracking-[0.12em] text-paper"

@@ -87,7 +87,10 @@ async function remove() {
       title="Blog not found"
       message="It may have been deleted."
     >
-      <NuxtLink to="/admin/blogs" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white">Back to blogs</NuxtLink>
+      <NuxtLink
+        to="/admin/blogs"
+        class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white"
+      >Back to blogs</NuxtLink>
     </EmptyState>
 
     <template v-else>
@@ -101,7 +104,10 @@ async function remove() {
             aria-label="Go back"
             @click="router.back()"
           >
-            <Icon name="lucide:arrow-left" aria-hidden="true" />
+            <Icon
+              name="lucide:arrow-left"
+              aria-hidden="true"
+            />
           </button>
           <div class="flex gap-2">
             <button
@@ -109,36 +115,59 @@ async function remove() {
               aria-label="Edit blog"
               @click="editOpen = true"
             >
-              <Icon name="lucide:pencil" aria-hidden="true" />
+              <Icon
+                name="lucide:pencil"
+                aria-hidden="true"
+              />
             </button>
             <button
               class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[orangered] text-white transition duration-300 hover:scale-110"
               aria-label="Delete blog"
               @click="remove"
             >
-              <Icon name="lucide:trash-2" aria-hidden="true" />
+              <Icon
+                name="lucide:trash-2"
+                aria-hidden="true"
+              />
             </button>
           </div>
         </div>
-        <h3 class="m-0 rounded-b-[15px] bg-[linear-gradient(0deg,#11111156,transparent)] p-[15px] text-[1.75rem] font-medium text-white">{{ blog.title }}</h3>
+        <h3 class="m-0 rounded-b-[15px] bg-[linear-gradient(0deg,#11111156,transparent)] p-[15px] text-[1.75rem] font-medium text-white">
+          {{ blog.title }}
+        </h3>
       </div>
 
       <div class="flex min-h-[50vh] flex-col rounded-b-[15px] bg-[linear-gradient(0deg,#11111111,#ffffff77)] p-[15px]">
         <span class="inline-flex w-fit rounded-full bg-[#f8f9fa] px-3 py-1 text-sm">
-          <a :href="blog.reflink" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[#333]">
+          <a
+            :href="blog.reflink"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 text-[#333]"
+          >
             {{
               blog.reflink.length > 30
                 ? `${blog.reflink.slice(0, 30)}........`
                 : blog.reflink
             }}
-            <Icon name="lucide:globe" aria-hidden="true" />
+            <Icon
+              name="lucide:globe"
+              aria-hidden="true"
+            />
           </a>
         </span>
-        <div class="blog-body mt-[15px] min-h-[42vh] rounded-[15px] bg-white p-[15px] text-black text-sm" v-html="blog.content" />
+        <div
+          class="blog-body mt-[15px] min-h-[42vh] rounded-[15px] bg-white p-[15px] text-black text-sm"
+          v-html="blog.content"
+        />
       </div>
     </template>
 
-    <BaseModal v-model:open="editOpen" title="Edit Blog" size="lg">
+    <BaseModal
+      v-model:open="editOpen"
+      title="Edit Blog"
+      size="lg"
+    >
       <BlogForm
         v-if="blog"
         :blog="blog"
@@ -147,10 +176,18 @@ async function remove() {
         @submit="update"
       >
         <template #actions="{ submitting: busy }">
-          <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white" @click="editOpen = false">
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white"
+            @click="editOpen = false"
+          >
             Cancel
           </button>
-          <button type="submit" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white" :disabled="busy">
+          <button
+            type="submit"
+            class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white"
+            :disabled="busy"
+          >
             {{ busy ? 'Posting...' : 'Update' }}
           </button>
         </template>

@@ -64,7 +64,10 @@ function submit() {
 </script>
 
 <template>
-  <form class="p-1" @submit.prevent="submit">
+  <form
+    class="p-1"
+    @submit.prevent="submit"
+  >
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div>
         <FileInput
@@ -76,14 +79,22 @@ function submit() {
         />
 
         <div class="mb-4">
-          <label for="blog-category" class="mb-1 block text-sm font-medium text-body">Category</label>
+          <label
+            for="blog-category"
+            class="mb-1 block text-sm font-medium text-body"
+          >Category</label>
           <select
             id="blog-category"
             v-model="category"
             class="block w-full rounded border border-[#ced4da] bg-white px-3 py-2 text-body outline-none focus:border-[#80bdff]"
             required
           >
-            <option value="" disabled>Choose Category</option>
+            <option
+              value=""
+              disabled
+            >
+              Choose Category
+            </option>
             <option
               v-for="option in categories"
               :key="option.id"
@@ -97,7 +108,10 @@ function submit() {
 
       <div>
         <div class="mb-4">
-          <label for="blog-title" class="mb-1 block text-sm font-medium text-body">Blog Title</label>
+          <label
+            for="blog-title"
+            class="mb-1 block text-sm font-medium text-body"
+          >Blog Title</label>
           <input
             id="blog-title"
             v-model="title"
@@ -109,8 +123,15 @@ function submit() {
         </div>
 
         <div class="mb-4">
-          <label for="blog-link" class="mb-1 block text-sm font-medium text-body">
-            Link <Icon name="lucide:link" class="inline h-4 w-4" aria-hidden="true" />
+          <label
+            for="blog-link"
+            class="mb-1 block text-sm font-medium text-body"
+          >
+            Link <Icon
+              name="lucide:link"
+              class="inline h-4 w-4"
+              aria-hidden="true"
+            />
             <span class="ml-1 rounded bg-[#e8f4fd] px-1.5 py-0.5 text-[11px] text-[#31708f]">(optional)</span>
           </label>
           <input
@@ -132,7 +153,10 @@ function submit() {
     </div>
 
     <div class="mt-4 flex justify-end gap-2">
-      <slot name="actions" :submitting="submitting" />
+      <slot
+        name="actions"
+        :submitting="submitting"
+      />
     </div>
   </form>
 </template>

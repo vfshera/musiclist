@@ -108,11 +108,23 @@ function viewKit(item: Drumkit) {
 
 <template>
   <div class="min-h-screen bg-ink pb-16 pt-[60px] text-paper">
-    <StoreContainer v-if="kit" class="py-8 md:py-12">
-      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
-        <NuxtLink to="/" class="transition-colors duration-150 hover:text-paper">Home</NuxtLink>
+    <StoreContainer
+      v-if="kit"
+      class="py-8 md:py-12"
+    >
+      <nav
+        aria-label="Breadcrumb"
+        class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke"
+      >
+        <NuxtLink
+          to="/"
+          class="transition-colors duration-150 hover:text-paper"
+        >Home</NuxtLink>
         <span aria-hidden="true">/</span>
-        <NuxtLink to="/kits" class="transition-colors duration-150 hover:text-paper">Drumkits</NuxtLink>
+        <NuxtLink
+          to="/kits"
+          class="transition-colors duration-150 hover:text-paper"
+        >Drumkits</NuxtLink>
         <span aria-hidden="true">/</span>
         <span class="text-paper/70">{{ catalogNo }}</span>
       </nav>
@@ -127,7 +139,10 @@ function viewKit(item: Drumkit) {
                 class="h-full w-full object-cover"
                 loading="eager"
               >
-              <span class="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.22)_0%,transparent_45%,rgba(17,17,17,0.55)_100%)]" aria-hidden="true" />
+              <span
+                class="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.22)_0%,transparent_45%,rgba(17,17,17,0.55)_100%)]"
+                aria-hidden="true"
+              />
 
               <span class="absolute left-4 top-4 bg-paper px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-ink">
                 {{ catalogNo }}
@@ -187,9 +202,15 @@ function viewKit(item: Drumkit) {
 
           <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-white/15 py-3 font-mono text-[10px] uppercase tracking-[0.1em] text-paper/65">
             <span>{{ kit.type }}</span>
-            <span aria-hidden="true" class="text-smoke">/</span>
+            <span
+              aria-hidden="true"
+              class="text-smoke"
+            >/</span>
             <span>{{ catalogNo }}</span>
-            <span aria-hidden="true" class="text-smoke">/</span>
+            <span
+              aria-hidden="true"
+              class="text-smoke"
+            >/</span>
             <span>{{ kit.isFree ? "Free download" : "One pack / One price" }}</span>
           </div>
 
@@ -203,7 +224,11 @@ function viewKit(item: Drumkit) {
               class="flex h-12 items-center gap-2.5 border border-paper/30 px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
               @click="togglePreview"
             >
-              <Icon :name="isPlayingCurrent ? 'lucide:pause' : 'lucide:play'" class="size-4" aria-hidden="true" />
+              <Icon
+                :name="isPlayingCurrent ? 'lucide:pause' : 'lucide:play'"
+                class="size-4"
+                aria-hidden="true"
+              />
               {{ isPlayingCurrent ? "Pause preview" : "Preview the kit" }}
             </button>
 
@@ -213,7 +238,11 @@ function viewKit(item: Drumkit) {
               :disabled="mounted && cart.pending"
               @click="addKit"
             >
-              <Icon :name="inCrate ? 'lucide:check' : 'lucide:plus'" class="size-4" aria-hidden="true" />
+              <Icon
+                :name="inCrate ? 'lucide:check' : 'lucide:plus'"
+                class="size-4"
+                aria-hidden="true"
+              />
               {{ inCrate ? "In your crate" : kit.isFree ? "Claim free kit" : `Add to crate — ${kit.dprice}` }}
             </button>
           </div>
@@ -224,28 +253,52 @@ function viewKit(item: Drumkit) {
               : "The sample plays in the docked player. The full pack is added to your crate." }}
           </p>
 
-          <section aria-labelledby="kit-details" class="mt-10 border-t border-white/15 pt-6">
-            <h2 id="kit-details" class="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-smoke">
+          <section
+            aria-labelledby="kit-details"
+            class="mt-10 border-t border-white/15 pt-6"
+          >
+            <h2
+              id="kit-details"
+              class="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-smoke"
+            >
               Pack details
             </h2>
             <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
               <div>
-                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Style</dt>
-                <dd class="mt-1 text-sm text-paper">{{ kit.type }}</dd>
+                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
+                  Style
+                </dt>
+                <dd class="mt-1 text-sm text-paper">
+                  {{ kit.type }}
+                </dd>
               </div>
               <div>
-                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Catalog</dt>
-                <dd class="mt-1 text-sm text-paper">{{ catalogNo }}</dd>
+                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
+                  Catalog
+                </dt>
+                <dd class="mt-1 text-sm text-paper">
+                  {{ catalogNo }}
+                </dd>
               </div>
               <div>
-                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Price</dt>
-                <dd class="mt-1 text-sm text-paper">{{ kit.dprice }}</dd>
+                <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
+                  Price
+                </dt>
+                <dd class="mt-1 text-sm text-paper">
+                  {{ kit.dprice }}
+                </dd>
               </div>
             </dl>
           </section>
 
-          <section aria-labelledby="kit-process" class="mt-8 border-t border-white/15 pt-6">
-            <h2 id="kit-process" class="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-smoke">
+          <section
+            aria-labelledby="kit-process"
+            class="mt-8 border-t border-white/15 pt-6"
+          >
+            <h2
+              id="kit-process"
+              class="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-smoke"
+            >
               How it moves
             </h2>
             <ol class="m-0 mt-4 list-none space-y-3 p-0">
@@ -258,8 +311,12 @@ function viewKit(item: Drumkit) {
               <li class="flex gap-4 border-b border-white/10 pb-3">
                 <span class="font-mono text-[10px] font-semibold tracking-[0.1em] text-accent">02</span>
                 <p class="m-0 text-sm leading-relaxed text-paper/65">
-                  <template v-if="kit.isFree">Claim the free pack through the same crate and checkout as any other order.</template>
-                  <template v-else>Add the pack to the same crate that holds your beat licenses.</template>
+                  <template v-if="kit.isFree">
+                    Claim the free pack through the same crate and checkout as any other order.
+                  </template>
+                  <template v-else>
+                    Add the pack to the same crate that holds your beat licenses.
+                  </template>
                 </p>
               </li>
               <li class="flex gap-4">
@@ -273,10 +330,17 @@ function viewKit(item: Drumkit) {
         </div>
       </div>
 
-      <section v-if="related.length" aria-labelledby="related-kits-title" class="mt-16 border-t border-white/15 pt-10 md:mt-20">
+      <section
+        v-if="related.length"
+        aria-labelledby="related-kits-title"
+        class="mt-16 border-t border-white/15 pt-10 md:mt-20"
+      >
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 id="related-kits-title" class="mt-0 font-display text-[2.4rem] uppercase leading-none text-paper md:text-[3rem]">
+            <h2
+              id="related-kits-title"
+              class="mt-0 font-display text-[2.4rem] uppercase leading-none text-paper md:text-[3rem]"
+            >
               More pockets.
             </h2>
           </div>
@@ -285,7 +349,11 @@ function viewKit(item: Drumkit) {
             class="inline-flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:text-accent"
           >
             All drumkits
-            <Icon name="lucide:arrow-up-right" class="size-3" aria-hidden="true" />
+            <Icon
+              name="lucide:arrow-up-right"
+              class="size-3"
+              aria-hidden="true"
+            />
           </NuxtLink>
         </div>
 
@@ -300,8 +368,13 @@ function viewKit(item: Drumkit) {
       </section>
     </StoreContainer>
 
-    <StoreContainer v-else class="py-24 text-center">
-      <p class="font-display text-4xl uppercase text-paper">Kit not found.</p>
+    <StoreContainer
+      v-else
+      class="py-24 text-center"
+    >
+      <p class="font-display text-4xl uppercase text-paper">
+        Kit not found.
+      </p>
       <NuxtLink
         to="/kits"
         class="mt-6 inline-flex h-12 items-center border border-paper/30 px-5 font-mono text-[10px] uppercase tracking-[0.12em] text-paper"

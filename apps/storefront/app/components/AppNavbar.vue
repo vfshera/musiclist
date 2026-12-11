@@ -40,7 +40,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 <template>
   <header class="fixed inset-x-0 top-0 z-[1030] h-[60px] border-b border-white/15 bg-ink/95 backdrop-blur-md">
     <StoreContainer class="flex h-full items-center justify-between gap-4">
-      <NuxtLink to="/" class="flex shrink-0 items-center gap-3" aria-label="Musiclist home" @click="closeMenu">
+      <NuxtLink
+        to="/"
+        class="flex shrink-0 items-center gap-3"
+        aria-label="Musiclist home"
+        @click="closeMenu"
+      >
         <img
           src="/storage/site-img/logo.svg"
           alt="Musiclist"
@@ -53,9 +58,15 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         </span>
       </NuxtLink>
 
-      <nav class="hidden md:block" aria-label="Main">
+      <nav
+        class="hidden md:block"
+        aria-label="Main"
+      >
         <ul class="m-0 flex list-none items-center gap-8 p-0">
-          <li v-for="link in primaryLinks" :key="link.to">
+          <li
+            v-for="link in primaryLinks"
+            :key="link.to"
+          >
             <NuxtLink
               :to="link.to"
               :aria-current="isActive(link.match) ? 'page' : undefined"
@@ -77,7 +88,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           :aria-label="`Open crate, ${cart.count} ${cart.count === 1 ? 'item' : 'items'}`"
           @click="cartOpen = true"
         >
-          <Icon name="lucide:shopping-bag" class="size-4" aria-hidden="true" />
+          <Icon
+            name="lucide:shopping-bag"
+            class="size-4"
+            aria-hidden="true"
+          />
           <span class="hidden font-mono text-[10px] font-semibold uppercase tracking-[0.14em] sm:inline">Crate</span>
           <span class="grid h-5 min-w-5 place-items-center bg-accent px-1 font-mono text-[9px] font-bold text-ink">
             <ClientOnly fallback="0">{{ cart.count }}</ClientOnly>
@@ -92,7 +107,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           :aria-label="menuOpen ? 'Close navigation' : 'Open navigation'"
           @click="menuOpen = !menuOpen"
         >
-          <Icon :name="menuOpen ? 'lucide:x' : 'lucide:menu'" class="size-5" aria-hidden="true" />
+          <Icon
+            :name="menuOpen ? 'lucide:x' : 'lucide:menu'"
+            class="size-5"
+            aria-hidden="true"
+          />
         </button>
       </div>
     </StoreContainer>
@@ -104,7 +123,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
     >
       <nav aria-label="Mobile">
         <ul class="m-0 list-none p-0">
-          <li v-for="(link, index) in menuLinks" :key="link.to" class="border-b border-white/10">
+          <li
+            v-for="(link, index) in menuLinks"
+            :key="link.to"
+            class="border-b border-white/10"
+          >
             <NuxtLink
               :to="link.to"
               :aria-current="isActive(link.match) ? 'page' : undefined"

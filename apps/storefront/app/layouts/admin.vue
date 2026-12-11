@@ -14,7 +14,10 @@ useHead({
     <div class="flex min-h-screen flex-col lg:flex-row">
       <aside class="w-full shrink-0 border-b border-[#e6e8eb] bg-white lg:w-[250px] lg:border-r lg:border-b-0">
         <div class="flex h-[60px] items-center border-b border-[#e6e8eb] px-6">
-          <NuxtLink to="/" class="text-sm font-bold tracking-[0.08em] text-[#111] no-underline">{{ site.name }}</NuxtLink>
+          <NuxtLink
+            to="/"
+            class="text-sm font-bold tracking-[0.08em] text-[#111] no-underline"
+          >{{ site.name }}</NuxtLink>
         </div>
         <AdminSidebar />
       </aside>

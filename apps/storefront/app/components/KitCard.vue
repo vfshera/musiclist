@@ -40,7 +40,10 @@ function preview() {
           class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
           loading="lazy"
         >
-        <span class="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.22)_0%,transparent_45%,rgba(17,17,17,0.55)_100%)]" aria-hidden="true" />
+        <span
+          class="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.22)_0%,transparent_45%,rgba(17,17,17,0.55)_100%)]"
+          aria-hidden="true"
+        />
       </button>
 
       <span class="pointer-events-none absolute left-3 top-3 bg-paper px-2 py-1 font-mono text-[8px] font-semibold uppercase tracking-[0.14em] text-ink">
@@ -54,7 +57,11 @@ function preview() {
         :aria-label="isCurrent ? (player.isPlaying ? `Pause ${kit.title}` : `Resume ${kit.title}`) : `Preview ${kit.title}`"
         @click="preview"
       >
-        <Icon :name="isPlayingCurrent ? 'lucide:pause' : 'lucide:play'" class="size-4" aria-hidden="true" />
+        <Icon
+          :name="isPlayingCurrent ? 'lucide:pause' : 'lucide:play'"
+          class="size-4"
+          aria-hidden="true"
+        />
       </button>
     </div>
 
@@ -84,7 +91,11 @@ function preview() {
         @click="emit('view', kit)"
       >
         View kit
-        <Icon name="lucide:arrow-up-right" class="size-3" aria-hidden="true" />
+        <Icon
+          name="lucide:arrow-up-right"
+          class="size-3"
+          aria-hidden="true"
+        />
       </button>
     </div>
   </article>

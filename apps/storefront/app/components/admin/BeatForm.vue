@@ -117,7 +117,10 @@ function submit() {
 </script>
 
 <template>
-  <form class="p-1" @submit.prevent="submit">
+  <form
+    class="p-1"
+    @submit.prevent="submit"
+  >
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div>
         <FileInput
@@ -136,7 +139,10 @@ function submit() {
         />
 
         <div class="mb-4">
-          <label for="beat-key" class="mb-1 block text-sm font-medium text-body">BPM , Key</label>
+          <label
+            for="beat-key"
+            class="mb-1 block text-sm font-medium text-body"
+          >BPM , Key</label>
           <input
             id="beat-key"
             v-model="bpmkey"
@@ -148,7 +154,10 @@ function submit() {
         </div>
 
         <div class="mb-4">
-          <label for="beat-tags" class="mb-1 block text-sm font-medium text-body">Beat Tags</label>
+          <label
+            for="beat-tags"
+            class="mb-1 block text-sm font-medium text-body"
+          >Beat Tags</label>
           <input
             id="beat-tags"
             v-model="tagInput"
@@ -163,7 +172,10 @@ function submit() {
 
       <div>
         <div class="mb-4">
-          <label for="title" class="mb-1 block text-sm font-medium text-body">Beat Title</label>
+          <label
+            for="title"
+            class="mb-1 block text-sm font-medium text-body"
+          >Beat Title</label>
           <input
             id="title"
             v-model="title"
@@ -175,8 +187,15 @@ function submit() {
         </div>
 
         <div class="mb-4">
-          <label for="basic-link" class="mb-1 block text-sm font-medium text-body">
-            MP3 LINK <Icon name="lucide:dollar-sign" class="inline h-3.5 w-3.5" aria-hidden="true" />
+          <label
+            for="basic-link"
+            class="mb-1 block text-sm font-medium text-body"
+          >
+            MP3 LINK <Icon
+              name="lucide:dollar-sign"
+              class="inline h-3.5 w-3.5"
+              aria-hidden="true"
+            />
           </label>
           <input
             id="basic-link"
@@ -189,9 +208,20 @@ function submit() {
         </div>
 
         <div class="mb-4">
-          <label for="premium-link" class="mb-1 block text-sm font-medium text-body">
-            MP3 + WAV LINK <Icon name="lucide:dollar-sign" class="inline h-3.5 w-3.5" aria-hidden="true" />
-            <Icon name="lucide:dollar-sign" class="inline h-3.5 w-3.5" aria-hidden="true" />
+          <label
+            for="premium-link"
+            class="mb-1 block text-sm font-medium text-body"
+          >
+            MP3 + WAV LINK <Icon
+              name="lucide:dollar-sign"
+              class="inline h-3.5 w-3.5"
+              aria-hidden="true"
+            />
+            <Icon
+              name="lucide:dollar-sign"
+              class="inline h-3.5 w-3.5"
+              aria-hidden="true"
+            />
           </label>
           <input
             id="premium-link"
@@ -204,10 +234,25 @@ function submit() {
         </div>
 
         <div class="mb-4">
-          <label for="unlimited-link" class="mb-1 block text-sm font-medium text-body">
-            MP3 + WAV + STEMS LINK <Icon name="lucide:dollar-sign" class="inline h-3.5 w-3.5" aria-hidden="true" />
-            <Icon name="lucide:dollar-sign" class="inline h-3.5 w-3.5" aria-hidden="true" />
-            <Icon name="lucide:dollar-sign" class="inline h-3.5 w-3.5" aria-hidden="true" />
+          <label
+            for="unlimited-link"
+            class="mb-1 block text-sm font-medium text-body"
+          >
+            MP3 + WAV + STEMS LINK <Icon
+              name="lucide:dollar-sign"
+              class="inline h-3.5 w-3.5"
+              aria-hidden="true"
+            />
+            <Icon
+              name="lucide:dollar-sign"
+              class="inline h-3.5 w-3.5"
+              aria-hidden="true"
+            />
+            <Icon
+              name="lucide:dollar-sign"
+              class="inline h-3.5 w-3.5"
+              aria-hidden="true"
+            />
           </label>
           <input
             id="unlimited-link"
@@ -221,10 +266,17 @@ function submit() {
       </div>
     </div>
 
-    <div v-if="tags.length" class="mt-2">
+    <div
+      v-if="tags.length"
+      class="mt-2"
+    >
       <span class="text-sm font-semibold text-body">TAGS</span>
       <ul class="mt-2 flex list-none flex-wrap gap-2 p-0">
-        <li v-for="(tag, index) in tags" :key="tag" class="inline-flex items-center gap-2 rounded-full bg-[#f1f3f5] px-3 py-1 text-sm">
+        <li
+          v-for="(tag, index) in tags"
+          :key="tag"
+          class="inline-flex items-center gap-2 rounded-full bg-[#f1f3f5] px-3 py-1 text-sm"
+        >
           <span>{{ tag }}</span>
           <button
             type="button"
@@ -245,11 +297,18 @@ function submit() {
         type="checkbox"
         class="payswitch"
       >
-      <label for="payswitch" class="mt-2 text-sm font-semibold text-body">{{ isPaid ? 'PAID BEAT' : 'FREE BEAT' }}</label>
+      <label
+        for="payswitch"
+        class="mt-2 text-sm font-semibold text-body"
+      >{{ isPaid ? 'PAID BEAT' : 'FREE BEAT' }}</label>
     </div>
 
     <div class="mt-4 flex justify-end gap-2">
-      <slot name="actions" :submit-label="submitLabel" :submitting="submitting" />
+      <slot
+        name="actions"
+        :submit-label="submitLabel"
+        :submitting="submitting"
+      />
     </div>
   </form>
 </template>

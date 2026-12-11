@@ -37,11 +37,19 @@ const orders: Order[] = [
       <div class="rounded-lg border border-[#e6e8eb] bg-white p-5 shadow-sm">
         <div class="flex items-center gap-4">
           <div class="flex h-12 w-12 items-center justify-center rounded-full bg-[#fff3e8] text-[#ff8c42]">
-            <Icon name="lucide:wallet" class="text-2xl" aria-hidden="true" />
+            <Icon
+              name="lucide:wallet"
+              class="text-2xl"
+              aria-hidden="true"
+            />
           </div>
           <div>
-            <div class="text-2xl font-bold text-body">$<span>235</span></div>
-            <div class="text-sm text-[#777]">Revenue</div>
+            <div class="text-2xl font-bold text-body">
+              $<span>235</span>
+            </div>
+            <div class="text-sm text-[#777]">
+              Revenue
+            </div>
           </div>
         </div>
       </div>
@@ -49,11 +57,19 @@ const orders: Order[] = [
       <div class="rounded-lg border border-[#e6e8eb] bg-white p-5 shadow-sm">
         <div class="flex items-center gap-4">
           <div class="flex h-12 w-12 items-center justify-center rounded-full bg-[#eef7ff] text-[#4da3ff]">
-            <Icon name="lucide:shopping-cart" class="text-2xl" aria-hidden="true" />
+            <Icon
+              name="lucide:shopping-cart"
+              class="text-2xl"
+              aria-hidden="true"
+            />
           </div>
           <div>
-            <div class="text-2xl font-bold text-body"><span>84</span></div>
-            <div class="text-sm text-[#777]">Orders</div>
+            <div class="text-2xl font-bold text-body">
+              <span>84</span>
+            </div>
+            <div class="text-sm text-[#777]">
+              Orders
+            </div>
           </div>
         </div>
       </div>
@@ -61,13 +77,19 @@ const orders: Order[] = [
       <div class="rounded-lg border border-[#e6e8eb] bg-white p-5 shadow-sm">
         <div class="flex items-center gap-4">
           <div class="flex h-12 w-12 items-center justify-center rounded-full bg-[#f3f0ff] text-[#7c6cff]">
-            <Icon name="lucide:headphones" class="text-2xl" aria-hidden="true" />
+            <Icon
+              name="lucide:headphones"
+              class="text-2xl"
+              aria-hidden="true"
+            />
           </div>
           <div>
             <div class="text-2xl font-bold text-body">
               <span>{{ stats?.beats ?? 0 }}</span>
             </div>
-            <div class="text-sm text-[#777]">Beats</div>
+            <div class="text-sm text-[#777]">
+              Beats
+            </div>
           </div>
         </div>
       </div>
@@ -75,13 +97,19 @@ const orders: Order[] = [
       <div class="rounded-lg border border-[#e6e8eb] bg-white p-5 shadow-sm">
         <div class="flex items-center gap-4">
           <div class="flex h-12 w-12 items-center justify-center rounded-full bg-[#eefaf3] text-[#34c38f]">
-            <Icon name="lucide:drum" class="text-2xl" aria-hidden="true" />
+            <Icon
+              name="lucide:drum"
+              class="text-2xl"
+              aria-hidden="true"
+            />
           </div>
           <div>
             <div class="text-2xl font-bold text-body">
               <span>{{ stats?.kits ?? 0 }}</span>
             </div>
-            <div class="text-sm text-[#777]">Drumkits</div>
+            <div class="text-sm text-[#777]">
+              Drumkits
+            </div>
           </div>
         </div>
       </div>
@@ -89,33 +117,67 @@ const orders: Order[] = [
 
     <div class="mt-6 rounded-lg border border-[#e6e8eb] bg-white shadow-sm">
       <div class="border-b border-[#e6e8eb] px-5 py-4">
-        <h4 class="m-0 text-lg font-semibold text-body">Orders</h4>
+        <h4 class="m-0 text-lg font-semibold text-body">
+          Orders
+        </h4>
       </div>
       <div class="overflow-x-auto">
         <table class="min-w-[720px] w-full border-collapse text-left text-sm">
           <thead class="bg-[#fafbfc] text-[#666]">
             <tr>
-              <th class="px-4 py-3 font-semibold">#</th>
-              <th class="px-4 py-3 font-semibold">Avatar</th>
-              <th class="px-4 py-3 font-semibold">ID</th>
-              <th class="px-4 py-3 font-semibold">Name</th>
-              <th class="px-4 py-3 font-semibold">Product</th>
-              <th class="px-4 py-3 font-semibold">Quantity</th>
-              <th class="px-4 py-3 font-semibold">Status</th>
+              <th class="px-4 py-3 font-semibold">
+                #
+              </th>
+              <th class="px-4 py-3 font-semibold">
+                Avatar
+              </th>
+              <th class="px-4 py-3 font-semibold">
+                ID
+              </th>
+              <th class="px-4 py-3 font-semibold">
+                Name
+              </th>
+              <th class="px-4 py-3 font-semibold">
+                Product
+              </th>
+              <th class="px-4 py-3 font-semibold">
+                Quantity
+              </th>
+              <th class="px-4 py-3 font-semibold">
+                Status
+              </th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(order, index) in orders" :key="order.id" class="border-t border-[#eef0f2]">
-              <td class="px-4 py-3">{{ index + 1 }}.</td>
+            <tr
+              v-for="(order, index) in orders"
+              :key="order.id"
+              class="border-t border-[#eef0f2]"
+            >
+              <td class="px-4 py-3">
+                {{ index + 1 }}.
+              </td>
               <td class="px-4 py-3">
                 <div class="h-10 w-10 overflow-hidden rounded-full bg-[#f3f3f3]">
-                  <img class="h-full w-full object-cover" :src="order.avatar" :alt="order.name">
+                  <img
+                    class="h-full w-full object-cover"
+                    :src="order.avatar"
+                    :alt="order.name"
+                  >
                 </div>
               </td>
-              <td class="px-4 py-3">#{{ order.id }}</td>
-              <td class="px-4 py-3"><span>{{ order.name }}</span></td>
-              <td class="px-4 py-3"><span>{{ order.product }}</span></td>
-              <td class="px-4 py-3"><span>{{ order.quantity }}</span></td>
+              <td class="px-4 py-3">
+                #{{ order.id }}
+              </td>
+              <td class="px-4 py-3">
+                <span>{{ order.name }}</span>
+              </td>
+              <td class="px-4 py-3">
+                <span>{{ order.product }}</span>
+              </td>
+              <td class="px-4 py-3">
+                <span>{{ order.quantity }}</span>
+              </td>
               <td class="px-4 py-3">
                 <span
                   class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold"

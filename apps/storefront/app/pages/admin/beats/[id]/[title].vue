@@ -85,17 +85,26 @@ async function remove() {
       title="Beat not found"
       message="It may have been deleted."
     >
-      <NuxtLink to="/admin/beats" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white">Back to beats</NuxtLink>
+      <NuxtLink
+        to="/admin/beats"
+        class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white"
+      >Back to beats</NuxtLink>
     </EmptyState>
 
-    <div v-else class="min-h-[70vh] rounded-[10px] bg-white pb-6">
+    <div
+      v-else
+      class="min-h-[70vh] rounded-[10px] bg-white pb-6"
+    >
       <div class="flex flex-wrap items-center justify-between gap-4 p-4">
         <button
           class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[#111111cc] text-white transition duration-300 hover:scale-110 hover:bg-[#cccccc99] hover:text-[#111111]"
           aria-label="Go back"
           @click="router.back()"
         >
-          <Icon name="lucide:arrow-left" aria-hidden="true" />
+          <Icon
+            name="lucide:arrow-left"
+            aria-hidden="true"
+          />
         </button>
 
         <div class="min-w-0 flex-1">
@@ -110,25 +119,38 @@ async function remove() {
             aria-label="Edit beat"
             @click="editOpen = true"
           >
-            <Icon name="lucide:pencil" aria-hidden="true" />
+            <Icon
+              name="lucide:pencil"
+              aria-hidden="true"
+            />
           </button>
           <button
             class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[orangered] text-white transition duration-300 hover:scale-110"
             aria-label="Delete beat"
             @click="remove"
           >
-            <Icon name="lucide:trash-2" aria-hidden="true" />
+            <Icon
+              name="lucide:trash-2"
+              aria-hidden="true"
+            />
           </button>
         </div>
       </div>
 
       <div class="flex flex-col items-center gap-8 px-3 pt-2 md:flex-row md:items-start">
         <div class="w-full max-w-[320px]">
-          <img class="w-full rounded-lg object-cover" :src="beat.cover" :alt="beat.title" height="300">
+          <img
+            class="w-full rounded-lg object-cover"
+            :src="beat.cover"
+            :alt="beat.title"
+            height="300"
+          >
         </div>
 
         <div class="flex-1 pt-4">
-          <h3 class="mb-2 text-[1.75rem] font-medium leading-tight">Details</h3>
+          <h3 class="mb-2 text-[1.75rem] font-medium leading-tight">
+            Details
+          </h3>
           <div class="flex pt-3">
             <span class="font-bold">TAGS :</span>
             <div class="flex flex-wrap">
@@ -149,7 +171,9 @@ async function remove() {
           <div class="pt-2">
             <span class="font-bold">{{ beat.title }}</span> is
             {{ beat.isPaid ? 'For Sale' : 'Not For Sale' }}.
-            <div class="pt-2 font-bold">Pick Your Package Below :</div>
+            <div class="pt-2 font-bold">
+              Pick Your Package Below :
+            </div>
             <div class="mt-4 flex flex-wrap gap-4">
               <button
                 v-for="license in licenses"
@@ -166,7 +190,11 @@ async function remove() {
       </div>
     </div>
 
-    <BaseModal v-model:open="editOpen" title="Edit Beat" size="lg">
+    <BaseModal
+      v-model:open="editOpen"
+      title="Edit Beat"
+      size="lg"
+    >
       <BeatForm
         v-if="beat"
         :beat="beat"
@@ -175,10 +203,18 @@ async function remove() {
         @submit="update"
       >
         <template #actions="{ submitting: busy }">
-          <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white" @click="editOpen = false">
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white"
+            @click="editOpen = false"
+          >
             Cancel
           </button>
-          <button type="submit" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white" :disabled="busy">
+          <button
+            type="submit"
+            class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white"
+            :disabled="busy"
+          >
             {{ busy ? 'Posting...' : 'Update' }}
           </button>
         </template>

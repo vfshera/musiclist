@@ -77,7 +77,11 @@ function checkout() {
 </script>
 
 <template>
-  <BaseModal v-model:open="open" title="Your crate" size="lg">
+  <BaseModal
+    v-model:open="open"
+    title="Your crate"
+    size="lg"
+  >
     <div class="text-body">
       <div v-if="cart.beats.length">
         <div class="flex items-baseline justify-between gap-3">
@@ -112,7 +116,10 @@ function checkout() {
               </p>
 
               <div class="mt-2 flex flex-wrap items-center gap-2">
-                <label class="sr-only" :for="`license-${beat.id}`">License for {{ beat.title }}</label>
+                <label
+                  class="sr-only"
+                  :for="`license-${beat.id}`"
+                >License for {{ beat.title }}</label>
                 <select
                   :id="`license-${beat.id}`"
                   class="h-9 border border-ink/25 bg-white px-2 font-mono text-[10px] uppercase tracking-[0.06em] text-ink focus-visible:outline-accent disabled:opacity-50"
@@ -120,7 +127,11 @@ function checkout() {
                   :disabled="cart.pending"
                   @change="updateLicense(beat, ($event.target as HTMLSelectElement).value)"
                 >
-                  <option v-for="license in licensesFor(beat)" :key="license.code" :value="license.code">
+                  <option
+                    v-for="license in licensesFor(beat)"
+                    :key="license.code"
+                    :value="license.code"
+                  >
                     {{ licenseLabel(beat, license.code) }}
                   </option>
                 </select>
@@ -135,13 +146,20 @@ function checkout() {
               :disabled="cart.pending"
               @click="removeBeat(beat)"
             >
-              <Icon name="lucide:x" class="size-4" aria-hidden="true" />
+              <Icon
+                name="lucide:x"
+                class="size-4"
+                aria-hidden="true"
+              />
             </button>
           </div>
         </div>
       </div>
 
-      <div v-if="cart.kits.length" class="mt-6">
+      <div
+        v-if="cart.kits.length"
+        class="mt-6"
+      >
         <div class="flex items-baseline justify-between gap-3">
           <h3 class="m-0 font-display text-2xl uppercase leading-none text-ink">
             Drumkits
@@ -180,13 +198,20 @@ function checkout() {
               :disabled="cart.pending"
               @click="removeKit(kit)"
             >
-              <Icon name="lucide:x" class="size-4" aria-hidden="true" />
+              <Icon
+                name="lucide:x"
+                class="size-4"
+                aria-hidden="true"
+              />
             </button>
           </div>
         </div>
       </div>
 
-      <div v-if="cart.isEmpty" class="border-y border-ink/10 py-10 text-center">
+      <div
+        v-if="cart.isEmpty"
+        class="border-y border-ink/10 py-10 text-center"
+      >
         <p class="m-0 font-display text-3xl uppercase leading-none text-ink">
           The crate is empty.
         </p>
@@ -223,7 +248,10 @@ function checkout() {
             Beat licenses and kits carry through to checkout.
           </p>
         </div>
-        <p aria-live="polite" class="m-0 font-display text-[2.2rem] leading-none text-ink">
+        <p
+          aria-live="polite"
+          class="m-0 font-display text-[2.2rem] leading-none text-ink"
+        >
           {{ subtotalLabel }}
         </p>
       </div>

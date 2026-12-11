@@ -56,11 +56,23 @@ useSeoMeta({
 
 <template>
   <div class="min-h-screen bg-ink pb-16 pt-[60px] text-paper">
-    <StoreContainer v-if="post" class="py-8 md:py-12">
-      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
-        <NuxtLink to="/" class="transition-colors duration-150 hover:text-paper">Home</NuxtLink>
+    <StoreContainer
+      v-if="post"
+      class="py-8 md:py-12"
+    >
+      <nav
+        aria-label="Breadcrumb"
+        class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke"
+      >
+        <NuxtLink
+          to="/"
+          class="transition-colors duration-150 hover:text-paper"
+        >Home</NuxtLink>
         <span aria-hidden="true">/</span>
-        <NuxtLink to="/notes" class="transition-colors duration-150 hover:text-paper">Notes</NuxtLink>
+        <NuxtLink
+          to="/notes"
+          class="transition-colors duration-150 hover:text-paper"
+        >Notes</NuxtLink>
         <span aria-hidden="true">/</span>
         <span class="text-paper/70">{{ published }}</span>
       </nav>
@@ -68,7 +80,10 @@ useSeoMeta({
       <header class="mt-8 border-b border-white/15 pb-8">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] uppercase tracking-[0.14em]">
           <span class="text-accent">{{ post.category }}</span>
-          <span class="text-smoke" aria-hidden="true">/</span>
+          <span
+            class="text-smoke"
+            aria-hidden="true"
+          >/</span>
           <span class="text-smoke">{{ published }}</span>
         </div>
 
@@ -94,15 +109,25 @@ useSeoMeta({
         <aside class="self-start border-t border-white/15 pt-5 lg:sticky lg:top-[84px]">
           <dl class="m-0 grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-1">
             <div>
-              <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Filed under</dt>
-              <dd class="mt-1 text-sm text-paper">{{ post.category }}</dd>
+              <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
+                Filed under
+              </dt>
+              <dd class="mt-1 text-sm text-paper">
+                {{ post.category }}
+              </dd>
             </div>
             <div>
-              <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Published</dt>
-              <dd class="mt-1 text-sm text-paper">{{ published }}</dd>
+              <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
+                Published
+              </dt>
+              <dd class="mt-1 text-sm text-paper">
+                {{ published }}
+              </dd>
             </div>
             <div v-if="post.reflink">
-              <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Reference</dt>
+              <dt class="font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
+                Reference
+              </dt>
               <dd class="mt-1">
                 <a
                   :href="post.reflink"
@@ -111,7 +136,11 @@ useSeoMeta({
                   class="inline-flex items-start gap-1.5 break-all text-sm text-paper underline decoration-accent/60 underline-offset-4 transition-colors duration-150 hover:text-accent"
                 >
                   {{ post.reflink.replace(/^https?:\/\//, "") }}
-                  <Icon name="lucide:arrow-up-right" class="mt-1 size-3.5 shrink-0" aria-hidden="true" />
+                  <Icon
+                    name="lucide:arrow-up-right"
+                    class="mt-1 size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
                 </a>
               </dd>
             </div>
@@ -121,19 +150,33 @@ useSeoMeta({
             to="/notes"
             class="mt-8 inline-flex h-11 items-center gap-2 border border-paper/25 px-4 font-mono text-[9px] uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:border-accent hover:text-accent"
           >
-            <Icon name="lucide:arrow-left" class="size-3.5" aria-hidden="true" />
+            <Icon
+              name="lucide:arrow-left"
+              class="size-3.5"
+              aria-hidden="true"
+            />
             All notes
           </NuxtLink>
         </aside>
 
         <!-- eslint-disable-next-line vue/no-v-html -->
-        <article class="note-body min-w-0 max-w-[76ch]" v-html="post.content" />
+        <article
+          class="note-body min-w-0 max-w-[76ch]"
+          v-html="post.content"
+        />
       </div>
 
-      <section v-if="related.length" aria-labelledby="related-notes-title" class="mt-16 border-t border-white/15 pt-10 md:mt-20">
+      <section
+        v-if="related.length"
+        aria-labelledby="related-notes-title"
+        class="mt-16 border-t border-white/15 pt-10 md:mt-20"
+      >
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 id="related-notes-title" class="mt-0 font-display text-[2.4rem] uppercase leading-none text-paper md:text-[3rem]">
+            <h2
+              id="related-notes-title"
+              class="mt-0 font-display text-[2.4rem] uppercase leading-none text-paper md:text-[3rem]"
+            >
               More from the room.
             </h2>
           </div>
@@ -142,7 +185,11 @@ useSeoMeta({
             class="inline-flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:text-accent"
           >
             All notes
-            <Icon name="lucide:arrow-up-right" class="size-3" aria-hidden="true" />
+            <Icon
+              name="lucide:arrow-up-right"
+              class="size-3"
+              aria-hidden="true"
+            />
           </NuxtLink>
         </div>
 
@@ -169,17 +216,28 @@ useSeoMeta({
       </section>
 
       <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6">
-        <NuxtLink to="/beats" class="font-mono text-[9px] uppercase tracking-[0.12em] text-paper/65 hover:text-accent">
+        <NuxtLink
+          to="/beats"
+          class="font-mono text-[9px] uppercase tracking-[0.12em] text-paper/65 hover:text-accent"
+        >
           Hear the crate &rarr;
         </NuxtLink>
-        <NuxtLink to="/kits" class="font-mono text-[9px] uppercase tracking-[0.12em] text-paper/65 hover:text-accent">
+        <NuxtLink
+          to="/kits"
+          class="font-mono text-[9px] uppercase tracking-[0.12em] text-paper/65 hover:text-accent"
+        >
           Browse the kit room &rarr;
         </NuxtLink>
       </div>
     </StoreContainer>
 
-    <StoreContainer v-else class="py-24 text-center">
-      <p class="font-display text-4xl uppercase text-paper">Note not found.</p>
+    <StoreContainer
+      v-else
+      class="py-24 text-center"
+    >
+      <p class="font-display text-4xl uppercase text-paper">
+        Note not found.
+      </p>
       <NuxtLink
         to="/notes"
         class="mt-6 inline-flex h-12 items-center border border-paper/30 px-5 font-mono text-[10px] uppercase tracking-[0.12em] text-paper"

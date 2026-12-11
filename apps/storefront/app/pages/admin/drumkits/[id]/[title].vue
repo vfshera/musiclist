@@ -78,17 +78,26 @@ async function remove() {
       title="Drumkit not found"
       message="It may have been deleted."
     >
-      <NuxtLink to="/admin/drumkits" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white">Back to drumkits</NuxtLink>
+      <NuxtLink
+        to="/admin/drumkits"
+        class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white"
+      >Back to drumkits</NuxtLink>
     </EmptyState>
 
-    <div v-else class="min-h-[70vh] rounded-[10px] bg-white p-4">
+    <div
+      v-else
+      class="min-h-[70vh] rounded-[10px] bg-white p-4"
+    >
       <div class="flex flex-wrap items-center justify-between gap-4">
         <button
           class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[#111111cc] text-white transition duration-300 hover:scale-110 hover:bg-[#cccccc99] hover:text-[#111111]"
           aria-label="Go back"
           @click="router.back()"
         >
-          <Icon name="lucide:arrow-left" aria-hidden="true" />
+          <Icon
+            name="lucide:arrow-left"
+            aria-hidden="true"
+          />
         </button>
 
         <div class="min-w-0 flex-1">
@@ -107,14 +116,20 @@ async function remove() {
             aria-label="Edit drumkit"
             @click="editOpen = true"
           >
-            <Icon name="lucide:pencil" aria-hidden="true" />
+            <Icon
+              name="lucide:pencil"
+              aria-hidden="true"
+            />
           </button>
           <button
             class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[orangered] text-white transition duration-300 hover:scale-110"
             aria-label="Delete drumkit"
             @click="remove"
           >
-            <Icon name="lucide:trash-2" aria-hidden="true" />
+            <Icon
+              name="lucide:trash-2"
+              aria-hidden="true"
+            />
           </button>
         </div>
       </div>
@@ -139,10 +154,18 @@ async function remove() {
               {{ drumkit.dprice }}
             </span>
           </h3>
-          <div class="drumkit-about text-sm" v-html="drumkit.about" />
+          <div
+            class="drumkit-about text-sm"
+            v-html="drumkit.about"
+          />
           <p class="mt-4 break-all text-sm">
             <span class="font-bold">Download :</span>
-            <a class="text-[#666] hover:text-[#57b846]" :href="drumkit.drumlink" target="_blank" rel="noopener noreferrer">
+            <a
+              class="text-[#666] hover:text-[#57b846]"
+              :href="drumkit.drumlink"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               {{ drumkit.drumlink }}
             </a>
           </p>
@@ -150,7 +173,11 @@ async function remove() {
       </div>
     </div>
 
-    <BaseModal v-model:open="editOpen" title="Update Drumkit" size="lg">
+    <BaseModal
+      v-model:open="editOpen"
+      title="Update Drumkit"
+      size="lg"
+    >
       <DrumkitForm
         v-if="drumkit"
         :drumkit="drumkit"
@@ -158,10 +185,18 @@ async function remove() {
         @submit="update"
       >
         <template #actions="{ submitting: busy }">
-          <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white" @click="editOpen = false">
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white"
+            @click="editOpen = false"
+          >
             Cancel
           </button>
-          <button type="submit" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white" :disabled="busy">
+          <button
+            type="submit"
+            class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white"
+            :disabled="busy"
+          >
             {{ busy ? 'Posting...' : 'Update' }}
           </button>
         </template>

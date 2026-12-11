@@ -31,22 +31,43 @@ const priceLabel = computed(() => props.price ?? null);
       :aria-label="`Play ${beat.title}`"
       @click="emit('play', beat)"
     >
-      <img :src="beat.cover" :alt="`${beat.title} cover`" loading="lazy" class="h-[50px] w-[50px] object-cover">
-      <span class="absolute inset-0 flex items-center justify-center bg-[#11111173] text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
-        <Icon name="lucide:play" aria-hidden="true" />
+      <img
+        :src="beat.cover"
+        :alt="`${beat.title} cover`"
+        loading="lazy"
+        class="h-[50px] w-[50px] object-cover"
+      >
+      <span
+        class="absolute inset-0 flex items-center justify-center bg-[#11111173] text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+        aria-hidden="true"
+      >
+        <Icon
+          name="lucide:play"
+          aria-hidden="true"
+        />
       </span>
     </button>
 
     <div class="min-w-0">
-      <h3 class="m-0 text-base font-bold text-body">{{ beat.title }}</h3>
-      <p class="m-0 text-[0.8rem] italic text-[#666]">{{ beat.bpmkey }}</p>
+      <h3 class="m-0 text-base font-bold text-body">
+        {{ beat.title }}
+      </h3>
+      <p class="m-0 text-[0.8rem] italic text-[#666]">
+        {{ beat.bpmkey }}
+      </p>
       <div class="hidden flex-wrap gap-1 text-[0.75rem] text-[#777] min-[524px]:flex">
-        <span v-for="tag in tags" :key="tag">#{{ tag }}</span>
+        <span
+          v-for="tag in tags"
+          :key="tag"
+        >#{{ tag }}</span>
       </div>
     </div>
 
     <div class="flex items-center gap-2">
-      <span v-if="!beat.isPaid" class="inline-flex h-10 min-w-16 items-center justify-center rounded-[10px] bg-[#f4f3f177] px-3 text-[0.75rem] font-medium text-[#111] sm:min-w-20 sm:text-[0.85rem]">
+      <span
+        v-if="!beat.isPaid"
+        class="inline-flex h-10 min-w-16 items-center justify-center rounded-[10px] bg-[#f4f3f177] px-3 text-[0.75rem] font-medium text-[#111] sm:min-w-20 sm:text-[0.85rem]"
+      >
         FREE
       </span>
       <button
@@ -56,7 +77,10 @@ const priceLabel = computed(() => props.price ?? null);
         :aria-label="`Add ${beat.title} to cart`"
         @click="emit('add', beat)"
       >
-        <Icon name="mdi:cart" aria-hidden="true" />
+        <Icon
+          name="mdi:cart"
+          aria-hidden="true"
+        />
         <span>{{ priceLabel ? `$${priceLabel}` : 'ADD' }}</span>
       </button>
 

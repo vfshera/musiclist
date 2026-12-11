@@ -69,9 +69,14 @@ function volumeFromEvent(event: MouseEvent) {
         </div>
 
         <div class="flex w-[73%] items-center justify-center">
-          <div class="text-base font-semibold max-[761px]:text-[0.8rem]">{{ player.formatTime(isCurrent ? player.currentTime : 0) }}</div>
+          <div class="text-base font-semibold max-[761px]:text-[0.8rem]">
+            {{ player.formatTime(isCurrent ? player.currentTime : 0) }}
+          </div>
           <div class="flex w-[70%] flex-col items-center justify-center max-[761px]:w-[62%]">
-            <div class="font-bold" :class="{ 'beat-title-playing': isPlaying }">
+            <div
+              class="font-bold"
+              :class="{ 'beat-title-playing': isPlaying }"
+            >
               {{ music.title }}
             </div>
             <div class="flex w-full items-center justify-center">
@@ -86,11 +91,16 @@ function volumeFromEvent(event: MouseEvent) {
                 :aria-valuenow="Math.round(isCurrent ? player.currentTime : 0)"
                 @click="seekFromEvent"
               >
-                <div class="h-full rounded-[7px] bg-accent" :style="{ width: `${isCurrent ? progress : 0}%` }" />
+                <div
+                  class="h-full rounded-[7px] bg-accent"
+                  :style="{ width: `${isCurrent ? progress : 0}%` }"
+                />
               </div>
             </div>
           </div>
-          <div class="text-base font-semibold max-[761px]:text-[0.8rem]">{{ player.formatTime(isCurrent ? player.duration : 0) }}</div>
+          <div class="text-base font-semibold max-[761px]:text-[0.8rem]">
+            {{ player.formatTime(isCurrent ? player.duration : 0) }}
+          </div>
         </div>
 
         <div class="flex w-[15%] items-center justify-between max-[761px]:w-[22%]">
@@ -117,7 +127,10 @@ function volumeFromEvent(event: MouseEvent) {
             :aria-valuenow="volumePercent"
             @click="volumeFromEvent"
           >
-            <div class="h-full rounded-[5px] bg-accent" :style="{ width: `${volumePercent}%` }" />
+            <div
+              class="h-full rounded-[5px] bg-accent"
+              :style="{ width: `${volumePercent}%` }"
+            />
           </div>
         </div>
       </div>

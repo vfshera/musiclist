@@ -57,7 +57,10 @@ function toggle() {
           class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
           :loading="eager ? 'eager' : 'lazy'"
         >
-        <span class="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.28)_0%,transparent_45%,rgba(17,17,17,0.28)_100%)]" aria-hidden="true" />
+        <span
+          class="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.28)_0%,transparent_45%,rgba(17,17,17,0.28)_100%)]"
+          aria-hidden="true"
+        />
       </component>
 
       <span class="pointer-events-none absolute left-4 top-4 bg-paper/90 px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-ink">
@@ -98,12 +101,21 @@ function toggle() {
 
       <div class="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-ink/20 pt-3">
         <div class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[9px] uppercase tracking-[0.1em] text-ink/70">
-          <span v-for="tag in tags" :key="tag">{{ tag }}</span>
+          <span
+            v-for="tag in tags"
+            :key="tag"
+          >{{ tag }}</span>
         </div>
-        <span v-if="priceLabel" class="inline-flex items-center gap-1 bg-accent px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-ink">
+        <span
+          v-if="priceLabel"
+          class="inline-flex items-center gap-1 bg-accent px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-ink"
+        >
           Basic {{ priceLabel }}
         </span>
-        <span v-else-if="!beat.isPaid" class="inline-flex items-center gap-1 border border-ink/40 px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-ink">
+        <span
+          v-else-if="!beat.isPaid"
+          class="inline-flex items-center gap-1 border border-ink/40 px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-ink"
+        >
           Free sampler
         </span>
       </div>

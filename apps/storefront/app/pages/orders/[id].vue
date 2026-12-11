@@ -61,11 +61,23 @@ useSeoMeta({
 
 <template>
   <div class="min-h-screen bg-ink pb-20 pt-[60px] text-paper">
-    <StoreContainer v-if="order" class="py-10 md:py-16">
-      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
-        <NuxtLink to="/" class="transition-colors duration-150 hover:text-paper">Home</NuxtLink>
+    <StoreContainer
+      v-if="order"
+      class="py-10 md:py-16"
+    >
+      <nav
+        aria-label="Breadcrumb"
+        class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke"
+      >
+        <NuxtLink
+          to="/"
+          class="transition-colors duration-150 hover:text-paper"
+        >Home</NuxtLink>
         <span aria-hidden="true">/</span>
-        <NuxtLink to="/beats" class="transition-colors duration-150 hover:text-paper">Beats</NuxtLink>
+        <NuxtLink
+          to="/beats"
+          class="transition-colors duration-150 hover:text-paper"
+        >Beats</NuxtLink>
         <span aria-hidden="true">/</span>
         <span class="text-paper/70">Order {{ orderNumber }}</span>
       </nav>
@@ -91,8 +103,13 @@ useSeoMeta({
           <section aria-labelledby="order-items">
             <div class="flex items-end justify-between gap-4 border-b border-white/15 pb-4">
               <div>
-                <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">01</p>
-                <h2 id="order-items" class="mt-2 font-display text-[2rem] uppercase leading-none text-paper md:text-[2.6rem]">
+                <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">
+                  01
+                </p>
+                <h2
+                  id="order-items"
+                  class="mt-2 font-display text-[2rem] uppercase leading-none text-paper md:text-[2.6rem]"
+                >
                   In this order
                 </h2>
               </div>
@@ -116,7 +133,11 @@ useSeoMeta({
                   class="h-[72px] w-[72px] border border-white/15 object-cover"
                   loading="lazy"
                 >
-                <div v-else class="h-[72px] w-[72px] border border-white/15 bg-ink-2" aria-hidden="true" />
+                <div
+                  v-else
+                  class="h-[72px] w-[72px] border border-white/15 bg-ink-2"
+                  aria-hidden="true"
+                />
 
                 <div class="min-w-0">
                   <p class="m-0 font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
@@ -129,7 +150,10 @@ useSeoMeta({
                   >
                     {{ item.product_title ?? item.title }}
                   </NuxtLink>
-                  <p v-else class="mt-1 truncate text-base font-semibold text-paper">
+                  <p
+                    v-else
+                    class="mt-1 truncate text-base font-semibold text-paper"
+                  >
                     {{ item.product_title ?? item.title }}
                   </p>
                   <p class="m-0 mt-1 font-mono text-[9px] uppercase tracking-[0.08em] text-paper/55">
@@ -138,7 +162,9 @@ useSeoMeta({
                 </div>
 
                 <div class="flex items-center justify-between gap-4 sm:justify-end">
-                  <p class="m-0 font-mono text-sm font-semibold text-paper">{{ money(item.total) }}</p>
+                  <p class="m-0 font-mono text-sm font-semibold text-paper">
+                    {{ money(item.total) }}
+                  </p>
                 </div>
               </div>
             </div>
@@ -165,32 +191,60 @@ useSeoMeta({
 
             <dl class="mt-6 space-y-0 border-t border-white/15">
               <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
-                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Placed</dt>
-                <dd class="m-0 text-right font-mono text-[10px] text-paper">{{ placedAt }}</dd>
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+                  Placed
+                </dt>
+                <dd class="m-0 text-right font-mono text-[10px] text-paper">
+                  {{ placedAt }}
+                </dd>
               </div>
               <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
-                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Email</dt>
-                <dd class="m-0 max-w-[60%] truncate text-right font-mono text-[10px] text-paper">{{ order.email }}</dd>
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+                  Email
+                </dt>
+                <dd class="m-0 max-w-[60%] truncate text-right font-mono text-[10px] text-paper">
+                  {{ order.email }}
+                </dd>
               </div>
               <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
-                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Status</dt>
-                <dd class="m-0 font-mono text-sm text-paper">{{ statusLabel }}</dd>
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+                  Status
+                </dt>
+                <dd class="m-0 font-mono text-sm text-paper">
+                  {{ statusLabel }}
+                </dd>
               </div>
               <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
-                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Subtotal / {{ currency }}</dt>
-                <dd class="m-0 font-mono text-sm text-paper">{{ money(order.subtotal) }}</dd>
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+                  Subtotal / {{ currency }}
+                </dt>
+                <dd class="m-0 font-mono text-sm text-paper">
+                  {{ money(order.subtotal) }}
+                </dd>
               </div>
               <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
-                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Digital delivery</dt>
-                <dd class="m-0 font-mono text-sm text-paper">{{ order.shipping_total > 0 ? money(order.shipping_total) : "Free" }}</dd>
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+                  Digital delivery
+                </dt>
+                <dd class="m-0 font-mono text-sm text-paper">
+                  {{ order.shipping_total > 0 ? money(order.shipping_total) : "Free" }}
+                </dd>
               </div>
               <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
-                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Tax</dt>
-                <dd class="m-0 font-mono text-sm text-paper">{{ money(order.tax_total) }}</dd>
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+                  Tax
+                </dt>
+                <dd class="m-0 font-mono text-sm text-paper">
+                  {{ money(order.tax_total) }}
+                </dd>
               </div>
               <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
-                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Total / {{ currency }}</dt>
-                <dd class="m-0 font-display text-[2rem] leading-none text-paper">{{ money(order.total) }}</dd>
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+                  Total / {{ currency }}
+                </dt>
+                <dd class="m-0 font-display text-[2rem] leading-none text-paper">
+                  {{ money(order.total) }}
+                </dd>
               </div>
             </dl>
 
@@ -200,7 +254,11 @@ useSeoMeta({
                 class="inline-flex h-12 w-full items-center justify-center gap-2 bg-accent px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors duration-150 hover:bg-paper"
               >
                 Keep browsing beats
-                <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+                <Icon
+                  name="lucide:arrow-right"
+                  class="size-4"
+                  aria-hidden="true"
+                />
               </NuxtLink>
               <NuxtLink
                 to="/"
@@ -212,7 +270,10 @@ useSeoMeta({
 
             <p class="mt-5 border-t border-white/10 pt-4 font-mono text-[8px] uppercase tracking-[0.12em] text-smoke">
               Need rights details?
-              <NuxtLink to="/terms-and-conditions" class="text-paper underline decoration-accent/60 underline-offset-4 hover:text-accent">
+              <NuxtLink
+                to="/terms-and-conditions"
+                class="text-paper underline decoration-accent/60 underline-offset-4 hover:text-accent"
+              >
                 Read license terms
               </NuxtLink>
             </p>

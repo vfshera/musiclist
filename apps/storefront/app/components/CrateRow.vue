@@ -44,7 +44,11 @@ function toggle() {
     class="group relative grid grid-cols-[44px_48px_minmax(0,1fr)_auto] items-center gap-3 border-b border-white/12 py-3 transition-colors duration-150 hover:bg-white/[0.03] md:grid-cols-[44px_52px_minmax(0,1fr)_150px_180px] md:gap-4 xl:grid-cols-[44px_52px_minmax(0,1fr)_150px_180px_180px]"
     :class="isCurrent ? 'bg-white/[0.035]' : ''"
   >
-    <span v-if="isCurrent" class="absolute inset-y-0 left-0 w-[2px] bg-accent" aria-hidden="true" />
+    <span
+      v-if="isCurrent"
+      class="absolute inset-y-0 left-0 w-[2px] bg-accent"
+      aria-hidden="true"
+    />
 
     <button
       type="button"
@@ -53,7 +57,11 @@ function toggle() {
       :aria-label="isCurrent ? (player.isPlaying ? `Pause ${beat.title}` : `Resume ${beat.title}`) : `Preview ${beat.title}`"
       @click="toggle"
     >
-      <Icon :name="isPlayingCurrent ? 'lucide:pause' : 'lucide:play'" class="size-4" aria-hidden="true" />
+      <Icon
+        :name="isPlayingCurrent ? 'lucide:pause' : 'lucide:play'"
+        class="size-4"
+        aria-hidden="true"
+      />
     </button>
 
     <NuxtLink
@@ -73,7 +81,10 @@ function toggle() {
       <p class="font-mono text-[9px] uppercase tracking-[0.14em] text-smoke">
         {{ String(index).padStart(2, "0") }} / {{ catalogNo }}
       </p>
-      <NuxtLink :to="detailPath" class="mt-0.5 inline-block max-w-full">
+      <NuxtLink
+        :to="detailPath"
+        class="mt-0.5 inline-block max-w-full"
+      >
         <h3 class="truncate text-[0.95rem] font-semibold leading-tight text-paper transition-colors duration-150 group-hover:text-paper md:text-lg">
           {{ beat.title }}
         </h3>
@@ -88,7 +99,10 @@ function toggle() {
     </p>
 
     <div class="hidden flex-wrap gap-x-2 gap-y-1 font-mono text-[9px] uppercase tracking-[0.08em] text-smoke xl:flex">
-      <span v-for="tag in tags" :key="tag">{{ tag }}</span>
+      <span
+        v-for="tag in tags"
+        :key="tag"
+      >{{ tag }}</span>
     </div>
 
     <div class="flex items-center justify-end">
@@ -109,7 +123,11 @@ function toggle() {
         <span class="font-mono text-[8px] font-semibold uppercase tracking-[0.14em] text-ink/75">Basic</span>
         <span class="flex items-center gap-1 font-mono text-[11px] font-bold leading-none">
           {{ priceLabel }}
-          <Icon name="lucide:plus" class="size-3" aria-hidden="true" />
+          <Icon
+            name="lucide:plus"
+            class="size-3"
+            aria-hidden="true"
+          />
         </span>
       </button>
     </div>

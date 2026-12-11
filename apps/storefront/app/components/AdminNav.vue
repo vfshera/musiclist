@@ -5,7 +5,10 @@ defineProps<{ username: string }>();
 <template>
   <header class="flex h-[60px] items-center justify-between border-b border-[#e6e8eb] bg-white px-5">
     <div class="flex items-center">
-      <NuxtLink class="inline-flex items-center gap-2 text-sm font-bold tracking-[0.08em] text-[#111] no-underline" to="/admin">
+      <NuxtLink
+        class="inline-flex items-center gap-2 text-sm font-bold tracking-[0.08em] text-[#111] no-underline"
+        to="/admin"
+      >
         <img
           src="/storage/site-img/adminlogo.svg"
           height="30"

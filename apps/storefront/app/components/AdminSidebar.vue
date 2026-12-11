@@ -25,13 +25,20 @@ async function logout() {
 <template>
   <nav class="flex h-full flex-col py-4">
     <ul class="m-0 flex list-none flex-col p-0">
-      <li v-for="link in links" :key="link.to">
+      <li
+        v-for="link in links"
+        :key="link.to"
+      >
         <NuxtLink
           :to="link.to"
           class="flex items-center gap-3 px-6 py-4 text-[15px] no-underline transition-colors"
           :class="isActive(link.to) ? 'bg-[#f5f7fa] font-semibold text-[#111]' : 'text-[#607080] hover:bg-[#f8f9fb] hover:text-[#111]'"
         >
-          <Icon :name="link.icon" class="text-lg" aria-hidden="true" />
+          <Icon
+            :name="link.icon"
+            class="text-lg"
+            aria-hidden="true"
+          />
           <span>{{ link.label }}</span>
         </NuxtLink>
       </li>
@@ -42,7 +49,11 @@ async function logout() {
           class="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-6 py-4 text-left text-[15px] text-[orangered]"
           @click="logout"
         >
-          <Icon name="lucide:log-out" class="text-lg" aria-hidden="true" />
+          <Icon
+            name="lucide:log-out"
+            class="text-lg"
+            aria-hidden="true"
+          />
           <span>Logout</span>
         </button>
       </li>

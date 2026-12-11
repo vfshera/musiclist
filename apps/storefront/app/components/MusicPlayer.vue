@@ -69,7 +69,11 @@ function changeVolume(event: Event) {
               aria-label="Back 5 seconds"
               @click="player.skip(-5)"
             >
-              <Icon name="lucide:rotate-ccw" class="size-4" aria-hidden="true" />
+              <Icon
+                name="lucide:rotate-ccw"
+                class="size-4"
+                aria-hidden="true"
+              />
               <span class="sr-only">5 seconds</span>
             </button>
 
@@ -79,7 +83,11 @@ function changeVolume(event: Event) {
               :aria-label="player.isPlaying ? `Pause ${title}` : `Play ${title}`"
               @click="player.toggle()"
             >
-              <Icon :name="player.isPlaying ? 'lucide:pause' : 'lucide:play'" class="size-5" aria-hidden="true" />
+              <Icon
+                :name="player.isPlaying ? 'lucide:pause' : 'lucide:play'"
+                class="size-5"
+                aria-hidden="true"
+              />
             </button>
 
             <button
@@ -88,7 +96,11 @@ function changeVolume(event: Event) {
               aria-label="Forward 5 seconds"
               @click="player.skip(5)"
             >
-              <Icon name="lucide:rotate-cw" class="size-4" aria-hidden="true" />
+              <Icon
+                name="lucide:rotate-cw"
+                class="size-4"
+                aria-hidden="true"
+              />
               <span class="sr-only">5 seconds</span>
             </button>
           </div>
@@ -121,7 +133,11 @@ function changeVolume(event: Event) {
               :aria-label="player.muted ? 'Unmute preview' : 'Mute preview'"
               @click="player.toggleMute()"
             >
-              <Icon :name="player.muted ? 'lucide:volume-x' : 'lucide:volume-2'" class="size-4" aria-hidden="true" />
+              <Icon
+                :name="player.muted ? 'lucide:volume-x' : 'lucide:volume-2'"
+                class="size-4"
+                aria-hidden="true"
+              />
             </button>
             <input
               type="range"
@@ -142,7 +158,11 @@ function changeVolume(event: Event) {
             aria-label="Close player"
             @click="player.close()"
           >
-            <Icon name="lucide:x" class="size-4" aria-hidden="true" />
+            <Icon
+              name="lucide:x"
+              class="size-4"
+              aria-hidden="true"
+            />
           </button>
         </div>
 
@@ -168,7 +188,11 @@ function changeVolume(event: Event) {
               :aria-label="player.isPlaying ? `Pause ${title}` : `Play ${title}`"
               @click="player.toggle()"
             >
-              <Icon :name="player.isPlaying ? 'lucide:pause' : 'lucide:play'" class="size-4" aria-hidden="true" />
+              <Icon
+                :name="player.isPlaying ? 'lucide:pause' : 'lucide:play'"
+                class="size-4"
+                aria-hidden="true"
+              />
             </button>
             <button
               type="button"
@@ -176,7 +200,11 @@ function changeVolume(event: Event) {
               aria-label="Close player"
               @click="player.close()"
             >
-              <Icon name="lucide:x" class="size-4" aria-hidden="true" />
+              <Icon
+                name="lucide:x"
+                class="size-4"
+                aria-hidden="true"
+              />
             </button>
           </div>
 
@@ -203,7 +231,11 @@ function changeVolume(event: Event) {
         </div>
       </StoreContainer>
 
-      <p class="sr-only" role="status" aria-live="polite">
+      <p
+        class="sr-only"
+        role="status"
+        aria-live="polite"
+      >
         {{ player.isPlaying ? `Playing ${title}` : `Paused ${title}` }}
       </p>
     </section>

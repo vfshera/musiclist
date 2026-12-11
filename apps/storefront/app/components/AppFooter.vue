@@ -36,7 +36,10 @@ const columns = [
     <StoreContainer class="py-14 md:py-20">
       <div class="grid gap-12 md:grid-cols-[1.15fr_1fr] md:gap-16">
         <div>
-          <NuxtLink to="/" aria-label="Musiclist home">
+          <NuxtLink
+            to="/"
+            aria-label="Musiclist home"
+          >
             <img
               src="/storage/site-img/logo.svg"
               alt="Musiclist"
@@ -55,17 +58,30 @@ const columns = [
             class="mt-6 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-paper transition-colors duration-150 hover:text-accent"
           >
             {{ site.email }}
-            <Icon name="lucide:arrow-up-right" class="size-3" aria-hidden="true" />
+            <Icon
+              name="lucide:arrow-up-right"
+              class="size-3"
+              aria-hidden="true"
+            />
           </a>
         </div>
 
-        <nav aria-label="Footer" class="grid grid-cols-2 gap-8 sm:grid-cols-3">
-          <div v-for="column in columns" :key="column.label">
+        <nav
+          aria-label="Footer"
+          class="grid grid-cols-2 gap-8 sm:grid-cols-3"
+        >
+          <div
+            v-for="column in columns"
+            :key="column.label"
+          >
             <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-smoke">
               {{ column.label }}
             </p>
             <ul class="m-0 mt-4 list-none space-y-2.5 p-0">
-              <li v-for="link in column.links" :key="link.to">
+              <li
+                v-for="link in column.links"
+                :key="link.to"
+              >
                 <NuxtLink
                   :to="link.to"
                   class="text-sm text-paper/70 transition-colors duration-150 hover:text-accent"
@@ -89,7 +105,10 @@ const columns = [
           >
             Site by Franklin Shera
           </a>
-          <a href="#main" class="text-paper/55 transition-colors duration-150 hover:text-paper">
+          <a
+            href="#main"
+            class="text-paper/55 transition-colors duration-150 hover:text-paper"
+          >
             Back to top &uarr;
           </a>
         </div>

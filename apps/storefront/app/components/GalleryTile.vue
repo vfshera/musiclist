@@ -13,6 +13,11 @@ const emit = defineEmits<{ open: [image: GalleryImage] }>();
     :aria-label="`Preview ${image.name}`"
     @click="emit('open', image)"
   >
-    <img loading="lazy" :src="image.img_url" :alt="image.name.toLowerCase()" class="h-full w-full object-cover transition-transform duration-[350ms] ease-in-out group-hover:scale-[1.06]">
+    <img
+      loading="lazy"
+      :src="image.img_url"
+      :alt="image.name.toLowerCase()"
+      class="h-full w-full object-cover transition-transform duration-[350ms] ease-in-out group-hover:scale-[1.06]"
+    >
   </button>
 </template>

@@ -29,7 +29,11 @@ function go(page: number) {
 </script>
 
 <template>
-  <nav v-if="lastPage > 1" class="mt-6" aria-label="Pagination">
+  <nav
+    v-if="lastPage > 1"
+    class="mt-6"
+    aria-label="Pagination"
+  >
     <ul class="flex list-none flex-wrap justify-center gap-1 p-0">
       <li>
         <button
@@ -44,13 +48,22 @@ function go(page: number) {
       </li>
 
       <li v-if="pages[0] !== undefined && pages[0] > 1">
-        <button type="button" class="min-w-9 cursor-pointer rounded border border-[#dee2e6] bg-white px-3 py-1.5 text-[#007bff]" @click="go(1)">1</button>
+        <button
+          type="button"
+          class="min-w-9 cursor-pointer rounded border border-[#dee2e6] bg-white px-3 py-1.5 text-[#007bff]"
+          @click="go(1)"
+        >
+          1
+        </button>
       </li>
       <li v-if="pages[0] !== undefined && pages[0] > 2">
         <span class="inline-block min-w-9 rounded border border-[#dee2e6] bg-white px-3 py-1.5 text-[#666]">&hellip;</span>
       </li>
 
-      <li v-for="page in pages" :key="page">
+      <li
+        v-for="page in pages"
+        :key="page"
+      >
         <button
           type="button"
           class="min-w-9 cursor-pointer rounded border px-3 py-1.5"
@@ -65,7 +78,11 @@ function go(page: number) {
         <span class="inline-block min-w-9 rounded border border-[#dee2e6] bg-white px-3 py-1.5 text-[#666]">&hellip;</span>
       </li>
       <li v-if="(pages.at(-1) ?? 0) < lastPage">
-        <button type="button" class="min-w-9 cursor-pointer rounded border border-[#dee2e6] bg-white px-3 py-1.5 text-[#007bff]" @click="go(lastPage)">
+        <button
+          type="button"
+          class="min-w-9 cursor-pointer rounded border border-[#dee2e6] bg-white px-3 py-1.5 text-[#007bff]"
+          @click="go(lastPage)"
+        >
           {{ lastPage }}
         </button>
       </li>

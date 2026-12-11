@@ -57,9 +57,15 @@ async function copyLink() {
 </script>
 
 <template>
-  <BaseModal v-model:open="open" size="sm" title="Share">
+  <BaseModal
+    v-model:open="open"
+    size="sm"
+    title="Share"
+  >
     <div class="flex flex-col items-center justify-center">
-      <p class="mb-4 text-[1.4rem] text-body">Share {{ shared }}</p>
+      <p class="mb-4 text-[1.4rem] text-body">
+        Share {{ shared }}
+      </p>
       <div class="flex w-full justify-between">
         <button
           type="button"
@@ -67,7 +73,11 @@ async function copyLink() {
           aria-label="Share on Twitter"
           @click="popup(twitterUrl)"
         >
-          <Icon name="mdi:twitter" class="text-[1.6rem]" aria-hidden="true" />
+          <Icon
+            name="mdi:twitter"
+            class="text-[1.6rem]"
+            aria-hidden="true"
+          />
         </button>
         <button
           type="button"
@@ -75,7 +85,11 @@ async function copyLink() {
           aria-label="Share on Facebook"
           @click="popup(facebookUrl)"
         >
-          <Icon name="mdi:facebook" class="text-[1.6rem]" aria-hidden="true" />
+          <Icon
+            name="mdi:facebook"
+            class="text-[1.6rem]"
+            aria-hidden="true"
+          />
         </button>
         <button
           type="button"
@@ -83,7 +97,11 @@ async function copyLink() {
           aria-label="Share on WhatsApp"
           @click="popup(whatsappUrl)"
         >
-          <Icon name="mdi:whatsapp" class="text-[1.6rem]" aria-hidden="true" />
+          <Icon
+            name="mdi:whatsapp"
+            class="text-[1.6rem]"
+            aria-hidden="true"
+          />
         </button>
         <button
           type="button"
@@ -91,7 +109,11 @@ async function copyLink() {
           aria-label="Copy link"
           @click="copyLink"
         >
-          <Icon name="lucide:clipboard-copy" class="text-[1.6rem]" aria-hidden="true" />
+          <Icon
+            name="lucide:clipboard-copy"
+            class="text-[1.6rem]"
+            aria-hidden="true"
+          />
         </button>
       </div>
     </div>

@@ -73,11 +73,17 @@ function submit() {
 </script>
 
 <template>
-  <form class="p-1" @submit.prevent="submit">
+  <form
+    class="p-1"
+    @submit.prevent="submit"
+  >
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div>
         <div class="mb-4">
-          <label for="kit-title" class="mb-1 block text-sm font-medium text-body">Drumkit Title</label>
+          <label
+            for="kit-title"
+            class="mb-1 block text-sm font-medium text-body"
+          >Drumkit Title</label>
           <input
             id="kit-title"
             v-model="title"
@@ -97,7 +103,10 @@ function submit() {
         />
 
         <div class="mb-4">
-          <label for="kit-link" class="mb-1 block text-sm font-medium text-body">Drumkit Link</label>
+          <label
+            for="kit-link"
+            class="mb-1 block text-sm font-medium text-body"
+          >Drumkit Link</label>
           <input
             id="kit-link"
             v-model="drumlink"
@@ -111,7 +120,10 @@ function submit() {
 
       <div>
         <div class="mb-4">
-          <label for="kit-type" class="mb-1 block text-sm font-medium text-body">Drumkit Type</label>
+          <label
+            for="kit-type"
+            class="mb-1 block text-sm font-medium text-body"
+          >Drumkit Type</label>
           <input
             id="kit-type"
             v-model="type"
@@ -131,7 +143,10 @@ function submit() {
         />
 
         <div class="mb-4">
-          <label for="kit-price" class="mb-1 block text-sm font-medium text-body">Drumkit Price (0 = free)</label>
+          <label
+            for="kit-price"
+            class="mb-1 block text-sm font-medium text-body"
+          >Drumkit Price (0 = free)</label>
           <input
             id="kit-price"
             v-model.number="price"
@@ -154,7 +169,10 @@ function submit() {
     </div>
 
     <div class="mt-4 flex justify-end gap-2">
-      <slot name="actions" :submitting="submitting" />
+      <slot
+        name="actions"
+        :submitting="submitting"
+      />
     </div>
   </form>
 </template>

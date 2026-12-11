@@ -52,9 +52,15 @@ function resend() {
           Confirm your email address to unsubscribe. No hard feelings.
         </p>
 
-        <form class="mt-8 space-y-5" @submit.prevent="optOut">
+        <form
+          class="mt-8 space-y-5"
+          @submit.prevent="optOut"
+        >
           <div>
-            <label for="newsletter-email" class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-smoke">Email</label>
+            <label
+              for="newsletter-email"
+              class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-smoke"
+            >Email</label>
             <input
               id="newsletter-email"
               v-model="email"
@@ -82,7 +88,10 @@ function resend() {
           </div>
         </form>
 
-        <NuxtLink to="/" class="mt-6 inline-flex font-mono text-[9px] uppercase tracking-[0.12em] text-paper/60 transition-colors duration-150 hover:text-accent">
+        <NuxtLink
+          to="/"
+          class="mt-6 inline-flex font-mono text-[9px] uppercase tracking-[0.12em] text-paper/60 transition-colors duration-150 hover:text-accent"
+        >
           Back to store
         </NuxtLink>
       </div>

@@ -74,18 +74,30 @@ async function createNew(payload: DrumkitFormPayload) {
   <div class="flex w-full justify-center py-4">
     <div class="flex min-h-[80vh] w-[98%] flex-col rounded-[10px] bg-white">
       <div class="flex flex-wrap items-center justify-between gap-4 border-b-[3px] border-[#11111155] px-3 py-3">
-        <h3 class="mb-2 text-[1.75rem] font-medium leading-tight">Drumkits</h3>
-        <SearchInput v-model="search" placeholder="Search Drumkit ..." />
+        <h3 class="mb-2 text-[1.75rem] font-medium leading-tight">
+          Drumkits
+        </h3>
+        <SearchInput
+          v-model="search"
+          placeholder="Search Drumkit ..."
+        />
         <button
           class="inline-flex cursor-pointer items-center rounded-full border-0 bg-[#007bff] px-4 py-2 text-sm font-semibold text-white"
           @click="addOpen = true"
         >
-          <Icon name="lucide:pencil" class="mr-2" aria-hidden="true" />NEW
+          <Icon
+            name="lucide:pencil"
+            class="mr-2"
+            aria-hidden="true"
+          />NEW
         </button>
       </div>
 
       <div class="grid flex-1 grid-cols-2 gap-4 px-3 pt-3 md:grid-cols-3 xl:grid-cols-4">
-        <LoadingSkeleton v-if="pending" :rows="4" />
+        <LoadingSkeleton
+          v-if="pending"
+          :rows="4"
+        />
 
         <template v-else>
           <button
@@ -95,7 +107,11 @@ async function createNew(payload: DrumkitFormPayload) {
             class="relative cursor-pointer overflow-hidden rounded-[10px] border-0 bg-white p-0 pb-6 shadow-[0_4px_8px_0_rgba(0,0,0,0.1),0_6px_20px_0_rgba(0,0,0,0.1)] transition-transform duration-100 hover:scale-[1.02] hover:shadow-[0_4px_10px_0_#007bff45,0_6px_22px_0_#007bff45]"
             @click="viewDrumkit(kit)"
           >
-            <img class="block h-[160px] w-full object-cover" :src="kit.image" :alt="kit.title">
+            <img
+              class="block h-[160px] w-full object-cover"
+              :src="kit.image"
+              :alt="kit.title"
+            >
             <div class="px-1 pt-2 text-center text-[13px]">
               {{ kit.title }}
             </div>
@@ -126,13 +142,28 @@ async function createNew(payload: DrumkitFormPayload) {
       </div>
     </div>
 
-    <BaseModal v-model:open="addOpen" title="Add Drumkit" size="lg">
-      <DrumkitForm :submitting="submitting" @submit="createNew">
+    <BaseModal
+      v-model:open="addOpen"
+      title="Add Drumkit"
+      size="lg"
+    >
+      <DrumkitForm
+        :submitting="submitting"
+        @submit="createNew"
+      >
         <template #actions="{ submitting: busy }">
-          <button type="button" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white" @click="addOpen = false">
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center rounded border-0 bg-[#6c757d] px-4 py-2 text-white"
+            @click="addOpen = false"
+          >
             Cancel
           </button>
-          <button type="submit" class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white" :disabled="busy">
+          <button
+            type="submit"
+            class="inline-flex cursor-pointer items-center rounded border-0 bg-[#007bff] px-4 py-2 text-white"
+            :disabled="busy"
+          >
             {{ busy ? 'Posting...' : 'Post' }}
           </button>
         </template>

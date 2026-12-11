@@ -78,7 +78,11 @@ const buttons = computed(() => {
 
 <template>
   <div class="rounded border border-[#ced4da] bg-white">
-    <div class="flex flex-wrap gap-1 border-b border-[#e5e5e5] bg-[#fafafa] p-[0.4rem]" role="toolbar" aria-label="Text formatting">
+    <div
+      class="flex flex-wrap gap-1 border-b border-[#e5e5e5] bg-[#fafafa] p-[0.4rem]"
+      role="toolbar"
+      aria-label="Text formatting"
+    >
       <button
         v-for="button in buttons"
         :key="button.title"
@@ -103,7 +107,10 @@ const buttons = computed(() => {
       </button>
     </div>
 
-    <EditorContent :editor="editor" class="min-h-[220px] max-h-[420px] overflow-y-auto" />
+    <EditorContent
+      :editor="editor"
+      class="min-h-[220px] max-h-[420px] overflow-y-auto"
+    />
   </div>
 </template>
 

@@ -128,7 +128,10 @@ onBeforeUnmount(() => {
           class="pointer-events-auto relative flex w-full flex-col border border-ink/25 bg-white bg-clip-padding shadow-[0_0.5rem_1rem_rgba(0,0,0,0.5)] outline-none"
         >
           <div class="flex items-start justify-between border-b border-ink/15 px-5 py-4">
-            <h4 v-if="title" class="m-0 font-display text-[1.75rem] uppercase leading-none tracking-[0.01em] text-ink">
+            <h4
+              v-if="title"
+              class="m-0 font-display text-[1.75rem] uppercase leading-none tracking-[0.01em] text-ink"
+            >
               {{ title }}
             </h4>
             <button

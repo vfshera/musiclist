@@ -120,8 +120,14 @@ async function submitOrder() {
 <template>
   <div class="min-h-screen bg-ink pb-20 pt-[60px] text-paper">
     <StoreContainer class="py-10 md:py-16">
-      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
-        <NuxtLink to="/" class="transition-colors duration-150 hover:text-paper">Home</NuxtLink>
+      <nav
+        aria-label="Breadcrumb"
+        class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-smoke"
+      >
+        <NuxtLink
+          to="/"
+          class="transition-colors duration-150 hover:text-paper"
+        >Home</NuxtLink>
         <span aria-hidden="true">/</span>
         <span class="text-paper/70">Checkout</span>
       </nav>
@@ -141,11 +147,18 @@ async function submitOrder() {
         </p>
       </div>
 
-      <div v-if="!mounted || !cart.ready" class="py-24 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-smoke" aria-label="Loading crate">
+      <div
+        v-if="!mounted || !cart.ready"
+        class="py-24 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-smoke"
+        aria-label="Loading crate"
+      >
         Loading your crate…
       </div>
 
-      <div v-else-if="cart.isEmpty" class="border-b border-white/12 py-16 md:py-24">
+      <div
+        v-else-if="cart.isEmpty"
+        class="border-b border-white/12 py-16 md:py-24"
+      >
         <p class="font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-accent">
           Nothing in the crate
         </p>
@@ -161,7 +174,11 @@ async function submitOrder() {
             class="inline-flex h-12 items-center gap-2 bg-accent px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors duration-150 hover:bg-paper"
           >
             Browse beats
-            <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+            <Icon
+              name="lucide:arrow-right"
+              class="size-4"
+              aria-hidden="true"
+            />
           </NuxtLink>
           <NuxtLink
             to="/kits"
@@ -172,13 +189,21 @@ async function submitOrder() {
         </div>
       </div>
 
-      <div v-else class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-12">
+      <div
+        v-else
+        class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-12"
+      >
         <div class="min-w-0">
           <section aria-labelledby="checkout-beats">
             <div class="flex items-end justify-between gap-4 border-b border-white/15 pb-4">
               <div>
-                <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">01</p>
-                <h2 id="checkout-beats" class="mt-2 font-display text-[2rem] uppercase leading-none text-paper md:text-[2.6rem]">
+                <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">
+                  01
+                </p>
+                <h2
+                  id="checkout-beats"
+                  class="mt-2 font-display text-[2rem] uppercase leading-none text-paper md:text-[2.6rem]"
+                >
                   Beat licenses
                 </h2>
               </div>
@@ -187,7 +212,10 @@ async function submitOrder() {
               </p>
             </div>
 
-            <div v-if="cart.beats.length" class="divide-y divide-white/10 border-b border-white/10">
+            <div
+              v-if="cart.beats.length"
+              class="divide-y divide-white/10 border-b border-white/10"
+            >
               <div
                 v-for="beat in cart.beats"
                 :key="`beat-${beat.id}`"
@@ -220,8 +248,12 @@ async function submitOrder() {
                     </div>
 
                     <div class="text-left sm:text-right">
-                      <p class="m-0 font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">Price</p>
-                      <p class="m-0 mt-1 font-mono text-sm font-semibold text-paper">{{ beatPrice(beat) }}</p>
+                      <p class="m-0 font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
+                        Price
+                      </p>
+                      <p class="m-0 mt-1 font-mono text-sm font-semibold text-paper">
+                        {{ beatPrice(beat) }}
+                      </p>
                     </div>
                   </div>
 
@@ -236,7 +268,11 @@ async function submitOrder() {
                         class="h-11 w-full appearance-none border border-white/20 bg-ink-2 px-3 pr-9 font-mono text-[10px] uppercase tracking-[0.06em] text-paper focus-visible:outline-accent disabled:opacity-50"
                         @change="changeLicense(beat, ($event.target as HTMLSelectElement).value)"
                       >
-                        <option v-for="license in licensesFor(beat)" :key="license.code" :value="license.code">
+                        <option
+                          v-for="license in licensesFor(beat)"
+                          :key="license.code"
+                          :value="license.code"
+                        >
                           {{ licenseLabel(beat, license.code) }}
                         </option>
                       </select>
@@ -249,7 +285,11 @@ async function submitOrder() {
                       :disabled="cart.pending"
                       @click="removeBeat(beat)"
                     >
-                      <Icon name="lucide:x" class="size-3.5" aria-hidden="true" />
+                      <Icon
+                        name="lucide:x"
+                        class="size-3.5"
+                        aria-hidden="true"
+                      />
                       Remove
                     </button>
                   </div>
@@ -257,17 +297,31 @@ async function submitOrder() {
               </div>
             </div>
 
-            <p v-else class="m-0 border-b border-white/10 py-8 text-sm text-paper/60">
+            <p
+              v-else
+              class="m-0 border-b border-white/10 py-8 text-sm text-paper/60"
+            >
               No beat licenses in the crate.
-              <NuxtLink to="/beats" class="text-paper underline decoration-accent/60 underline-offset-4 hover:text-accent">Browse beats</NuxtLink>.
+              <NuxtLink
+                to="/beats"
+                class="text-paper underline decoration-accent/60 underline-offset-4 hover:text-accent"
+              >Browse beats</NuxtLink>.
             </p>
           </section>
 
-          <section aria-labelledby="checkout-kits" class="mt-10">
+          <section
+            aria-labelledby="checkout-kits"
+            class="mt-10"
+          >
             <div class="flex items-end justify-between gap-4 border-b border-white/15 pb-4">
               <div>
-                <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">02</p>
-                <h2 id="checkout-kits" class="mt-2 font-display text-[2rem] uppercase leading-none text-paper md:text-[2.6rem]">
+                <p class="m-0 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">
+                  02
+                </p>
+                <h2
+                  id="checkout-kits"
+                  class="mt-2 font-display text-[2rem] uppercase leading-none text-paper md:text-[2.6rem]"
+                >
                   Drumkits
                 </h2>
               </div>
@@ -276,7 +330,10 @@ async function submitOrder() {
               </p>
             </div>
 
-            <div v-if="cart.kits.length" class="divide-y divide-white/10 border-b border-white/10">
+            <div
+              v-if="cart.kits.length"
+              class="divide-y divide-white/10 border-b border-white/10"
+            >
               <div
                 v-for="kit in cart.kits"
                 :key="`kit-${kit.id}`"
@@ -307,7 +364,9 @@ async function submitOrder() {
                 </div>
 
                 <div class="flex items-center justify-between gap-4 sm:justify-end">
-                  <p class="m-0 font-mono text-sm font-semibold text-paper">{{ kit.dprice }}</p>
+                  <p class="m-0 font-mono text-sm font-semibold text-paper">
+                    {{ kit.dprice }}
+                  </p>
                   <button
                     type="button"
                     class="inline-flex h-11 items-center gap-2 border border-white/15 px-3 font-mono text-[9px] uppercase tracking-[0.1em] text-paper/70 transition-colors duration-150 hover:border-accent hover:text-accent"
@@ -315,16 +374,26 @@ async function submitOrder() {
                     :disabled="cart.pending"
                     @click="removeKit(kit)"
                   >
-                    <Icon name="lucide:x" class="size-3.5" aria-hidden="true" />
+                    <Icon
+                      name="lucide:x"
+                      class="size-3.5"
+                      aria-hidden="true"
+                    />
                     Remove
                   </button>
                 </div>
               </div>
             </div>
 
-            <p v-else class="m-0 border-b border-white/10 py-8 text-sm text-paper/60">
+            <p
+              v-else
+              class="m-0 border-b border-white/10 py-8 text-sm text-paper/60"
+            >
               No drumkits in the crate.
-              <NuxtLink to="/kits" class="text-paper underline decoration-accent/60 underline-offset-4 hover:text-accent">Browse drumkits</NuxtLink>.
+              <NuxtLink
+                to="/kits"
+                class="text-paper underline decoration-accent/60 underline-offset-4 hover:text-accent"
+              >Browse drumkits</NuxtLink>.
             </p>
           </section>
         </div>
@@ -340,29 +409,56 @@ async function submitOrder() {
 
             <dl class="mt-6 space-y-0 border-t border-white/15">
               <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
-                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Beat licenses</dt>
-                <dd class="m-0 font-mono text-sm text-paper">{{ cart.beats.length }}</dd>
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+                  Beat licenses
+                </dt>
+                <dd class="m-0 font-mono text-sm text-paper">
+                  {{ cart.beats.length }}
+                </dd>
               </div>
               <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
-                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Drumkits</dt>
-                <dd class="m-0 font-mono text-sm text-paper">{{ cart.kits.length }}</dd>
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+                  Drumkits
+                </dt>
+                <dd class="m-0 font-mono text-sm text-paper">
+                  {{ cart.kits.length }}
+                </dd>
               </div>
               <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
-                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Subtotal / USD</dt>
-                <dd class="m-0 font-mono text-sm text-paper">{{ subtotalLabel }}</dd>
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+                  Subtotal / USD
+                </dt>
+                <dd class="m-0 font-mono text-sm text-paper">
+                  {{ subtotalLabel }}
+                </dd>
               </div>
               <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
-                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Digital delivery</dt>
-                <dd class="m-0 font-mono text-sm text-paper">{{ isFreeOrder ? "—" : "Free" }}</dd>
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+                  Digital delivery
+                </dt>
+                <dd class="m-0 font-mono text-sm text-paper">
+                  {{ isFreeOrder ? "—" : "Free" }}
+                </dd>
               </div>
               <div class="flex items-baseline justify-between gap-4 border-b border-white/10 py-3">
-                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">Total / USD</dt>
-                <dd class="m-0 font-display text-[2rem] leading-none text-paper">{{ totalLabel }}</dd>
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-smoke">
+                  Total / USD
+                </dt>
+                <dd class="m-0 font-display text-[2rem] leading-none text-paper">
+                  {{ totalLabel }}
+                </dd>
               </div>
             </dl>
 
-            <form class="mt-5" novalidate @submit.prevent="submitOrder">
-              <label for="checkout-email" class="block">
+            <form
+              class="mt-5"
+              novalidate
+              @submit.prevent="submitOrder"
+            >
+              <label
+                for="checkout-email"
+                class="block"
+              >
                 <span class="mb-1.5 block font-mono text-[8px] uppercase tracking-[0.14em] text-smoke">
                   Email for your receipt
                 </span>
@@ -416,7 +512,10 @@ async function submitOrder() {
 
             <p class="mt-5 border-t border-white/10 pt-4 font-mono text-[8px] uppercase tracking-[0.12em] text-smoke">
               Need rights details?
-              <NuxtLink to="/terms-and-conditions" class="text-paper underline decoration-accent/60 underline-offset-4 hover:text-accent">
+              <NuxtLink
+                to="/terms-and-conditions"
+                class="text-paper underline decoration-accent/60 underline-offset-4 hover:text-accent"
+              >
                 Read license terms
               </NuxtLink>
             </p>
